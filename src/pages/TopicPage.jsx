@@ -1,34 +1,61 @@
 import { useParams, Navigate, Link } from 'react-router-dom'
-import { useState } from 'react'
-import { getTopic, getLevel } from '../data/index'
+import { useEffect, useState } from 'react'
+import { getTrack, getTopicsInTrack, loadTopic, CATALOG } from '../data/registry'
 import CodeRunner from '../components/CodeRunner/CodeRunner'
 import InteractiveBox from '../components/TopicContent/InteractiveBox'
+import DiagramViewer from '../components/TopicContent/DiagramViewer'
+import TemplateViewer from '../components/TopicContent/TemplateViewer'
 import Quiz from '../components/Quiz/Quiz'
 import DesignChallenge from '../components/DesignChallenge/DesignChallenge'
 import DebugExercise from '../components/DebugExercise/DebugExercise'
-import useProgressStore from '../store/useProgressStore'
+import CodingChallenge from '../components/CodingChallenge/CodingChallenge'
+import CaseStudyLab from '../components/CaseStudyLab/CaseStudyLab'
+import useLearningStore from '../store/useLearningStore'
 import styles from './TopicPage.module.css'
 
 export default function TopicPage() {
-  const { levelId, topicSlug } = useParams()
-  const level = getLevel(Number(levelId))
-  const topic = getTopic(Number(levelId), topicSlug)
-  const { isDone, markDone } = useProgressStore()
+  const { trackId, topicSlug } = useParams()
+  const track = getTrack(trackId)
+  const { recordQuizResult, markTopicDone, isTopicDone } = useLearningStore()
+  const [topic, setTopic] = useState(null)
+  const [loading, setLoading] = useState(true)
 
-  if (!topic || !level) return <Navigate to="/" replace />
+  useEffect(() => {
+    let active = true
+    loadTopic(trackId, topicSlug).then((data) => {
+      if (!active) return
+      setTopic(data)
+      setLoading(false)
+    })
+    return () => { active = false }
+  }, [trackId, topicSlug])
 
-  // Find prev/next topic for navigation
-  const topics = level.topics
-  const idx    = topics.findIndex((t) => t.slug === topicSlug)
-  const prev   = idx > 0 ? topics[idx - 1] : null
-  const next   = idx < topics.length - 1 ? topics[idx + 1] : null
+  if (!track) return <Navigate to="/" replace />
+  if (loading) {
+    return (
+      <div className={styles.page} style={{ padding: '40px 0', color: 'var(--text-secondary)' }}>
+        ⏳ Đang tải nội dung bài học...
+      </div>
+    )
+  }
+  if (!topic) return <Navigate to={`/track/${trackId}`} replace />
+
+  const topics = getTopicsInTrack(trackId)
+  const idx = topics.findIndex((t) => t.slug === topicSlug)
+  const prev = idx > 0 ? topics[idx - 1] : null
+  const next = idx < topics.length - 1 ? topics[idx + 1] : null
+
+  const relatedInterviews = CATALOG.interviewSummary
+    .filter((q) => q.topicRef?.trackId === trackId && q.topicRef?.slug === topicSlug)
+    .slice(0, 3)
+
+  const topicKey = `${trackId}:${topicSlug}`
 
   return (
     <div className={`${styles.page} animate-fade-in`}>
-      {/* Hero */}
       <div className={styles.hero}>
-        <div className={styles.tag} style={{ '--level-color': level.color }}>
-          {topic.emoji} Level {levelId} · Bài {String(topic.order).padStart(2, '0')}
+        <div className={styles.tag} style={{ '--level-color': track.color }}>
+          {topic.emoji} {track.shortTitle} · {topic.levelTag} · Bài {String(topic.order).padStart(2, '0')}
         </div>
         <h1 className={styles.title}>{topic.title}</h1>
         <p className={styles.desc}>{topic.description}</p>
@@ -40,7 +67,6 @@ export default function TopicPage() {
         )}
       </div>
 
-      {/* Problems */}
       {topic.problems?.length > 0 && (
         <section>
           <SectionTitle>❌ Các vấn đề cần giải quyết</SectionTitle>
@@ -56,40 +82,73 @@ export default function TopicPage() {
         </section>
       )}
 
-      {/* Concepts */}
       {topic.concepts?.length > 0 && (
-        <ConceptSection concepts={topic.concepts} levelColor={level.color} />
+        <ConceptSection key={`concepts:${topicKey}`} concepts={topic.concepts} levelColor={track.color} />
       )}
 
+      {topic.diagram && (
+        <section>
+          <SectionTitle>🗺️ Sơ đồ Kiến trúc &amp; Luồng xử lý</SectionTitle>
+          <DiagramViewer diagram={topic.diagram} levelColor={track.color} />
+        </section>
+      )}
 
-      {/* Code Demos */}
       {topic.demos?.length > 0 && (
         <section>
           <SectionTitle>💻 Code Minh Họa</SectionTitle>
-          <CodeRunner demos={topic.demos} />
+          <CodeRunner key={`demos:${topicKey}`} demos={topic.demos} />
         </section>
       )}
 
-      {/* Interactive */}
       {topic.interactive && (
         <section>
           <SectionTitle>🎮 Thử Nghiệm Tương Tác</SectionTitle>
-          <InteractiveBox config={topic.interactive} />
+          <InteractiveBox key={`interactive:${topicKey}`} config={topic.interactive} />
         </section>
       )}
 
-      {/* Debug exercises (Bloom: Vận dụng) */}
+      {topic.codingChallenges?.length > 0 && (
+        <section>
+          <SectionTitle>⚡ Bài Tập Lập Trình (Auto-Grader)</SectionTitle>
+          <CodingChallenge
+            key={`coding:${topicKey}`}
+            challenges={topic.codingChallenges}
+            trackId={trackId}
+            slug={topicSlug}
+            levelColor={track.color}
+          />
+        </section>
+      )}
+
       {topic.exercises?.length > 0 && (
         <section>
           <SectionTitle>🐞 Bài Tập Sửa Lỗi (sửa code cho đúng output)</SectionTitle>
-          <DebugExercise key={topicSlug} exercises={topic.exercises} levelColor={level.color} />
+          <DebugExercise key={`debug:${topicKey}`} exercises={topic.exercises} levelColor={track.color} />
         </section>
       )}
 
-      {/* Callouts */}
+      {topic.caseStudy && (
+        <section>
+          <SectionTitle>📋 Case Study Thực Tế</SectionTitle>
+          <CaseStudyLab
+            key={`case:${topicKey}`}
+            caseStudy={topic.caseStudy}
+            draftKey={`case:${topicKey}`}
+            levelColor={track.color}
+          />
+        </section>
+      )}
+
+      {(topic.templates?.length > 0 || topic.template) && (
+        <section>
+          <SectionTitle>📄 Tài Liệu &amp; Template Thực Chiến</SectionTitle>
+          <TemplateViewer templates={topic.templates || topic.template} />
+        </section>
+      )}
+
       {topic.callouts?.length > 0 && (
         <section>
-          <SectionTitle>📌 Tổng Kết & Best Practices</SectionTitle>
+          <SectionTitle>📌 Tổng Kết &amp; Best Practices</SectionTitle>
           {topic.callouts.map((c, i) => (
             <div key={i} className={`callout ${c.type}`}>
               <span className="callout-icon">{c.icon}</span>
@@ -103,40 +162,73 @@ export default function TopicPage() {
         </section>
       )}
 
-      {/* Design challenge (Bloom: Phân tích/Thiết kế) */}
       {topic.challenge && (
         <section>
           <SectionTitle>🏗️ Bài Tập Thiết Kế Hệ Thống</SectionTitle>
-          <DesignChallenge key={topicSlug} challenge={topic.challenge} levelColor={level.color} />
+          <DesignChallenge
+            key={`design:${topicKey}`}
+            challenge={topic.challenge}
+            draftKey={`design:${topicKey}`}
+            levelColor={track.color}
+          />
         </section>
       )}
 
-      {/* Quiz */}
+      {relatedInterviews.length > 0 && (
+        <section>
+          <SectionTitle>🎤 Câu hỏi phỏng vấn liên quan</SectionTitle>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {relatedInterviews.map((q) => (
+              <Link
+                key={q.id}
+                to={`/interview?q=${encodeURIComponent(q.id)}`}
+                style={{
+                  background: 'var(--bg-card)',
+                  border: '1px solid var(--border)',
+                  borderRadius: 10,
+                  padding: '12px 14px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 12,
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: 13.5, fontWeight: 600 }}>{q.questionVi}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>{q.questionEn}</div>
+                </div>
+                <span style={{ fontSize: 12, color: 'var(--accent2)', flexShrink: 0 }}>Luyện →</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       {topic.quiz?.length > 0 && (
         <section>
           <SectionTitle>🧠 Kiểm tra kiến thức</SectionTitle>
           <Quiz
-            key={topicSlug}
+            key={`quiz:${topicKey}`}
             questions={topic.quiz}
-            levelColor={level.color}
-            onComplete={(sc, total) => {
-              if (sc / total >= 0.7 && !isDone(Number(levelId), topicSlug)) {
-                markDone(Number(levelId), topicSlug)
+            levelColor={track.color}
+            onComplete={(sc, total, wrongIndices) => {
+              recordQuizResult(topicKey, sc, total, wrongIndices)
+              if (sc / total >= 0.7 && !isTopicDone(trackId, topicSlug)) {
+                markTopicDone(trackId, topicSlug)
               }
             }}
           />
         </section>
       )}
 
-      {/* Prev / Next */}
       <nav className={styles.topicNav}>
         {prev ? (
-          <Link to={`/level/${levelId}/topic/${prev.slug}`} className={styles.navBtn}>
+          <Link to={`/track/${trackId}/topic/${prev.slug}`} className={styles.navBtn}>
             ← {prev.emoji} {prev.title}
           </Link>
         ) : <span />}
         {next && (
-          <Link to={`/level/${levelId}/topic/${next.slug}`} className={`${styles.navBtn} ${styles.navBtnNext}`}>
+          <Link to={`/track/${trackId}/topic/${next.slug}`} className={`${styles.navBtn} ${styles.navBtnNext}`}>
             {next.emoji} {next.title} →
           </Link>
         )}
@@ -151,12 +243,7 @@ function SectionTitle({ children }) {
 
 function ConceptSection({ concepts, levelColor }) {
   const [active, setActive] = useState(null)
-
-  // Support both string[] and object[] formats
-  const items = concepts.map((c) =>
-    typeof c === 'string' ? { name: c, icon: '📚' } : c
-  )
-
+  const items = concepts.map((c) => (typeof c === 'string' ? { name: c, icon: '📚' } : c))
   const activeConcept = active !== null ? items[active] : null
 
   return (
@@ -167,15 +254,14 @@ function ConceptSection({ concepts, levelColor }) {
         {items.map((c, i) => (
           <button
             key={i}
+            type="button"
             className={`${styles.conceptTag} ${active === i ? styles.conceptTagActive : ''}`}
             style={{ '--level-color': levelColor }}
             onClick={() => setActive(active === i ? null : i)}
           >
             <span className={styles.conceptTagIcon}>{c.icon ?? '📚'}</span>
             {c.name}
-            <span className={styles.conceptTagChevron}>
-              {active === i ? '▲' : '▼'}
-            </span>
+            <span className={styles.conceptTagChevron}>{active === i ? '▲' : '▼'}</span>
           </button>
         ))}
       </div>
@@ -185,24 +271,19 @@ function ConceptSection({ concepts, levelColor }) {
           <div className={styles.conceptDetailHeader}>
             <span className={styles.conceptDetailIcon}>{activeConcept.icon ?? '📚'}</span>
             <h3 className={styles.conceptDetailName}>{activeConcept.name}</h3>
-            <button className={styles.conceptDetailClose} onClick={() => setActive(null)}>✕</button>
+            <button type="button" className={styles.conceptDetailClose} onClick={() => setActive(null)}>✕</button>
           </div>
-
           <p className={styles.conceptDetailExplain}>{activeConcept.explain ?? 'Chưa có nội dung giải thích.'}</p>
-
           {activeConcept.tip && (
             <div className={styles.conceptDetailTip}>
               <span>💡</span>
               <span>{activeConcept.tip}</span>
             </div>
           )}
-
           {activeConcept.example && (
             <div className={styles.conceptDetailCode}>
               <div className={styles.conceptDetailCodeHeader}>
-                <span className={styles.conceptDetailCodeDots}>
-                  <span /><span /><span />
-                </span>
+                <span className={styles.conceptDetailCodeDots}><span /><span /><span /></span>
                 <span className={styles.conceptDetailCodeLabel}>Ví dụ</span>
               </div>
               <pre className={styles.conceptDetailPre}><code>{activeConcept.example}</code></pre>

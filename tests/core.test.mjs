@@ -1,0 +1,137 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { createCardState, reviewCard, isDue, previewIntervals } from '../src/utils/sm2.js'
+import { migrateLegacyProgress } from '../src/utils/migration.js'
+import {
+  exportLearningData,
+  parseAndValidateBackup,
+  mergeLearningData,
+} from '../src/utils/backup.js'
+
+test('SM-2: Good & Easy ratings increase interval; Again resets reps and increments lapses', () => {
+  const t0 = 1_700_000_000_000
+  let card = createCardState(t0)
+  assert.equal(isDue(card, t0), true)
+
+  card = reviewCard(card, 3, t0) // 1st Good -> 1 day
+  assert.equal(card.reps, 1)
+  assert.equal(card.intervalDays, 1)
+  assert.equal(isDue(card, t0 + 1000), false)
+  assert.equal(isDue(card, card.dueAt), true)
+
+  card = reviewCard(card, 3, card.dueAt) // 2nd Good -> 6 days
+  assert.equal(card.reps, 2)
+  assert.equal(card.intervalDays, 6)
+
+  card = reviewCard(card, 4, card.dueAt) // 3rd Easy -> > 6 days
+  assert.equal(card.reps, 3)
+  assert.ok(card.intervalDays > 6)
+
+  const afterAgain = reviewCard(card, 1, card.dueAt)
+  assert.equal(afterAgain.reps, 0)
+  assert.equal(afterAgain.intervalDays, 0)
+  assert.equal(afterAgain.lapses, 1)
+
+  const preview = previewIntervals(card, t0)
+  assert.equal(preview[1], '10 phút')
+  assert.ok(typeof preview[3] === 'string' && preview[3].length > 0)
+})
+
+test('Legacy migration: handles Zustand v5 array, corrupted object map, and deduplicates', () => {
+  const zustandPayload = JSON.stringify({
+    state: { completed: ['1:sql', '2:caching', '1:sql'] },
+    version: 0,
+  })
+  assert.deepEqual(migrateLegacyProgress(zustandPayload), ['backend:sql', 'backend:caching'])
+
+  const legacyObj = { completed: { '1:pagination': true, '5:url-shortener': false } }
+  assert.deepEqual(migrateLegacyProgress(legacyObj), ['backend:pagination'])
+
+  assert.deepEqual(migrateLegacyProgress('invalid-json{'), [])
+  assert.deepEqual(migrateLegacyProgress(null), [])
+})
+
+test('Backup: export -> validate -> reject invalid -> merge preserves newer & higher scores', () => {
+  const exported = exportLearningData({
+    completedTopics: ['backend:sql'],
+    solvedExercises: ['ex1'],
+    quizScores: { 'backend:sql': { bestScore: 80, attempts: 1 } },
+    srsCards: { c1: { reps: 1, intervalDays: 1, lastReviewedAt: 100 } },
+    practiceDrafts: {},
+    interviewNotes: {},
+    interviewHistory: [{ id: 's1', finishedAt: 100, score: 70 }],
+    bookmarks: ['backend:sql'],
+    studyStreak: { current: 2, longest: 2, lastDate: '2026-11-29' },
+  })
+
+  const raw = JSON.stringify(exported)
+  const parsed = parseAndValidateBackup(raw)
+  assert.equal(parsed.ok, true)
+  assert.deepEqual(parsed.data.completedTopics, ['backend:sql'])
+
+  const badApp = parseAndValidateBackup(JSON.stringify({ app: 'other', schemaVersion: 2, data: {} }))
+  assert.equal(badApp.ok, false)
+
+  const badJson = parseAndValidateBackup('{broken')
+  assert.equal(badJson.ok, false)
+
+  const merged = mergeLearningData(
+    {
+      completedTopics: ['backend:sql'],
+      solvedExercises: [],
+      quizScores: { 'backend:sql': { bestScore: 80 } },
+      srsCards: { c1: { reps: 1, lastReviewedAt: 100 } },
+      practiceDrafts: {},
+      interviewNotes: {},
+      interviewHistory: [{ id: 's1', finishedAt: 100 }],
+      bookmarks: [],
+      studyStreak: { current: 2, longest: 2, lastDate: '2026-11-29' },
+    },
+    {
+      completedTopics: ['ai-engineering:rag-retrieval'],
+      solvedExercises: ['ex2'],
+      quizScores: { 'backend:sql': { bestScore: 95 } },
+      srsCards: { c1: { reps: 2, lastReviewedAt: 200 } },
+      practiceDrafts: {},
+      interviewNotes: {},
+      interviewHistory: [{ id: 's1', finishedAt: 100 }, { id: 's2', finishedAt: 200 }],
+      bookmarks: ['ai-engineering:rag-retrieval'],
+      studyStreak: { current: 3, longest: 3, lastDate: '2026-11-30' },
+    }
+  )
+
+  assert.deepEqual(merged.completedTopics, ['backend:sql', 'ai-engineering:rag-retrieval'])
+  assert.equal(merged.quizScores['backend:sql'].bestScore, 95)
+  assert.equal(merged.srsCards.c1.reps, 2)
+  assert.equal(merged.interviewHistory.length, 2)
+  assert.equal(merged.studyStreak.current, 3)
+})
+
+import { normalizeTopic, normalizeInterviewQuestion } from '../src/data/normalize.js'
+import seDsa from '../src/data/tracks/software-engineering/dsa-patterns.js'
+import saArch from '../src/data/tracks/solution-architect/architecture-styles.js'
+import pmDisc from '../src/data/tracks/product-management/product-discovery.js'
+import aiEval from '../src/data/tracks/ai-engineering/ai-evals-observability.js'
+import aisecInj from '../src/data/tracks/ai-security/prompt-injection-defense.js'
+
+test('Normalizer: unifies all 6 track schemas and interview trackId', () => {
+  for (const [trackId, raw] of [
+    ['software-engineering', seDsa],
+    ['solution-architect', saArch],
+    ['product-management', pmDisc],
+    ['ai-engineering', aiEval],
+    ['ai-security', aisecInj],
+  ]) {
+    const t = normalizeTopic(raw, { trackId, slug: raw.slug })
+    assert.ok(t.description.length > 0, `${trackId} description`)
+    assert.ok(t.concepts[0].name && t.concepts[0].explain, `${trackId} concept[0]`)
+    assert.ok(t.demos[0].label && t.demos[0].language === 'javascript', `${trackId} demo[0]`)
+    assert.ok(t.quiz[0].q && typeof t.quiz[0].answer === 'number', `${trackId} quiz[0]`)
+    if (t.caseStudy) assert.ok(Array.isArray(t.caseStudy.context), `${trackId} caseStudy.context`)
+    if (t.challenge) assert.ok(Array.isArray(t.challenge.scale), `${trackId} challenge.scale`)
+  }
+
+  const q = normalizeInterviewQuestion({ id: 'be-1', questionVi: 'A', questionEn: 'B' }, 'backend')
+  assert.equal(q.trackId, 'backend')
+  assert.deepEqual(q.keyPoints, [])
+})

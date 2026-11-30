@@ -1,0 +1,164 @@
+export const TRACKS = [
+  {
+    id: 'backend',
+    title: 'Backend Engineering',
+    shortTitle: 'Backend',
+    emoji: '⚙️',
+    color: 'var(--track-backend-color, #6378ff)',
+    roleLabel: 'Backend Engineer',
+    description:
+      'Lộ trình 38 bài toán kinh điển từ Junior đến Senior: SQL, Caching, Distributed Systems, System Design, Production Readiness & Consensus.',
+    stages: [
+      {
+        id: 'junior',
+        title: 'Junior · Nền tảng & Production',
+        levelTag: 'Junior',
+        description: 'SQL, Search, Pagination, Transaction, N+1, API Design, Security, Observability, Testing, CI/CD.',
+      },
+      {
+        id: 'middle',
+        title: 'Middle · Scalability & Distributed',
+        levelTag: 'Middle',
+        description: 'Caching, Rate Limiting, Idempotency, Distributed Lock, Message Queue, Saga, Event-Driven, CQRS.',
+      },
+      {
+        id: 'senior',
+        title: 'Senior · High Scale & System Design',
+        levelTag: 'Senior',
+        description: 'Replication, Sharding, Consistent Hashing, Consensus, Resilience & 10 bài toán System Design thực chiến.',
+      },
+    ],
+  },
+  {
+    id: 'software-engineering',
+    title: 'Software Engineering',
+    shortTitle: 'Software Eng',
+    emoji: '💻',
+    color: 'var(--track-se-color, #10b981)',
+    roleLabel: 'Software Engineer',
+    description:
+      'Nền tảng kỹ thuật phần mềm vững chắc: DSA theo pattern, OS & Concurrency, Networking/HTTP, Clean Code, Engineering Craft & Web Foundations.',
+    stages: [
+      {
+        id: 'foundations',
+        title: 'Core CS & Systems',
+        levelTag: 'Junior',
+        description: 'DSA Patterns, OS & Concurrency, Networking & HTTP, Web/Frontend Foundations.',
+      },
+      {
+        id: 'craft',
+        title: 'Design & Engineering Craft',
+        levelTag: 'Middle',
+        description: 'Clean Code, SOLID & Design Patterns, Git/Debugging & Incident Root-Cause.',
+      },
+    ],
+  },
+  {
+    id: 'solution-architect',
+    title: 'Solution Architecture',
+    shortTitle: 'Architect',
+    emoji: '🏛️',
+    color: 'var(--track-sa-color, #8b5cf6)',
+    roleLabel: 'Solution Architect',
+    description:
+      'Thiết kế kiến trúc hệ thống quy mô doanh nghiệp: Architecture Styles, NFR & Trade-offs, Cloud/FinOps, ADR/RFC & Legacy Migration.',
+    stages: [
+      {
+        id: 'architecture-core',
+        title: 'Architecture & NFRs',
+        levelTag: 'Senior',
+        description: 'Monolith vs Microservices, SLA/SLO/Capacity Planning, Cloud Multi-AZ/Region.',
+      },
+      {
+        id: 'enterprise-evolution',
+        title: 'Governance & Migration',
+        levelTag: 'Senior',
+        description: 'ADR/RFC Tech Spec, Strangler Fig & Zero-Downtime Migration.',
+      },
+    ],
+  },
+  {
+    id: 'product-management',
+    title: 'Product Management',
+    shortTitle: 'Product Mgr',
+    emoji: '🧭',
+    color: 'var(--track-pm-color, #f59e0b)',
+    roleLabel: 'Product Manager',
+    description:
+      'Tư duy sản phẩm cho kỹ sư & PM: Discovery, PRD & Prioritization (RICE), Metrics & A/B Testing, Roadmapping & Tech Trade-offs.',
+    stages: [
+      {
+        id: 'product-core',
+        title: 'Discovery & Metrics',
+        levelTag: 'Middle',
+        description: 'Opportunity Solution Tree, PRD, RICE, North Star Metric & A/B Testing.',
+      },
+      {
+        id: 'delivery-leadership',
+        title: 'Execution & Stakeholders',
+        levelTag: 'Senior',
+        description: 'Outcome Roadmapping, Launch Readiness, Build vs Buy & Tech Debt Negotiation.',
+      },
+    ],
+  },
+  {
+    id: 'ai-engineering',
+    title: 'AI Engineering',
+    shortTitle: 'AI Eng',
+    emoji: '🤖',
+    color: 'var(--track-ai-color, #06b6d4)',
+    roleLabel: 'AI Engineer',
+    description:
+      'Xây dựng hệ thống AI thực chiến: Context/Prompt Engineering, Hybrid RAG, Agents & MCP, Evals, Model Routing & Production AI.',
+    stages: [
+      {
+        id: 'llm-rag',
+        title: 'LLM & Retrieval',
+        levelTag: 'Middle',
+        description: 'Token budget, Structured Outputs, Chunking, Hybrid Search (BM25 + Vector + RRF).',
+      },
+      {
+        id: 'agents-evals',
+        title: 'Agents & Evaluation',
+        levelTag: 'Middle',
+        description: 'ReAct/MCP Tool Calling, Golden Sets, Precision/Recall & Groundedness.',
+      },
+      {
+        id: 'production-ai',
+        title: 'Production AI Scale',
+        levelTag: 'Senior',
+        description: 'Model Routing, Semantic Caching, Circuit Breaker, TPM Rate Limiting & Streaming.',
+      },
+    ],
+  },
+  {
+    id: 'ai-security',
+    title: 'AI Security & AppSec',
+    shortTitle: 'AI Security',
+    emoji: '🛡️',
+    color: 'var(--track-aisec-color, #f43f5e)',
+    roleLabel: 'AI Security Engineer',
+    description:
+      'Bảo mật ứng dụng kỷ nguyên AI: OWASP LLM & Agentic Top 10, Prompt Injection Defense, PII/Tenant Isolation, Tool Sandboxing & Securing AI-Generated Code.',
+    stages: [
+      {
+        id: 'llm-threats',
+        title: 'LLM Threats & Privacy',
+        levelTag: 'Middle',
+        description: 'OWASP LLM Top 10, Indirect Prompt Injection, PII Redaction & RAG ACL.',
+      },
+      {
+        id: 'agentic-supply-chain',
+        title: 'Agentic & Code Security',
+        levelTag: 'Senior',
+        description: 'Tool Policy/HITL Sandboxing, MCP/RAG Poisoning & Auditing AI-Generated Code.',
+      },
+    ],
+  },
+]
+
+export const TRACK_MAP = Object.fromEntries(TRACKS.map((t) => [t.id, t]))
+
+export function getTrack(trackId) {
+  return TRACK_MAP[trackId] ?? null
+}

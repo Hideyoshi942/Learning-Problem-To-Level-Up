@@ -1,165 +1,125 @@
-import { Link } from 'react-router-dom'
-import { LEVELS, TOTAL_TOPICS } from '../data/index'
-import useProgressStore from '../store/useProgressStore'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { TRACKS, CATALOG, TOTAL_TOPICS, TOTAL_INTERVIEWS, TOTAL_PRACTICE } from '../data/registry'
+import useLearningStore from '../store/useLearningStore'
+import { isDue } from '../utils/sm2'
 import styles from './Home.module.css'
 
 export default function Home() {
-  const { totalDone, countDoneInLevel, isDone } = useProgressStore()
-  const done = totalDone()
-  const pct  = Math.round((done / TOTAL_TOPICS) * 100)
-  const [activeFilter, setActiveFilter] = useState('all')
+  const {
+    completedTopics,
+    solvedExercises,
+    srsCards,
+    interviewHistory,
+    studyStreak,
+    countDoneInTrack,
+  } = useLearningStore()
+
+  const done = completedTopics.length
+  const pct = TOTAL_TOPICS ? Math.round((done / TOTAL_TOPICS) * 100) : 0
+  const [now] = useState(() => Date.now())
+  const dueCount = Object.values(srsCards || {}).filter((s) => isDue(s, now)).length
 
   return (
     <div className={`${styles.page} animate-fade-in`}>
-      {/* Hero */}
       <div className={styles.hero}>
-        <div className={styles.heroTag}>⚡ Backend Engineering Curriculum</div>
+        <div className={styles.heroTag}>⚡ LevelUp Academy · Offline-First PWA</div>
         <h1 className={styles.heroTitle}>
-          Học {TOTAL_TOPICS} Bài Toán<br />
-          <span className="gradient-text">Kinh Điển Backend</span>
+          Kho Học Thuật Toàn Diện<br />
+          <span className="gradient-text">Backend → Architect → PM &amp; AI</span>
         </h1>
         <p className={styles.heroDesc}>
-          Từ SQL Optimization đến Distributed Systems – tất cả trong một nơi,
-          với code demo tương tác, phân tích thuật toán và best practices thực tế.
+          {TOTAL_TOPICS} chủ đề chuyên sâu, {TOTAL_PRACTICE} bài thực hành tương tác, {TOTAL_INTERVIEWS} câu hỏi phỏng vấn song ngữ Việt–Anh
+          và hệ thống ôn tập ngắt quãng SRS — hoạt động 100% offline.
         </p>
 
-        {/* Overall progress */}
-        <div className={styles.progressCard}>
-          <div className={styles.progressTop}>
-            <span>Tiến độ tổng thể</span>
-            <span className={styles.progressPct}>{done}/{TOTAL_TOPICS} ({pct}%)</span>
+        {/* Daily Study Pulse */}
+        <div className={styles.pulseGrid}>
+          <div className={styles.pulseCard}>
+            <span className={styles.pulseNum}>{dueCount}</span>
+            <span className={styles.pulseLabel}>Thẻ SRS cần ôn</span>
           </div>
-          <div className={styles.progressTrack}>
-            <div className={styles.progressFill} style={{ width: `${pct}%` }} />
+          <div className={styles.pulseCard}>
+            <span className={styles.pulseNum}>{studyStreak?.current || 0} ngày</span>
+            <span className={styles.pulseLabel}>Chuỗi học liên tục</span>
           </div>
+          <div className={styles.pulseCard}>
+            <span className={styles.pulseNum}>{done}/{TOTAL_TOPICS}</span>
+            <span className={styles.pulseLabel}>Bài học hoàn thành ({pct}%)</span>
+          </div>
+          <div className={styles.pulseCard}>
+            <span className={styles.pulseNum}>{solvedExercises.length}/{TOTAL_PRACTICE}</span>
+            <span className={styles.pulseLabel}>Bài thực hành đã giải</span>
+          </div>
+          <div className={styles.pulseCard}>
+            <span className={styles.pulseNum}>{interviewHistory.length}</span>
+            <span className={styles.pulseLabel}>Buổi Mock Interview</span>
+          </div>
+        </div>
+
+        {/* Quick Actions */}
+        <div className={styles.quickActions}>
+          <Link to="/learn" className={styles.qaPrimary}>📚 Khám phá Kho Kiến Thức</Link>
+          <Link to="/review" className={styles.qaSecondary}>
+            🧠 Ôn Tập SRS {dueCount > 0 ? `(${dueCount} thẻ)` : ''}
+          </Link>
+          <Link to="/practice" className={styles.qaSecondary}>💻 Phòng Thực Hành</Link>
+          <Link to="/interview" className={styles.qaSecondary}>🎤 Luyện Phỏng Vấn</Link>
         </div>
       </div>
 
-      {/* Level cards */}
+      {/* 6 Career Tracks */}
+      <div className={styles.sectionHead}>
+        <h2>🧭 6 Mảng Kiến Thức Theo Lộ Trình</h2>
+        <Link to="/roadmap" className={styles.seeAll}>Xem Lộ Trình Nghề Nghiệp →</Link>
+      </div>
+
       <div className={styles.levelsGrid}>
-        {LEVELS.map((level) => {
-          const levelDone = countDoneInLevel(level.id)
-          const levelPct  = Math.round((levelDone / level.topics.length) * 100)
+        {TRACKS.map((track) => {
+          const summary = CATALOG.trackSummaries.find((s) => s.id === track.id)
+          const total = summary?.topicCount ?? 0
+          const trackDone = countDoneInTrack(track.id)
+          const trackPct = total ? Math.round((trackDone / total) * 100) : 0
 
           return (
             <Link
-              key={level.id}
-              to={`/level/${level.id}`}
+              key={track.id}
+              to={`/track/${track.id}`}
               className={styles.levelCard}
-              style={{ '--level-color': level.color }}
+              style={{ '--level-color': track.color }}
             >
               <div className={styles.levelCardHeader}>
-                <span className={styles.levelEmoji}>{level.emoji}</span>
+                <span className={styles.levelEmoji}>{track.emoji}</span>
                 <div className={styles.levelMeta}>
-                  <span className={styles.levelNum}>Level {level.id}</span>
-                  <span className={styles.levelBadge}>{level.topics.length} topics</span>
+                  <span className={styles.levelNum}>{track.roleLabel}</span>
+                  <span className={styles.levelBadge}>{total} bài · {summary?.interviewCount ?? 0} câu PV</span>
                 </div>
-                <span className={styles.levelPct}>{levelPct}%</span>
+                <span className={styles.levelPct}>{trackPct}%</span>
               </div>
 
-              <h2 className={styles.levelTitle}>{level.title}</h2>
-              <p className={styles.levelDesc}>{level.description}</p>
+              <h3 className={styles.levelTitle}>{track.title}</h3>
+              <p className={styles.levelDesc}>{track.description}</p>
 
               <div className={styles.levelTopics}>
-                {level.topics.map((t) => (
-                  <Link
-                    key={t.slug}
-                    to={`/level/${level.id}/topic/${t.slug}`}
-                    className={styles.topicChip}
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    {t.emoji} {t.title}
-                  </Link>
+                {track.stages.map((st) => (
+                  <span key={st.id} className={styles.topicChip}>{st.title}</span>
                 ))}
               </div>
 
               <div className={styles.levelProgress}>
                 <div
                   className={styles.levelProgressFill}
-                  style={{ width: `${levelPct}%`, background: level.color }}
+                  style={{ width: `${trackPct}%`, background: track.color }}
                 />
               </div>
 
               <div className={styles.cardFooter}>
-                <span className={styles.progressLabel}>{levelDone}/{level.topics.length} hoàn thành</span>
+                <span className={styles.progressLabel}>{trackDone}/{total} hoàn thành</span>
                 <span className={styles.goBtn}>Vào học →</span>
               </div>
             </Link>
           )
         })}
-      </div>
-
-      {/* Knowledge Index */}
-      <div className={styles.knowledgeIndex}>
-        <div className={styles.indexHeader}>
-          <div>
-            <h2 className={styles.indexTitle}>📚 Knowledge Index</h2>
-            <p className={styles.indexSubtitle}>Tất cả {TOTAL_TOPICS} bài học – click để học ngay</p>
-          </div>
-          <div className={styles.filterTabs}>
-            <button
-              className={`${styles.filterTab} ${activeFilter === 'all' ? styles.filterActive : ''}`}
-              onClick={() => setActiveFilter('all')}
-            >
-              Tất cả
-            </button>
-            {LEVELS.map((level) => (
-              <button
-                key={level.id}
-                className={`${styles.filterTab} ${activeFilter === String(level.id) ? styles.filterActive : ''}`}
-                style={{ '--level-color': level.color }}
-                onClick={() => setActiveFilter(String(level.id))}
-              >
-                {level.emoji} Lv{level.id}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {LEVELS.filter((level) => activeFilter === 'all' || String(level.id) === activeFilter).map((level) => (
-          <div key={level.id} className={styles.indexLevelSection}>
-            <div className={styles.indexLevelLabel} style={{ '--level-color': level.color }}>
-              <span className={styles.indexLevelDot} />
-              <span>{level.emoji} Level {level.id} · {level.title}</span>
-              <span className={styles.indexLevelCount}>{level.topics.length} topics</span>
-            </div>
-            <div className={styles.indexTopicGrid}>
-              {level.topics.map((topic, i) => {
-                const topicDone = isDone(level.id, topic.slug)
-                return (
-                  <Link
-                    key={topic.slug}
-                    to={`/level/${level.id}/topic/${topic.slug}`}
-                    className={`${styles.indexTopicCard} ${topicDone ? styles.indexTopicDone : ''}`}
-                    style={{ '--level-color': level.color, animationDelay: `${i * 40}ms` }}
-                  >
-                    <div className={styles.indexTopicTop}>
-                      <span className={styles.indexTopicEmoji}>{topic.emoji}</span>
-                      <span className={styles.indexTopicOrder}>#{String(topic.order).padStart(2, '0')}</span>
-                      {topicDone && <span className={styles.indexTopicCheck}>✓</span>}
-                    </div>
-                    <h3 className={styles.indexTopicTitle}>{topic.title}</h3>
-                    <p className={styles.indexTopicDesc}>{topic.description?.slice(0, 80)}…</p>
-                    <div className={styles.indexTopicMeta}>
-                      <span>{topic.concepts?.length ?? 0} khái niệm</span>
-                      <span className={styles.indexLearnBtn}>Học ngay →</span>
-                    </div>
-                  </Link>
-                )
-              })}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Roadmap CTA */}
-      <div className={styles.roadmapCta}>
-        <div>
-          <h3>🗺️ Roadmap 7 Giai Đoạn</h3>
-          <p>Lộ trình học từ Junior đến Senior Backend Engineer với dự án thực hành.</p>
-        </div>
-        <Link to="/roadmap" className={styles.roadmapBtn}>Xem Roadmap →</Link>
       </div>
     </div>
   )

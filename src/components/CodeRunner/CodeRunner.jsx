@@ -28,10 +28,13 @@ export default function CodeRunner({ demos }) {
   return (
     <div className={styles.wrapper}>
       {/* Tabs */}
-      <div className={styles.tabs}>
+      <div className={styles.tabs} role="tablist" aria-label="Code demo tabs">
         {demos.map((d) => (
           <button
             key={d.id}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === d.id}
             className={`${styles.tab} ${activeTab === d.id ? styles.tabActive : ''}`}
             onClick={() => setActiveTab(d.id)}
           >

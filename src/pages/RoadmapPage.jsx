@@ -1,79 +1,155 @@
 import { Link } from 'react-router-dom'
+import { getTopicsInStage, getTopicsInTrack } from '../data/registry'
+import useLearningStore from '../store/useLearningStore'
 import styles from './RoadmapPage.module.css'
 
-const PHASES = [
-  { phase: 1, title: 'Foundation', color: '#6378ff', projects: ['Blog System', 'E-commerce CRUD', 'User Management'], topics: ['SQL', 'N+1 Query', 'Pagination'] },
-  { phase: 2, title: 'Performance', color: '#f59e0b', projects: ['E-commerce + Redis', 'Full Text Search', 'Payment Mock'], topics: ['Caching', 'Search', 'Idempotency'] },
-  { phase: 3, title: 'Distributed', color: '#10b981', projects: ['Microservices', 'Kafka Integration', 'Saga Pattern'], topics: ['Message Queue', 'Distributed Transaction', 'Event-Driven'] },
-  { phase: 4, title: 'Scale', color: '#ef4444', projects: ['Ticket Booking', 'Distributed Lock', 'CQRS System'], topics: ['Distributed Lock', 'CQRS', 'Event Sourcing'] },
-  { phase: 5, title: 'Social Scale', color: '#8b5cf6', projects: ['Social Network', 'Feed System', 'Notification System'], topics: ['DB Replication', 'Sharding', 'Message Queue'] },
-  { phase: 6, title: 'Systems', color: '#06b6d4', projects: ['URL Shortener', 'Search Engine', 'Distributed Scheduler'], topics: ['Consistent Hashing', 'Leader Election', 'Distributed Cache'] },
-  { phase: 7, title: 'Advanced', color: '#f43f5e', projects: ['Ride Hailing', 'Payment Gateway', 'Video Streaming Platform'], topics: ['Geo Search', 'Saga Pattern', 'CDN + Streaming'] },
+const MAIN_LADDER = [
+  {
+    step: 1,
+    title: 'Backend Junior',
+    color: '#6378ff',
+    trackId: 'backend',
+    stageId: 'junior',
+    desc: 'SQL, Search, Pagination, Transaction, N+1, API Design, Security, Observability, Testing, CI/CD.',
+  },
+  {
+    step: 2,
+    title: 'Backend Middle',
+    color: '#f59e0b',
+    trackId: 'backend',
+    stageId: 'middle',
+    desc: 'Caching, Rate Limiting, Idempotency, Distributed Lock, Message Queue, Saga, Event-Driven, CQRS.',
+  },
+  {
+    step: 3,
+    title: 'Backend Senior',
+    color: '#ef4444',
+    trackId: 'backend',
+    stageId: 'senior',
+    desc: 'Replication, Sharding, Consistent Hashing, Consensus, Resilience & 10 bài toán System Design.',
+  },
+  {
+    step: 4,
+    title: 'Software Engineer',
+    color: '#10b981',
+    trackId: 'software-engineering',
+    stageId: null,
+    desc: 'DSA Patterns, OS & Concurrency, Networking/HTTP, Web Foundations, Clean Code & Engineering Craft.',
+  },
+  {
+    step: 5,
+    title: 'Solution Architect',
+    color: '#8b5cf6',
+    trackId: 'solution-architect',
+    stageId: null,
+    desc: 'Architecture Styles, NFR & Trade-offs, Cloud/FinOps, ADR/RFC & Legacy Migration.',
+  },
+  {
+    step: 6,
+    title: 'Product Manager',
+    color: '#f59e0b',
+    trackId: 'product-management',
+    stageId: null,
+    desc: 'Product Discovery, PRD & RICE, Metrics & A/B Testing, Roadmapping & Stakeholder Trade-offs.',
+  },
+]
+
+const AI_MASTERY = [
+  {
+    title: 'AI Engineering',
+    emoji: '🤖',
+    color: '#06b6d4',
+    trackId: 'ai-engineering',
+    desc: 'Context Engineering, Hybrid RAG, Agents & MCP, Evals, Model Routing & Production AI.',
+  },
+  {
+    title: 'AI Security & AppSec',
+    emoji: '🛡️',
+    color: '#f43f5e',
+    trackId: 'ai-security',
+    desc: 'OWASP LLM & Agentic Top 10, Prompt Injection Defense, PII/ACL, Sandboxing & Securing AI Code.',
+  },
 ]
 
 export default function RoadmapPage() {
+  const { isTopicDone } = useLearningStore()
+
+  const calcPct = (topics) => {
+    if (!topics.length) return 0
+    const done = topics.filter((t) => isTopicDone(t.trackId, t.slug)).length
+    return Math.round((done / topics.length) * 100)
+  }
+
   return (
     <div className={`${styles.page} animate-fade-in`}>
       <div className={styles.header}>
-        <h1>🗺️ Roadmap Dự Án</h1>
-        <p>7 giai đoạn từ Junior đến Senior Backend Engineer với dự án thực hành cụ thể.</p>
+        <h1>🗺️ Lộ Trình Nghề Nghiệp Toàn Diện</h1>
+        <p>Trục chính từ Backend Junior → PM, kết hợp trục song song AI Engineering &amp; AI Security.</p>
       </div>
 
       <div className={styles.timeline}>
-        {PHASES.map((phase, i) => (
-          <div key={phase.phase} className={styles.phaseRow}>
-            {/* Connector line */}
-            {i < PHASES.length - 1 && <div className={styles.connector} style={{ background: phase.color }} />}
-
-            {/* Phase badge */}
-            <div className={styles.phaseBadge} style={{ background: phase.color }}>
-              {phase.phase}
-            </div>
-
-            {/* Card */}
-            <div className={styles.phaseCard} style={{ '--phase-color': phase.color }}>
-              <div className={styles.phaseHeader}>
-                <span className={styles.phaseLabel} style={{ color: phase.color }}>
-                  Giai đoạn {phase.phase}
-                </span>
-                <h3 className={styles.phaseTitle}>{phase.title}</h3>
-              </div>
-
-              <div className={styles.phaseBody}>
-                <div className={styles.projects}>
-                  <div className={styles.subsection}>🏗️ Dự án</div>
-                  {phase.projects.map((p) => (
-                    <div key={p} className={styles.projectItem}>
-                      <span className={styles.projectDot} style={{ background: phase.color }} />
-                      {p}
-                    </div>
-                  ))}
-                </div>
-
-                <div className={styles.relTopics}>
-                  <div className={styles.subsection}>📚 Topics liên quan</div>
-                  <div className={styles.topicChips}>
-                    {phase.topics.map((t) => (
-                      <span key={t} className={styles.chip} style={{ borderColor: phase.color, color: phase.color }}>
-                        {t}
-                      </span>
-                    ))}
+        {MAIN_LADDER.map((m, i) => {
+          const topics = m.stageId
+            ? getTopicsInStage(m.trackId, m.stageId)
+            : getTopicsInTrack(m.trackId)
+          const pct = calcPct(topics)
+          return (
+            <div key={m.title} className={styles.phaseRow}>
+              {i < MAIN_LADDER.length - 1 && <div className={styles.connector} style={{ background: m.color }} />}
+              <div className={styles.phaseBadge} style={{ background: m.color }}>{m.step}</div>
+              <div className={styles.phaseCard} style={{ '--phase-color': m.color }}>
+                <div className={styles.phaseHeader} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div>
+                    <span className={styles.phaseLabel} style={{ color: m.color }}>Chặng {m.step} · {topics.length} bài</span>
+                    <h3 className={styles.phaseTitle}>{m.title}</h3>
                   </div>
+                  <span style={{ fontWeight: 700, color: m.color }}>{pct}%</span>
+                </div>
+                <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', margin: '8px 0 12px' }}>{m.desc}</p>
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                  <Link to={`/track/${m.trackId}`} className={styles.chip} style={{ borderColor: m.color, color: m.color }}>
+                    📖 Vào học →
+                  </Link>
+                  <Link to={`/interview?track=${m.trackId}`} className={styles.chip} style={{ borderColor: 'var(--border-strong)', color: 'var(--text-primary)' }}>
+                    🎤 Luyện phỏng vấn
+                  </Link>
                 </div>
               </div>
             </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
 
-      <div className={styles.goal}>
-        <h2>🎯 Mục Tiêu Senior Backend</h2>
-        <p>
-          Hoàn thành toàn bộ các dự án trên và hiểu rõ các bài toán tương ứng,
-          bạn sẽ tiếp cận được phần lớn các chủ đề xuất hiện trong phỏng vấn
-          Backend Mid/Senior và System Design.
-        </p>
-        <Link to="/" className={styles.startBtn}>⚡ Bắt đầu học ngay</Link>
+      <div className={styles.goal} style={{ textAlign: 'left' }}>
+        <h2>⚡ Trục Song Song: AI &amp; AI Security</h2>
+        <p style={{ marginBottom: 14 }}>Trang bị năng lực xây dựng và bảo mật hệ thống AI thực tế ở mọi cấp độ.</p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
+          {AI_MASTERY.map((ai) => {
+            const topics = getTopicsInTrack(ai.trackId)
+            const pct = calcPct(topics)
+            return (
+              <Link
+                key={ai.trackId}
+                to={`/track/${ai.trackId}`}
+                style={{
+                  background: 'var(--bg-card)',
+                  border: `1px solid ${ai.color}`,
+                  borderRadius: 10,
+                  padding: 16,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 6,
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
+                  <span>{ai.emoji} {ai.title}</span>
+                  <span style={{ color: ai.color }}>{pct}%</span>
+                </div>
+                <p style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>{ai.desc}</p>
+              </Link>
+            )
+          })}
+        </div>
       </div>
     </div>
   )

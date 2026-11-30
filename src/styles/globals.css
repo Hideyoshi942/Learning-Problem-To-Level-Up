@@ -37,6 +37,13 @@
   --level5-color: #8b5cf6;
   --level6-color: #06b6d4;
   --level7-color: #ec4899;
+
+  --track-backend-color: #6378ff;
+  --track-se-color: #10b981;
+  --track-sa-color: #8b5cf6;
+  --track-pm-color: #f59e0b;
+  --track-ai-color: #06b6d4;
+  --track-aisec-color: #f43f5e;
 }
 
 /* ===========================
@@ -46,11 +53,22 @@
 html { scroll-behavior: smooth; }
 
 body {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background: var(--bg-base);
   color: var(--text-primary);
   min-height: 100vh;
   overflow-x: hidden;
+}
+
+/* Native <dialog> scroll containment (modern-web-guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(5, 7, 15, 0.72);
+  backdrop-filter: blur(4px);
 }
 
 a { color: inherit; text-decoration: none; }

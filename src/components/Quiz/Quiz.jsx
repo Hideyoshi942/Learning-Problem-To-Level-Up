@@ -25,7 +25,11 @@ export default function Quiz({ questions, levelColor, onComplete }) {
   const submit = () => {
     if (!allAnswered) return
     setSubmitted(true)
-    onComplete?.(score, questions.length)
+    const wrongIndices = questions.reduce((acc, q, i) => {
+      if (answers[i] !== q.answer) acc.push(i)
+      return acc
+    }, [])
+    onComplete?.(score, questions.length, wrongIndices)
   }
 
   const reset = () => {

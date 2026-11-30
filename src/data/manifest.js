@@ -1,0 +1,102 @@
+// Central manifest mapping all 66 topics & 6 interview banks to lazy dynamic imports.
+// Keeping 38 existing Backend topics in src/data/level1..level7 preserves history.
+
+export const TOPIC_MANIFEST = [
+  // ================= BACKEND: JUNIOR (Level 1 + Level 6) =================
+  { trackId: 'backend', stageId: 'junior', levelTag: 'Junior', legacyLevelId: 1, slug: 'sql', order: 1, loader: () => import('./level1/sql.js') },
+  { trackId: 'backend', stageId: 'junior', levelTag: 'Junior', legacyLevelId: 1, slug: 'search', order: 2, loader: () => import('./level1/search.js') },
+  { trackId: 'backend', stageId: 'junior', levelTag: 'Junior', legacyLevelId: 1, slug: 'pagination', order: 3, loader: () => import('./level1/pagination.js') },
+  { trackId: 'backend', stageId: 'junior', levelTag: 'Junior', legacyLevelId: 1, slug: 'transaction', order: 4, loader: () => import('./level1/transaction.js') },
+  { trackId: 'backend', stageId: 'junior', levelTag: 'Junior', legacyLevelId: 1, slug: 'n1query', order: 5, loader: () => import('./level1/n1query.js') },
+  { trackId: 'backend', stageId: 'junior', levelTag: 'Junior', legacyLevelId: 6, slug: 'api-design', order: 6, loader: () => import('./level6/api-design.js') },
+  { trackId: 'backend', stageId: 'junior', levelTag: 'Junior', legacyLevelId: 6, slug: 'security', order: 7, loader: () => import('./level6/security.js') },
+  { trackId: 'backend', stageId: 'junior', levelTag: 'Junior', legacyLevelId: 6, slug: 'observability', order: 8, loader: () => import('./level6/observability.js') },
+  { trackId: 'backend', stageId: 'junior', levelTag: 'Junior', legacyLevelId: 6, slug: 'testing', order: 9, loader: () => import('./level6/testing.js') },
+  { trackId: 'backend', stageId: 'junior', levelTag: 'Junior', legacyLevelId: 6, slug: 'cicd-deploy', order: 10, loader: () => import('./level6/cicd-deploy.js') },
+
+  // ================= BACKEND: MIDDLE (Level 2 + Level 3) =================
+  { trackId: 'backend', stageId: 'middle', levelTag: 'Middle', legacyLevelId: 2, slug: 'caching', order: 11, loader: () => import('./level2/caching.js') },
+  { trackId: 'backend', stageId: 'middle', levelTag: 'Middle', legacyLevelId: 2, slug: 'rate-limiting', order: 12, loader: () => import('./level2/rate-limiting.js') },
+  { trackId: 'backend', stageId: 'middle', levelTag: 'Middle', legacyLevelId: 2, slug: 'idempotency', order: 13, loader: () => import('./level2/idempotency.js') },
+  { trackId: 'backend', stageId: 'middle', levelTag: 'Middle', legacyLevelId: 2, slug: 'distributed-lock', order: 14, loader: () => import('./level2/distributed-lock.js') },
+  { trackId: 'backend', stageId: 'middle', levelTag: 'Middle', legacyLevelId: 2, slug: 'message-queue', order: 15, loader: () => import('./level2/message-queue.js') },
+  { trackId: 'backend', stageId: 'middle', levelTag: 'Middle', legacyLevelId: 3, slug: 'distributed-transaction', order: 16, loader: () => import('./level3/distributed-transaction.js') },
+  { trackId: 'backend', stageId: 'middle', levelTag: 'Middle', legacyLevelId: 3, slug: 'event-driven', order: 17, loader: () => import('./level3/event-driven.js') },
+  { trackId: 'backend', stageId: 'middle', levelTag: 'Middle', legacyLevelId: 3, slug: 'event-sourcing', order: 18, loader: () => import('./level3/event-sourcing.js') },
+  { trackId: 'backend', stageId: 'middle', levelTag: 'Middle', legacyLevelId: 3, slug: 'cqrs', order: 19, loader: () => import('./level3/cqrs.js') },
+  { trackId: 'backend', stageId: 'middle', levelTag: 'Middle', legacyLevelId: 3, slug: 'service-discovery', order: 20, loader: () => import('./level3/service-discovery.js') },
+
+  // ================= BACKEND: SENIOR (Level 4 + Level 7 + Level 5) =================
+  { trackId: 'backend', stageId: 'senior', levelTag: 'Senior', legacyLevelId: 4, slug: 'db-replication', order: 21, loader: () => import('./level4/db-replication.js') },
+  { trackId: 'backend', stageId: 'senior', levelTag: 'Senior', legacyLevelId: 4, slug: 'sharding', order: 22, loader: () => import('./level4/sharding.js') },
+  { trackId: 'backend', stageId: 'senior', levelTag: 'Senior', legacyLevelId: 4, slug: 'consistent-hashing', order: 23, loader: () => import('./level4/consistent-hashing.js') },
+  { trackId: 'backend', stageId: 'senior', levelTag: 'Senior', legacyLevelId: 4, slug: 'leader-election', order: 24, loader: () => import('./level4/leader-election.js') },
+  { trackId: 'backend', stageId: 'senior', levelTag: 'Senior', legacyLevelId: 4, slug: 'distributed-cache', order: 25, loader: () => import('./level4/distributed-cache.js') },
+  { trackId: 'backend', stageId: 'senior', levelTag: 'Senior', legacyLevelId: 7, slug: 'resilience', order: 26, loader: () => import('./level7/resilience.js') },
+  { trackId: 'backend', stageId: 'senior', levelTag: 'Senior', legacyLevelId: 7, slug: 'consensus', order: 27, loader: () => import('./level7/consensus.js') },
+  { trackId: 'backend', stageId: 'senior', levelTag: 'Senior', legacyLevelId: 7, slug: 'consistency-models', order: 28, loader: () => import('./level7/consistency-models.js') },
+  { trackId: 'backend', stageId: 'senior', levelTag: 'Senior', legacyLevelId: 5, slug: 'url-shortener', order: 29, loader: () => import('./level5/url-shortener.js') },
+  { trackId: 'backend', stageId: 'senior', levelTag: 'Senior', legacyLevelId: 5, slug: 'chat-system', order: 30, loader: () => import('./level5/chat-system.js') },
+  { trackId: 'backend', stageId: 'senior', levelTag: 'Senior', legacyLevelId: 5, slug: 'news-feed', order: 31, loader: () => import('./level5/news-feed.js') },
+  { trackId: 'backend', stageId: 'senior', levelTag: 'Senior', legacyLevelId: 5, slug: 'video-streaming', order: 32, loader: () => import('./level5/video-streaming.js') },
+  { trackId: 'backend', stageId: 'senior', levelTag: 'Senior', legacyLevelId: 5, slug: 'ride-hailing', order: 33, loader: () => import('./level5/ride-hailing.js') },
+  { trackId: 'backend', stageId: 'senior', levelTag: 'Senior', legacyLevelId: 5, slug: 'payment-gateway', order: 34, loader: () => import('./level5/payment-gateway.js') },
+  { trackId: 'backend', stageId: 'senior', levelTag: 'Senior', legacyLevelId: 5, slug: 'ticket-booking', order: 35, loader: () => import('./level5/ticket-booking.js') },
+  { trackId: 'backend', stageId: 'senior', levelTag: 'Senior', legacyLevelId: 5, slug: 'search-engine', order: 36, loader: () => import('./level5/search-engine.js') },
+  { trackId: 'backend', stageId: 'senior', levelTag: 'Senior', legacyLevelId: 5, slug: 'distributed-fs', order: 37, loader: () => import('./level5/distributed-fs.js') },
+  { trackId: 'backend', stageId: 'senior', levelTag: 'Senior', legacyLevelId: 5, slug: 'recommendation', order: 38, loader: () => import('./level5/recommendation.js') },
+
+  // ================= SOFTWARE ENGINEERING (6 topics) =================
+  { trackId: 'software-engineering', stageId: 'foundations', levelTag: 'Junior', slug: 'dsa-patterns', order: 1, loader: () => import('./tracks/software-engineering/dsa-patterns.js') },
+  { trackId: 'software-engineering', stageId: 'foundations', levelTag: 'Junior', slug: 'os-concurrency', order: 2, loader: () => import('./tracks/software-engineering/os-concurrency.js') },
+  { trackId: 'software-engineering', stageId: 'foundations', levelTag: 'Junior', slug: 'networking-http', order: 3, loader: () => import('./tracks/software-engineering/networking-http.js') },
+  { trackId: 'software-engineering', stageId: 'foundations', levelTag: 'Junior', slug: 'web-frontend-foundations', order: 4, loader: () => import('./tracks/software-engineering/web-frontend-foundations.js') },
+  { trackId: 'software-engineering', stageId: 'craft', levelTag: 'Middle', slug: 'clean-code-patterns', order: 5, loader: () => import('./tracks/software-engineering/clean-code-patterns.js') },
+  { trackId: 'software-engineering', stageId: 'craft', levelTag: 'Middle', slug: 'engineering-craft', order: 6, loader: () => import('./tracks/software-engineering/engineering-craft.js') },
+
+  // ================= SOLUTION ARCHITECTURE (5 topics) =================
+  { trackId: 'solution-architect', stageId: 'architecture-core', levelTag: 'Senior', slug: 'architecture-styles', order: 1, loader: () => import('./tracks/solution-architect/architecture-styles.js') },
+  { trackId: 'solution-architect', stageId: 'architecture-core', levelTag: 'Senior', slug: 'nfr-capacity-tradeoffs', order: 2, loader: () => import('./tracks/solution-architect/nfr-capacity-tradeoffs.js') },
+  { trackId: 'solution-architect', stageId: 'architecture-core', levelTag: 'Senior', slug: 'cloud-infra-architecture', order: 3, loader: () => import('./tracks/solution-architect/cloud-infra-architecture.js') },
+  { trackId: 'solution-architect', stageId: 'enterprise-evolution', levelTag: 'Senior', slug: 'adr-rfc-tech-spec', order: 4, loader: () => import('./tracks/solution-architect/adr-rfc-tech-spec.js') },
+  { trackId: 'solution-architect', stageId: 'enterprise-evolution', levelTag: 'Senior', slug: 'legacy-migration', order: 5, loader: () => import('./tracks/solution-architect/legacy-migration.js') },
+
+  // ================= PRODUCT MANAGEMENT (5 topics) =================
+  { trackId: 'product-management', stageId: 'product-core', levelTag: 'Middle', slug: 'product-discovery', order: 1, loader: () => import('./tracks/product-management/product-discovery.js') },
+  { trackId: 'product-management', stageId: 'product-core', levelTag: 'Middle', slug: 'prd-prioritization', order: 2, loader: () => import('./tracks/product-management/prd-prioritization.js') },
+  { trackId: 'product-management', stageId: 'product-core', levelTag: 'Middle', slug: 'product-metrics-ab-testing', order: 3, loader: () => import('./tracks/product-management/product-metrics-ab-testing.js') },
+  { trackId: 'product-management', stageId: 'delivery-leadership', levelTag: 'Senior', slug: 'roadmapping-delivery', order: 4, loader: () => import('./tracks/product-management/roadmapping-delivery.js') },
+  { trackId: 'product-management', stageId: 'delivery-leadership', levelTag: 'Senior', slug: 'stakeholder-tech-tradeoffs', order: 5, loader: () => import('./tracks/product-management/stakeholder-tech-tradeoffs.js') },
+
+  // ================= AI ENGINEERING (6 topics) =================
+  { trackId: 'ai-engineering', stageId: 'llm-rag', levelTag: 'Middle', slug: 'llm-context-engineering', order: 1, loader: () => import('./tracks/ai-engineering/llm-context-engineering.js') },
+  { trackId: 'ai-engineering', stageId: 'llm-rag', levelTag: 'Middle', slug: 'rag-retrieval', order: 2, loader: () => import('./tracks/ai-engineering/rag-retrieval.js') },
+  { trackId: 'ai-engineering', stageId: 'agents-evals', levelTag: 'Middle', slug: 'ai-agents-mcp', order: 3, loader: () => import('./tracks/ai-engineering/ai-agents-mcp.js') },
+  { trackId: 'ai-engineering', stageId: 'agents-evals', levelTag: 'Middle', slug: 'ai-evals-observability', order: 4, loader: () => import('./tracks/ai-engineering/ai-evals-observability.js') },
+  { trackId: 'ai-engineering', stageId: 'production-ai', levelTag: 'Senior', slug: 'model-routing-cost-latency', order: 5, loader: () => import('./tracks/ai-engineering/model-routing-cost-latency.js') },
+  { trackId: 'ai-engineering', stageId: 'production-ai', levelTag: 'Senior', slug: 'production-ai-architecture', order: 6, loader: () => import('./tracks/ai-engineering/production-ai-architecture.js') },
+
+  // ================= AI SECURITY & APPSEC (6 topics) =================
+  { trackId: 'ai-security', stageId: 'llm-threats', levelTag: 'Middle', slug: 'owasp-llm-agentic', order: 1, loader: () => import('./tracks/ai-security/owasp-llm-agentic.js') },
+  { trackId: 'ai-security', stageId: 'llm-threats', levelTag: 'Middle', slug: 'prompt-injection-defense', order: 2, loader: () => import('./tracks/ai-security/prompt-injection-defense.js') },
+  { trackId: 'ai-security', stageId: 'llm-threats', levelTag: 'Middle', slug: 'data-privacy-pii-leakage', order: 3, loader: () => import('./tracks/ai-security/data-privacy-pii-leakage.js') },
+  { trackId: 'ai-security', stageId: 'agentic-supply-chain', levelTag: 'Senior', slug: 'agentic-sandboxing-guardrails', order: 4, loader: () => import('./tracks/ai-security/agentic-sandboxing-guardrails.js') },
+  { trackId: 'ai-security', stageId: 'agentic-supply-chain', levelTag: 'Senior', slug: 'ai-supply-chain-rag-security', order: 5, loader: () => import('./tracks/ai-security/ai-supply-chain-rag-security.js') },
+  { trackId: 'ai-security', stageId: 'agentic-supply-chain', levelTag: 'Senior', slug: 'securing-ai-generated-code', order: 6, loader: () => import('./tracks/ai-security/securing-ai-generated-code.js') },
+]
+
+export const INTERVIEW_MANIFEST = {
+  backend: () => import('./interviews/backend.js'),
+  'software-engineering': () => import('./interviews/software-engineering.js'),
+  'solution-architect': () => import('./interviews/solution-architect.js'),
+  'product-management': () => import('./interviews/product-management.js'),
+  'ai-engineering': () => import('./interviews/ai-engineering.js'),
+  'ai-security': () => import('./interviews/ai-security.js'),
+}
+
+export const LEGACY_TOPIC_LOOKUP = Object.fromEntries(
+  TOPIC_MANIFEST.filter((t) => t.legacyLevelId != null).map((t) => [
+    `${t.legacyLevelId}:${t.slug}`,
+    { trackId: t.trackId, slug: t.slug },
+  ])
+)
