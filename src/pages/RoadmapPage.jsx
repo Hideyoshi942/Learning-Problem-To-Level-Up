@@ -120,9 +120,9 @@ export default function RoadmapPage() {
         })}
       </div>
 
-      <div className={styles.goal} style={{ textAlign: 'left' }}>
+      <div className={`${styles.goal} ${styles.goalLeft}`}>
         <h2>⚡ Trục Song Song: AI &amp; AI Security</h2>
-        <p style={{ marginBottom: 14 }}>Trang bị năng lực xây dựng và bảo mật hệ thống AI thực tế ở mọi cấp độ.</p>
+        <p>Trang bị năng lực xây dựng và bảo mật hệ thống AI thực tế ở mọi cấp độ.</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
           {AI_MASTERY.map((ai) => {
             const topics = getTopicsInTrack(ai.trackId)

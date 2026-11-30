@@ -78,6 +78,8 @@ export default function SearchModal({ open, onClose }) {
           <span className={styles.searchIcon}>🔍</span>
           <h2 id="search-modal-title" className={styles.srOnly}>Tìm kiếm kho kiến thức</h2>
           <input
+            id="global-search-input"
+            name="globalSearch"
             type="search"
             autoFocus
             className={styles.input}

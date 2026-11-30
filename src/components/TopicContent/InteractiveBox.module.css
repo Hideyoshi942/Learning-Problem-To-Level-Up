@@ -9,7 +9,20 @@
   font-size: 15px;
   font-weight: 600;
   color: var(--accent2);
-  margin-bottom: 14px;
+  margin-bottom: 6px;
+}
+.desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin-bottom: 12px;
+}
+.label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 6px;
 }
 .inputRow {
   display: flex;

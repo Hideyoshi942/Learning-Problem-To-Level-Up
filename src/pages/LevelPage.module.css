@@ -109,3 +109,13 @@
   font-size: 12px;
 }
 .topicCard:hover .goLink { letter-spacing: 0.3px; }
+
+@media (max-width: 640px) {
+  .header {
+    flex-direction: column;
+    padding: 20px;
+  }
+  .topicsGrid {
+    grid-template-columns: 1fr;
+  }
+}

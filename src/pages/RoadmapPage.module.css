@@ -18,12 +18,12 @@
 /* Vertical connector */
 .connector {
   position: absolute;
-  left: 14px;
-  top: 44px;
+  left: -29.5px;
+  top: 48px;
   width: 3px;
-  height: calc(100% + 24px);
+  height: calc(100% - 8px);
   border-radius: 2px;
-  opacity: 0.4;
+  opacity: 0.45;
 }
 
 /* Phase badge */
@@ -79,12 +79,17 @@
 
 .topicChips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {
-  font-size: 11px;
-  font-weight: 500;
-  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
   border: 1px solid;
   border-radius: 6px;
   background: rgba(255,255,255,0.03);
+  transition: all 0.18s;
+}
+.chip:hover {
+  background: rgba(255,255,255,0.08);
+  transform: translateY(-1px);
 }
 
 /* Goal */
@@ -98,6 +103,8 @@
 }
 .goal h2 { font-size: 22px; margin-bottom: 12px; }
 .goal p { font-size: 14px; color: var(--text-secondary); line-height: 1.7; max-width: 580px; margin: 0 auto 20px; }
+.goalLeft { text-align: left; }
+.goalLeft p { margin: 0 0 14px; max-width: none; }
 .startBtn {
   display: inline-block;
   background: linear-gradient(135deg, var(--accent), var(--accent2));

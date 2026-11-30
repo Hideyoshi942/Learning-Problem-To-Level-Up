@@ -39,6 +39,7 @@ export default function Layout() {
       <Sidebar
         isOpen={sidebarOpen}
         onNavigate={closeOnMobile}
+        onClose={() => setSidebarOpen(false)}
         onOpenBackup={() => setBackupOpen(true)}
       />
       {sidebarOpen && (

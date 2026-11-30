@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import styles from './InteractiveBox.module.css'
 
 export default function InteractiveBox({ config }) {
+  const inputId = useId()
   const [value, setValue] = useState('')
   const [result, setResult] = useState(null)
 
@@ -19,17 +20,24 @@ export default function InteractiveBox({ config }) {
   return (
     <div className={styles.box}>
       <h3 className={styles.title}>{config.title}</h3>
+      {config.description && <p className={styles.desc}>{config.description}</p>}
+      {config.inputLabel && (
+        <label htmlFor={inputId} className={styles.label}>
+          {config.inputLabel}
+        </label>
+      )}
       <div className={styles.inputRow}>
         <input
+          id={inputId}
+          name="interactiveInput"
           className={styles.input}
           type={config.inputType}
           placeholder={config.inputPlaceholder}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleRun()}
-          aria-label={config.inputLabel}
         />
-        <button className={styles.btn} onClick={handleRun}>
+        <button type="button" className={styles.btn} onClick={handleRun}>
           Thử ngay →
         </button>
       </div>

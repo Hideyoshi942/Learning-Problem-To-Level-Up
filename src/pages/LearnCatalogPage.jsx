@@ -35,6 +35,9 @@ export default function LearnCatalogPage() {
 
       <div className={styles.filters}>
         <input
+          id="catalog-search"
+          name="catalogSearch"
+          aria-label="Lọc nhanh theo tên bài hoặc khái niệm"
           type="search"
           className={styles.searchInput}
           placeholder="Lọc nhanh theo tên bài hoặc khái niệm..."
@@ -42,21 +45,21 @@ export default function LearnCatalogPage() {
           onChange={(e) => setQuery(e.target.value)}
         />
 
-        <select className={styles.select} value={trackFilter} onChange={(e) => setTrackFilter(e.target.value)}>
+        <select id="catalog-track" name="catalogTrack" aria-label="Lọc theo mảng" className={styles.select} value={trackFilter} onChange={(e) => setTrackFilter(e.target.value)}>
           <option value="all">Tất cả 6 mảng ({CATALOG.totalTopics})</option>
           {TRACKS.map((tr) => (
             <option key={tr.id} value={tr.id}>{tr.emoji} {tr.title}</option>
           ))}
         </select>
 
-        <select className={styles.select} value={levelFilter} onChange={(e) => setLevelFilter(e.target.value)}>
+        <select id="catalog-level" name="catalogLevel" aria-label="Lọc theo cấp độ" className={styles.select} value={levelFilter} onChange={(e) => setLevelFilter(e.target.value)}>
           <option value="all">Mọi cấp độ</option>
           <option value="Junior">Junior</option>
           <option value="Middle">Middle</option>
           <option value="Senior">Senior</option>
         </select>
 
-        <select className={styles.select} value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
+        <select id="catalog-type" name="catalogType" aria-label="Lọc theo loại bài" className={styles.select} value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
           <option value="all">Mọi loại bài</option>
           <option value="coding">Có Coding / Debug Lab</option>
           <option value="design">Có System Design</option>

@@ -3,6 +3,7 @@ import styles from './DiagramViewer.module.css'
 export default function DiagramViewer({ diagram, levelColor }) {
   if (!diagram) return null
   const { title, caption, nodes = [], flows = [], rawMermaid } = diagram
+  const labelMap = Object.fromEntries(nodes.map((n) => [n.id, n.label || n.id]))
 
   return (
     <div className={styles.box} style={{ '--level-color': levelColor }}>
@@ -31,9 +32,9 @@ export default function DiagramViewer({ diagram, levelColor }) {
           <div className={styles.flowList}>
             {flows.map(([from, to, label], i) => (
               <div key={i} className={styles.flowItem}>
-                <span className={styles.flowNode}>{from}</span>
+                <span className={styles.flowNode}>{labelMap[from] || from}</span>
                 <span className={styles.flowArrow}>→ {label ? `(${label}) ` : ''}→</span>
-                <span className={styles.flowNode}>{to}</span>
+                <span className={styles.flowNode}>{labelMap[to] || to}</span>
               </div>
             ))}
           </div>

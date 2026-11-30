@@ -5,7 +5,7 @@ import useLearningStore from '../../store/useLearningStore'
 import { isDue } from '../../utils/sm2'
 import styles from './Sidebar.module.css'
 
-export default function Sidebar({ isOpen, onNavigate, onOpenBackup }) {
+export default function Sidebar({ isOpen, onNavigate, onClose, onOpenBackup }) {
   const { totalDone, countDoneInTrack, srsCards } = useLearningStore()
   const done = totalDone()
   const navigate = useNavigate()
@@ -54,6 +54,16 @@ export default function Sidebar({ isOpen, onNavigate, onOpenBackup }) {
           <span className={styles.logoText}>LevelUp Academy</span>
         </button>
         <span className={styles.badge}>{TOTAL_TOPICS}</span>
+        {onClose && (
+          <button
+            type="button"
+            className={styles.closeMobileBtn}
+            onClick={onClose}
+            aria-label="Đóng menu"
+          >
+            ✕
+          </button>
+        )}
       </div>
 
       <nav className={styles.nav}>

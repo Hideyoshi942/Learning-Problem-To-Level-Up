@@ -91,7 +91,9 @@
   background: var(--bg-card);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
-  padding: 24px;
+  padding: 28px 24px;
+  min-height: 200px;
+  justify-content: center;
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -148,11 +150,13 @@
 }
 
 .flipBtn {
+  align-self: center;
+  min-width: 240px;
   background: var(--accent);
   color: #fff;
   border: none;
   border-radius: var(--radius-sm);
-  padding: 12px;
+  padding: 11px 24px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;

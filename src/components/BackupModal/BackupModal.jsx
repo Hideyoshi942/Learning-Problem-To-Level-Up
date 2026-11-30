@@ -124,7 +124,7 @@ export default function BackupModal({ open, onClose }) {
                 Ghi đè toàn bộ (Replace)
               </label>
             </div>
-            <input type="file" accept="application/json,.json" onChange={handleFileChange} className={styles.fileInput} />
+            <input id="backup-import-file" name="backupFile" type="file" accept="application/json,.json" onChange={handleFileChange} className={styles.fileInput} />
           </div>
 
           {status && (

@@ -93,14 +93,14 @@ export default function ReviewHubPage() {
       </div>
 
       <div className={styles.filters}>
-        <select className={styles.select} value={trackFilter} onChange={(e) => { setTrackFilter(e.target.value); setFlipped(false) }}>
+        <select id="review-track-filter" name="reviewTrack" aria-label="Lọc theo mảng" className={styles.select} value={trackFilter} onChange={(e) => { setTrackFilter(e.target.value); setFlipped(false) }}>
           <option value="all">Tất cả 6 mảng</option>
           {TRACKS.map((t) => (
             <option key={t.id} value={t.id}>{t.emoji} {t.title}</option>
           ))}
         </select>
 
-        <select className={styles.select} value={sourceFilter} onChange={(e) => { setSourceFilter(e.target.value); setFlipped(false) }}>
+        <select id="review-source-filter" name="reviewSource" aria-label="Lọc theo nguồn thẻ" className={styles.select} value={sourceFilter} onChange={(e) => { setSourceFilter(e.target.value); setFlipped(false) }}>
           <option value="all">Mọi nguồn thẻ</option>
           <option value="concept">📖 Khái niệm bài học</option>
           <option value="quiz">❌ Câu Quiz từng sai</option>
@@ -119,7 +119,14 @@ export default function ReviewHubPage() {
         <div className={styles.cardWrap}>
           <div className={styles.cardMeta}>
             <span>{currentCard.subtitle}</span>
-            <span>{currentCard.levelTag}</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              {currentCard.slug && (
+                <Link to={`/track/${currentCard.trackId}/topic/${currentCard.slug}`} className={styles.link}>
+                  📖 Xem bài học →
+                </Link>
+              )}
+              <span>{currentCard.levelTag}</span>
+            </div>
           </div>
 
           <div

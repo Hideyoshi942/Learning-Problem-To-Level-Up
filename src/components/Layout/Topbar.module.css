@@ -43,7 +43,72 @@
 .sep { color: var(--text-muted); }
 .current { color: var(--text-primary); font-weight: 500; }
 
-.right { display: flex; gap: 10px; }
+.right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.searchBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.searchBtn:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.kbd {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.bookmarkBtn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.bookmarkBtn:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+.bookmarked {
+  color: var(--warning);
+  border-color: rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.1);
+}
+
+@media (max-width: 640px) {
+  .topbar { padding: 0 14px; }
+  .searchLabel,
+  .kbd {
+    display: none;
+  }
+}
 
 .markBtn {
   background: linear-gradient(135deg, var(--accent), var(--accent2));

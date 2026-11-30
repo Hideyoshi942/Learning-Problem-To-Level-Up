@@ -147,19 +147,19 @@ export default function InterviewArenaPage() {
       ) : activeTab === 'bank' ? (
         <>
           <div className={styles.filters}>
-            <select className={styles.select} value={trackFilter} onChange={(e) => setTrackFilter(e.target.value)}>
+            <select id="iv-track" name="ivTrack" aria-label="Lọc theo mảng" className={styles.select} value={trackFilter} onChange={(e) => setTrackFilter(e.target.value)}>
               <option value="all">Tất cả 6 mảng ({questions.length} câu)</option>
               {TRACKS.map((t) => (
                 <option key={t.id} value={t.id}>{t.emoji} {t.roleLabel}</option>
               ))}
             </select>
-            <select className={styles.select} value={levelFilter} onChange={(e) => setLevelFilter(e.target.value)}>
+            <select id="iv-level" name="ivLevel" aria-label="Lọc theo cấp độ" className={styles.select} value={levelFilter} onChange={(e) => setLevelFilter(e.target.value)}>
               <option value="all">Mọi cấp độ</option>
               <option value="Junior">Junior</option>
               <option value="Middle">Middle</option>
               <option value="Senior">Senior</option>
             </select>
-            <select className={styles.select} value={roundFilter} onChange={(e) => setRoundFilter(e.target.value)}>
+            <select id="iv-round" name="ivRound" aria-label="Lọc theo vòng" className={styles.select} value={roundFilter} onChange={(e) => setRoundFilter(e.target.value)}>
               <option value="all">Mọi vòng</option>
               <option value="Technical">Technical</option>
               <option value="Coding">Coding</option>
@@ -167,7 +167,7 @@ export default function InterviewArenaPage() {
               <option value="Case">Case</option>
               <option value="Behavioral">Behavioral</option>
             </select>
-            <select className={styles.select} value={langMode} onChange={(e) => setLangMode(e.target.value)}>
+            <select id="iv-lang" name="ivLang" aria-label="Ngôn ngữ hiển thị" className={styles.select} value={langMode} onChange={(e) => setLangMode(e.target.value)}>
               <option value="both">🇻🇳 + 🇬🇧 Song ngữ</option>
               <option value="vi">🇻🇳 Tiếng Việt</option>
               <option value="en">🇬🇧 English</option>

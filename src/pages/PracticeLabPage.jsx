@@ -61,7 +61,7 @@ export default function PracticeLabPage() {
           ))}
         </div>
 
-        <select className={styles.select} value={trackFilter} onChange={(e) => setTrackFilter(e.target.value)}>
+        <select id="practice-track" name="practiceTrack" aria-label="Lọc bài thực hành theo mảng" className={styles.select} value={trackFilter} onChange={(e) => setTrackFilter(e.target.value)}>
           <option value="all">Tất cả 6 mảng ({CATALOG.totalPractice})</option>
           {TRACKS.map((t) => (
             <option key={t.id} value={t.id}>{t.emoji} {t.title}</option>

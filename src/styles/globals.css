@@ -2,6 +2,7 @@
    DESIGN TOKENS – GLOBAL
    =========================== */
 :root {
+  color-scheme: dark;
   --bg-base: #0d0f1a;
   --bg-surface: #13162a;
   --bg-card: #1a1e35;
@@ -73,7 +74,7 @@ dialog::backdrop {
 
 a { color: inherit; text-decoration: none; }
 button { font-family: inherit; }
-input { font-family: inherit; }
+input, select, textarea { font-family: inherit; }
 
 /* ===========================
    SCROLLBAR
