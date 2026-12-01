@@ -382,5 +382,360 @@ export default [
       'Sự khác biệt giữa MTTD và MTTR là gì?'
     ],
     sampleFramework: 'STAR: Situation & Impact -> Mitigation -> Root Cause (5 Whys) -> Blameless Action Items.'
+  },
+  {
+    id: 'se-17',
+    role: 'Software Engineer',
+    level: 'Middle',
+    round: 'Coding',
+    questionVi: 'Bài toán Sliding Window Maximum: tại sao dùng Monotonic Deque đạt O(n) thay vì Heap O(n log k)?',
+    questionEn: 'In Sliding Window Maximum, why does a Monotonic Deque achieve O(n) compared to a Heap at O(n log k)?',
+    topicRef: { trackId: 'software-engineering', slug: 'dsa-patterns' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Monotonic Deque giữ các chỉ số có giá trị giảm dần; mỗi phần tử vào và ra deque tối đa 1 lần -> O(n).',
+      'Loại bỏ phần tử ngoài cửa sổ ở đầu deque (peekFirst < i - k + 1) và phần tử nhỏ hơn ở cuối deque.',
+      'Heap cần O(log k) mỗi lần chèn và phải lazy-delete phần tử hết hạn.'
+    ],
+    redFlags: ['Lưu giá trị thay vì chỉ số trong deque nên không kiểm tra được phần tử hết hạn.'],
+    followUps: ['Nếu k = n thì độ phức tạp không gian của deque là bao nhiêu?'],
+    sampleFramework: 'Invariant của Deque -> Thao tác đầu/cuối -> Chứng minh amortized O(n).'
+  },
+  {
+    id: 'se-18',
+    role: 'Software Engineer',
+    level: 'Middle',
+    round: 'Technical',
+    questionVi: 'Vì sao dùng shell form `CMD java -jar app.jar` trong Dockerfile khiến container không graceful shutdown được?',
+    questionEn: 'Why does shell form `CMD java -jar app.jar` in a Dockerfile prevent graceful shutdown?',
+    topicRef: { trackId: 'software-engineering', slug: 'linux-docker-containers' },
+    timeLimitSec: 180,
+    keyPoints: [
+      'Shell form chạy `/bin/sh -c` làm PID 1; Docker gửi SIGTERM tới PID 1 và `/bin/sh` không forward signal xuống Java.',
+      'Sau grace period (10-30s), Docker gửi SIGKILL (Exit 137) làm rớt các request đang xử lý.',
+      'Cách sửa: dùng exec form `ENTRYPOINT ["java", "-jar", "app.jar"]` và bật `server.shutdown=graceful`.'
+    ],
+    redFlags: ['Nghĩ rằng SIGKILL có thể được ứng dụng bắt (catch) và xử lý.'],
+    followUps: ['Sự khác biệt giữa Liveness Probe và Readiness Probe trong Kubernetes là gì?'],
+    sampleFramework: 'PID 1 & Signal forwarding -> Hậu quả SIGKILL (137) -> Exec form + Graceful shutdown.'
+  },
+  {
+    id: 'se-19',
+    role: 'Software Engineer',
+    level: 'Middle',
+    round: 'Technical',
+    questionVi: 'Cách cấu hình JVM Memory trong Docker container để tránh lỗi OOMKilled (Exit Code 137)?',
+    questionEn: 'How should you configure JVM memory inside a Docker container to avoid OOMKilled (Exit Code 137)?',
+    topicRef: { trackId: 'software-engineering', slug: 'linux-docker-containers' },
+    timeLimitSec: 180,
+    keyPoints: [
+      'Đặt `-XX:MaxRAMPercentage=75.0` để chừa ~25% RAM cho Metaspace, Thread Stacks, Direct Memory và OS.',
+      'Không đặt Heap = 100% container limit vì JVM còn nhiều vùng nhớ ngoài Heap.',
+      'Mặc định JVM chỉ dùng ~25% RAM container nếu không cấu hình MaxRAMPercentage.'
+    ],
+    redFlags: ['Hardcode `-Xmx` không khớp với `resources.limits.memory` của container.'],
+    followUps: ['Làm sao debug khi container bị OOMKilled?'],
+    sampleFramework: 'Heap vs Non-Heap -> MaxRAMPercentage=75.0 -> Khớp với cgroups limit.'
+  },
+  {
+    id: 'se-20',
+    role: 'Software Engineer',
+    level: 'Junior',
+    round: 'Technical',
+    questionVi: 'Trong container không kết nối được tới database, bạn dùng những lệnh Linux nào để khoanh vùng lỗi?',
+    questionEn: 'When a container cannot reach a database, which Linux commands do you use to isolate the issue?',
+    topicRef: { trackId: 'software-engineering', slug: 'linux-docker-containers' },
+    timeLimitSec: 180,
+    keyPoints: [
+      '`dig` / `getent hosts <db>`: kiểm tra DNS resolution.',
+      '`ss -tulpn`: kiểm tra port có đang listen trên `0.0.0.0` hay chỉ `127.0.0.1`.',
+      '`curl -v` hoặc `nc -zv <host> <port>`: kiểm tra TCP connectivity và firewall/Security Group.'
+    ],
+    redFlags: ['Chỉ biết restart container mà không kiểm tra DNS/TCP/Port.'],
+    followUps: ['Nếu image là Distroless không có shell thì debug bằng cách nào?'],
+    sampleFramework: 'DNS (dig) -> TCP/Port (nc/ss) -> Application/TLS (curl -v).'
+  },
+  {
+    id: 'se-21',
+    role: 'Software Engineer',
+    level: 'Middle',
+    round: 'Technical',
+    questionVi: 'Multi-stage Dockerfile mang lại lợi ích gì cho ứng dụng Java/Spring Boot?',
+    questionEn: 'What benefits does a multi-stage Dockerfile provide for Java/Spring Boot applications?',
+    topicRef: { trackId: 'software-engineering', slug: 'linux-docker-containers' },
+    timeLimitSec: 180,
+    keyPoints: [
+      'Tách build-time (JDK, Maven/Gradle, source) khỏi runtime (chỉ JRE/Distroless + JAR).',
+      'Giảm kích thước image đáng kể, tăng tốc pull image và giảm bề mặt tấn công (CVE).',
+      'Kết hợp chạy với non-root user để tăng bảo mật.'
+    ],
+    redFlags: ['Để nguyên JDK và source code trong production image.'],
+    followUps: ['Làm sao tận dụng Docker layer cache khi build Gradle/Maven?'],
+    sampleFramework: 'Builder stage vs Runtime stage -> Image size & Security -> Non-root user.'
+  },
+  {
+    id: 'se-22',
+    role: 'Software Engineer',
+    level: 'Middle',
+    round: 'Technical',
+    questionVi: 'So sánh UUIDv7 và UUIDv4 khi làm Primary Key trong PostgreSQL.',
+    questionEn: 'Compare UUIDv7 and UUIDv4 as Primary Keys in PostgreSQL.',
+    topicRef: { trackId: 'software-engineering', slug: 'database-schema-modeling' },
+    timeLimitSec: 180,
+    keyPoints: [
+      'UUIDv4 ngẫu nhiên gây phân mảnh B-Tree index (page split) và tăng disk I/O khi bảng lớn.',
+      'UUIDv7 có 48-bit timestamp ở đầu nên tăng tuần tự, giữ được append-only locality cho B-Tree.',
+      'Cả hai đều tốn 16 bytes (gấp đôi BigSerial 8 bytes).'
+    ],
+    redFlags: ['Cho rằng UUIDv4 và UUIDv7 có hiệu năng index giống hệt nhau.'],
+    followUps: ['Khi nào nên dùng BigSerial thay vì UUIDv7?'],
+    sampleFramework: 'B-Tree locality -> Page split & I/O -> Storage overhead (16B vs 8B).'
+  },
+  {
+    id: 'se-23',
+    role: 'Software Engineer',
+    level: 'Middle',
+    round: 'Technical',
+    questionVi: 'Những rủi ro của Soft Delete (`deleted_at`) là gì và cách khắc phục?',
+    questionEn: 'What are the pitfalls of Soft Delete (`deleted_at`) and how do you mitigate them?',
+    topicRef: { trackId: 'software-engineering', slug: 'database-schema-modeling' },
+    timeLimitSec: 180,
+    keyPoints: [
+      'Mọi câu query đều phải thêm `WHERE deleted_at IS NULL`, rất dễ quên.',
+      'Phá vỡ `UNIQUE` constraint thông thường; phải dùng Partial Unique Index (`WHERE deleted_at IS NULL`).',
+      'Phương án thay thế: Hard delete + chuyển bản ghi sang bảng `*_archive`.'
+    ],
+    redFlags: ['Tạo `UNIQUE(email)` bình thường trên bảng có Soft Delete.'],
+    followUps: ['Cascade delete xử lý thế nào khi dùng Soft Delete?'],
+    sampleFramework: 'Query complexity -> Partial Unique Index -> Archive table alternative.'
+  },
+  {
+    id: 'se-24',
+    role: 'Software Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Trình bày chiến lược Expand-and-Contract để đổi tên cột trên bảng production lớn mà không downtime.',
+    questionEn: 'Explain the Expand-and-Contract pattern for renaming a column on a large production table with zero downtime.',
+    topicRef: { trackId: 'software-engineering', slug: 'database-schema-modeling' },
+    timeLimitSec: 240,
+    keyPoints: [
+      '1. Expand: Thêm cột mới (nullable), giữ cột cũ.',
+      '2. Dual-write & Backfill: App mới ghi cả 2 cột; chạy batch backfill dữ liệu cũ.',
+      '3. Switch Read: App mới đọc từ cột mới.',
+      '4. Contract: Xóa cột cũ sau khi mọi instance code cũ đã tắt.'
+    ],
+    redFlags: ['Chạy `ALTER TABLE RENAME COLUMN` trực tiếp khi đang rolling update.'],
+    followUps: ['Tại sao không nên backfill toàn bộ 50 triệu dòng trong 1 transaction?'],
+    sampleFramework: 'Expand -> Dual-write + Batch Backfill -> Switch Read -> Contract.'
+  },
+  {
+    id: 'se-25',
+    role: 'Software Engineer',
+    level: 'Middle',
+    round: 'Technical',
+    questionVi: 'Khi nào nên dùng Denormalization và khi nào nên giữ 3NF?',
+    questionEn: 'When should you denormalize data versus keeping strict 3NF?',
+    topicRef: { trackId: 'software-engineering', slug: 'database-schema-modeling' },
+    timeLimitSec: 180,
+    keyPoints: [
+      'Giữ 3NF cho dữ liệu giao dịch cần tính nhất quán cao và cập nhật thường xuyên.',
+      'Denormalize khi cần tối ưu đọc (giảm JOIN nặng) hoặc lưu snapshot lịch sử (ví dụ giá sản phẩm lúc đặt hàng).',
+      'Trade-off: tốn thêm dung lượng và phải có cơ chế đồng bộ khi dữ liệu gốc đổi.'
+    ],
+    redFlags: ['Denormalize mọi thứ ngay từ đầu mà chưa đo đạc bottleneck.'],
+    followUps: ['Làm sao giữ dữ liệu denormalized đồng bộ nếu nguồn thay đổi?'],
+    sampleFramework: '3NF (Write consistency) vs Denormalization (Read speed / Snapshots) -> Trade-offs.'
+  },
+  {
+    id: 'se-26',
+    role: 'Software Engineer',
+    level: 'Middle',
+    round: 'Technical',
+    questionVi: 'Ưu và nhược điểm của kiểu dữ liệu JSONB trong PostgreSQL là gì?',
+    questionEn: 'What are the pros and cons of PostgreSQL JSONB?',
+    topicRef: { trackId: 'software-engineering', slug: 'database-schema-modeling' },
+    timeLimitSec: 180,
+    keyPoints: [
+      'Ưu: Linh hoạt cho dữ liệu bán cấu trúc (metadata, webhook payload), hỗ trợ GIN index.',
+      'Nhược: Không có Foreign Key constraint bên trong, GIN index tốn dung lượng và làm chậm ghi.',
+      'Quy tắc: Dữ liệu dùng để JOIN/GROUP BY nên tách thành cột SQL.'
+    ],
+    redFlags: ['Lưu toàn bộ schema nghiệp vụ cốt lõi vào 1 cột JSONB.'],
+    followUps: ['GIN index khác gì B-Tree index?'],
+    sampleFramework: 'Use cases phù hợp -> Hạn chế (FK, GIN write cost) -> Nguyên tắc tách cột.'
+  },
+  {
+    id: 'se-27',
+    role: 'Software Engineer',
+    level: 'Middle',
+    round: 'Technical',
+    questionVi: 'Docker Compose `depends_on` mặc định có đảm bảo database sẵn sàng nhận query không?',
+    questionEn: 'Does Docker Compose `depends_on` by default guarantee that a database is ready to accept queries?',
+    topicRef: { trackId: 'software-engineering', slug: 'linux-docker-containers' },
+    timeLimitSec: 120,
+    keyPoints: [
+      'Không. `depends_on` mặc định chỉ đợi container khởi động (running), không đợi DB sẵn sàng.',
+      'Phải cấu hình `healthcheck` (ví dụ `pg_isready`) và `condition: service_healthy`.',
+      'Ứng dụng cũng nên có retry/backoff khi kết nối DB lúc khởi động.'
+    ],
+    redFlags: ['Tin rằng `depends_on` là đủ để tránh lỗi Connection Refused.'],
+    followUps: ['App healthcheck nên kiểm tra những gì?'],
+    sampleFramework: 'Container started != Service ready -> healthcheck + condition: service_healthy.'
+  },
+  {
+    id: 'se-28',
+    role: 'Software Engineer',
+    level: 'Junior',
+    round: 'Coding',
+    questionVi: 'Khi nào dùng Dynamic Programming thay vì Greedy?',
+    questionEn: 'When should you use Dynamic Programming instead of a Greedy algorithm?',
+    topicRef: { trackId: 'software-engineering', slug: 'dsa-patterns' },
+    timeLimitSec: 180,
+    keyPoints: [
+      'Greedy chọn tối ưu cục bộ tại mỗi bước và không quay lui; chỉ đúng khi bài toán có tính chất Greedy Choice.',
+      'DP xét tất cả các lựa chọn con và lưu kết quả (memoization/tabulation) khi lựa chọn hiện tại ảnh hưởng đến tương lai.',
+      'Ví dụ: Coin Change với mệnh giá bất kỳ phải dùng DP, không dùng Greedy được.'
+    ],
+    redFlags: ['Áp dụng Greedy mà không kiểm tra phản ví dụ.'],
+    followUps: ['Làm sao tối ưu không gian bộ nhớ cho DP 2D xuống 1D?'],
+    sampleFramework: 'Local optimal vs Global optimal -> Phản ví dụ Coin Change -> DP state & transition.'
+  },
+  {
+    id: 'se-29',
+    role: 'Software Engineer',
+    level: 'Middle',
+    round: 'Behavioral',
+    questionVi: 'Kể về một lần bạn bất đồng quan điểm kỹ thuật với đồng nghiệp và cách bạn giải quyết.',
+    questionEn: 'Tell me about a time you disagreed with a teammate on a technical decision and how you resolved it.',
+    topicRef: { trackId: 'software-engineering', slug: 'behavioral-star-communication' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Lắng nghe mối quan tâm thực sự của đối phương thay vì tranh cãi cảm tính.',
+      'Đưa ra tiêu chí khách quan: PoC, benchmark hoặc bảng Trade-offs.',
+      'Áp dụng "Disagree and Commit" nếu phương án khác được chọn.'
+    ],
+    redFlags: ['Nói xấu đồng nghiệp hoặc nhượng bộ vô điều kiện.'],
+    followUps: ['Nếu kết quả sau này chứng minh bạn đúng, bạn sẽ hành xử thế nào?'],
+    sampleFramework: 'STAR: Bối cảnh -> Tiêu chí khách quan/PoC -> Thống nhất & Kết quả.'
+  },
+  {
+    id: 'se-30',
+    role: 'Software Engineer',
+    level: 'Senior',
+    round: 'Behavioral',
+    questionVi: 'Kể về một quyết định kỹ thuật sai lầm của bạn và bạn đã khắc phục nó như thế nào.',
+    questionEn: 'Tell me about a technical mistake you made and how you fixed it.',
+    topicRef: { trackId: 'software-engineering', slug: 'behavioral-star-communication' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Nhận trách nhiệm trực tiếp ("I"), không đổ lỗi cho hoàn cảnh.',
+      'Mô tả cách mitigate nhanh, sửa tận gốc và thêm guardrails (test/lint/alert) để không lặp lại.'
+    ],
+    redFlags: ['Kể một "lỗi" thực chất là khoe khéo ("tôi làm việc quá chăm chỉ").'],
+    followUps: ['Team đã thay đổi quy trình gì sau sự cố đó?'],
+    sampleFramework: 'STAR: Sai lầm -> Nhận trách nhiệm & Mitigate -> Systemic fix.'
+  },
+  {
+    id: 'se-31',
+    role: 'Software Engineer',
+    level: 'Middle',
+    round: 'Behavioral',
+    questionVi: 'Khi nhận một yêu cầu mơ hồ từ Product Manager với deadline gấp, bạn xử lý thế nào?',
+    questionEn: 'How do you handle an ambiguous requirement from a Product Manager with a tight deadline?',
+    topicRef: { trackId: 'software-engineering', slug: 'behavioral-star-communication' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Chủ động đặt câu hỏi làm rõ mục tiêu kinh doanh và edge cases.',
+      'Đề xuất cắt phạm vi (MVP) để giao đúng hạn mà vẫn giữ chất lượng cốt lõi.',
+      'Xác nhận lại bằng văn bản (RFC/ticket) để tránh hiểu nhầm.'
+    ],
+    redFlags: ['Im lặng đoán mò rồi code sai yêu cầu, hoặc than phiền không làm được.'],
+    followUps: ['Làm sao thuyết phục PM cắt bớt tính năng?'],
+    sampleFramework: 'STAR: Làm rõ mục tiêu -> Đề xuất MVP & Trade-offs -> Giao hàng đúng hạn.'
+  },
+  {
+    id: 'se-32',
+    role: 'Software Engineer',
+    level: 'Senior',
+    round: 'Behavioral',
+    questionVi: 'Kể về một thành tựu kỹ thuật bạn tự hào nhất và tác động đo lường được của nó.',
+    questionEn: 'Tell me about your proudest technical achievement and its measurable impact.',
+    topicRef: { trackId: 'software-engineering', slug: 'behavioral-star-communication' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Nêu rõ vai trò cá nhân ("I") trong thiết kế và thực thi.',
+      'Có số liệu trước/sau cụ thể (latency, chi phí, doanh thu, thời gian tiết kiệm).'
+    ],
+    redFlags: ['Chỉ dùng "We" khiến người phỏng vấn không biết bạn làm gì.'],
+    followUps: ['Nếu làm lại từ đầu, bạn sẽ làm gì khác đi?'],
+    sampleFramework: 'STAR: Vấn đề & Quy mô -> Hành động cá nhân -> Kết quả định lượng.'
+  },
+  {
+    id: 'se-33',
+    role: 'Software Engineer',
+    level: 'Middle',
+    round: 'Behavioral',
+    questionVi: 'Bạn giúp đỡ hoặc mentor một đồng nghiệp mới/Junior như thế nào?',
+    questionEn: 'How have you mentored or helped a junior teammate grow?',
+    topicRef: { trackId: 'software-engineering', slug: 'behavioral-star-communication' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Hướng dẫn cách tự tìm hiểu và đặt câu hỏi thay vì làm hộ toàn bộ.',
+      'Code review mang tính xây dựng, giải thích "vì sao" chứ không chỉ bắt lỗi.'
+    ],
+    redFlags: ['Nói rằng "tôi tự làm cho nhanh chứ chỉ họ mất thời gian".'],
+    followUps: ['Làm sao cân bằng giữa việc mentor và deadline của bản thân?'],
+    sampleFramework: 'STAR: Khó khăn của bạn ấy -> Cách hướng dẫn -> Sự tiến bộ đo được.'
+  },
+  {
+    id: 'se-34',
+    role: 'Software Engineer',
+    level: 'Middle',
+    round: 'Behavioral',
+    questionVi: 'Kể về một lần bạn phải cân bằng giữa Nợ kỹ thuật (Tech Debt) và tốc độ ra tính năng.',
+    questionEn: 'Tell me about a time you had to balance technical debt against feature delivery speed.',
+    topicRef: { trackId: 'software-engineering', slug: 'behavioral-star-communication' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Chấp nhận tech debt có chủ đích (intentional debt) kèm ticket/kế hoạch trả nợ rõ ràng.',
+      'Giải thích tác động của tech debt bằng ngôn ngữ kinh doanh (tốc độ dev chậm lại, rủi ro bug).'
+    ],
+    redFlags: ['Đòi refactor toàn bộ hệ thống trước khi làm tính năng mới.'],
+    followUps: ['Làm sao thuyết phục PM dành thời gian trả tech debt?'],
+    sampleFramework: 'STAR: Áp lực tiến độ -> Đánh đổi có kiểm soát -> Kế hoạch trả nợ.'
+  },
+  {
+    id: 'se-35',
+    role: 'Software Engineer',
+    level: 'Senior',
+    round: 'Behavioral',
+    questionVi: 'Bạn viết Status Update hoặc RFC bất đồng bộ như thế nào để team remote phối hợp hiệu quả?',
+    questionEn: 'How do you write async status updates or RFCs so a remote team collaborates effectively?',
+    topicRef: { trackId: 'software-engineering', slug: 'behavioral-star-communication' },
+    timeLimitSec: 180,
+    keyPoints: [
+      'Áp dụng BLUF (Bottom Line Up Front): kết luận/blocker lên đầu.',
+      'Nêu rõ Done / Next / Need (ai cần làm gì, trước khi nào).'
+    ],
+    redFlags: ['Viết dài dòng không có cấu trúc hoặc nhắn "Hi" rồi chờ.'],
+    followUps: ['Khi nào nên chuyển từ chat/RFC sang gọi họp nhanh?'],
+    sampleFramework: 'BLUF -> Done / Next / Blocker -> Kèm deadline & người phụ trách.'
+  },
+  {
+    id: 'se-36',
+    role: 'Software Engineer',
+    level: 'Senior',
+    round: 'Behavioral',
+    questionVi: 'Làm sao bạn truyền đạt một vấn đề kỹ thuật phức tạp cho người không chuyên (PM/Business)?',
+    questionEn: 'How do you explain a complex technical issue to non-technical stakeholders?',
+    topicRef: { trackId: 'software-engineering', slug: 'behavioral-star-communication' },
+    timeLimitSec: 180,
+    keyPoints: [
+      'Tránh thuật ngữ chuyên ngành sâu; dùng ẩn dụ đời thường.',
+      'Tập trung vào tác động tới người dùng/kinh doanh và các lựa chọn (Options + Cost/Time).'
+    ],
+    redFlags: ['Dùng quá nhiều jargon kỹ thuật khiến PM không hiểu để ra quyết định.'],
+    followUps: ['Cho một ví dụ cụ thể bạn từng giải thích thành công.'],
+    sampleFramework: 'Tác động kinh doanh -> Ẩn dụ đơn giản -> Các phương án lựa chọn.'
   }
 ];

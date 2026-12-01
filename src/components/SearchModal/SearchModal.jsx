@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { searchCatalog } from '../../data/registry'
+import { CATALOG, searchCatalog } from '../../data/registry'
 import styles from './SearchModal.module.css'
 
 export default function SearchModal({ open, onClose }) {
@@ -99,10 +99,10 @@ export default function SearchModal({ open, onClose }) {
         <div className={styles.body}>
           {!query.trim() ? (
             <div className={styles.empty}>
-              <p>Gõ từ khoá tiếng Việt hoặc tiếng Anh để tìm nhanh trong toàn bộ 66 bài học & ngân hàng phỏng vấn.</p>
+              <p>Gõ từ khoá tiếng Việt hoặc tiếng Anh để tìm nhanh trong toàn bộ {CATALOG.totalTopics} bài học &amp; {CATALOG.totalInterviews} câu phỏng vấn.</p>
               <div className={styles.hints}>
                 <span>Gợi ý:</span>
-                {['SQL Index', 'RAG', 'Prompt Injection', 'RICE', 'CAP', 'Two Pointers'].map((tag) => (
+                {['Spring Boot', 'SQL Index', 'RAG', 'Prompt Injection', 'RICE', 'CAP', 'Two Pointers'].map((tag) => (
                   <button
                     key={tag}
                     type="button"

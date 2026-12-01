@@ -759,5 +759,587 @@ export default [
       'Thiết kế Virtual Waiting Room hoạt động như thế nào?'
     ],
     sampleFramework: '1. Traffic shaping (Waiting Room / Rate Limit) -> 2. Seat Hold (Redis atomic / TTL) -> 3. Checkout & DB Confirmation -> 4. Failure recovery.'
+  },
+  // =========================================================================
+  // JAVA & SPRING BOOT PRODUCTION (be-31 .. be-44)
+  // =========================================================================
+  {
+    id: 'be-31',
+    role: 'Backend Engineer (Java)',
+    level: 'Mid-Level',
+    round: 'Technical',
+    questionVi: 'Sự khác biệt giữa JVM Heap và Metaspace là gì? Làm sao xử lý lỗi OutOfMemoryError: Metaspace trên production?',
+    questionEn: 'What is the difference between JVM Heap and Metaspace, and how do you troubleshoot OutOfMemoryError: Metaspace in production?',
+    topicRef: { trackId: 'backend', slug: 'jvm-gc-virtual-threads' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Heap lưu object instances (Young/Old Gen), còn Metaspace nằm ở Native Memory (Off-Heap) lưu class metadata, bytecode và reflection info.',
+      'Nguyên nhân phổ biến của Metaspace OOM: dynamic proxy leak (CGLIB/ByteBuddy), classloader leak khi redeploy, hoặc không giới hạn -XX:MaxMetaspaceSize.',
+      'Cách điều tra: bật -XX:+HeapDumpOnOutOfMemoryError, dùng jcmd GC.class_histogram hoặc Eclipse MAT kiểm tra classloader nào giữ nhiều class nhất.'
+    ],
+    redFlags: [
+      'Nhầm lẫn Metaspace nằm trong Heap hoặc đề xuất tăng -Xmx để sửa lỗi Metaspace.',
+      'Không biết cách giới hạn MaxMetaspaceSize trong container Kubernetes.'
+    ],
+    followUps: [
+      'Tại sao Java 8 bỏ PermGen và chuyển sang Metaspace?',
+      'DirectByteBuffer OOM khác gì với Heap OOM?'
+    ],
+    sampleFramework: '1. Phân biệt Heap vs Metaspace (Off-Heap) -> 2. Nguyên nhân phổ biến (proxy/classloader leak) -> 3. Công cụ chẩn đoán (jcmd, MAT) -> 4. Cách phòng ngừa (-XX:MaxMetaspaceSize).'
+  },
+  {
+    id: 'be-32',
+    role: 'Backend Engineer (Java)',
+    level: 'Senior',
+    round: 'Technical',
+    questionVi: 'So sánh G1GC và Generational ZGC (Java 21). Khi nào bạn chọn ZGC cho hệ thống production?',
+    questionEn: 'Compare G1GC and Generational ZGC in Java 21. When would you choose ZGC for a production system?',
+    topicRef: { trackId: 'backend', slug: 'jvm-gc-virtual-threads' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'G1GC cân bằng throughput và pause time (mục tiêu mặc định ~200ms), phù hợp đa số workload vừa và nhỏ.',
+      'Generational ZGC (-XX:+UseZGC -XX:+ZGenerational) thực hiện concurrent marking/relocation với pause time < 1ms bất kể kích thước Heap.',
+      'Chọn ZGC khi hệ thống yêu cầu p99 latency cực thấp (payment, trading, real-time API) và có đủ CPU/RAM headroom.'
+    ],
+    redFlags: [
+      'Nghĩ rằng ZGC luôn cho throughput cao hơn G1GC trong mọi trường hợp.',
+      'Không biết ZGC có bản Generational từ Java 21.'
+    ],
+    followUps: [
+      'Colored pointers và load barriers trong ZGC hoạt động ở mức khái niệm như thế nào?',
+      'Làm sao đọc GC logs để biết pause time thực tế?'
+    ],
+    sampleFramework: '1. Cơ chế G1GC vs ZGC -> 2. Trade-off (Latency < 1ms vs Throughput/CPU overhead) -> 3. Use case chọn ZGC.'
+  },
+  {
+    id: 'be-33',
+    role: 'Backend Engineer (Java)',
+    level: 'Senior',
+    round: 'Technical',
+    questionVi: 'Java 21 Virtual Threads hoạt động như thế nào và lỗi "synchronized pinning" xảy ra khi nào?',
+    questionEn: 'How do Java 21 Virtual Threads work, and when does "synchronized pinning" happen?',
+    topicRef: { trackId: 'backend', slug: 'jvm-gc-virtual-threads' },
+    timeLimitSec: 270,
+    keyPoints: [
+      'Virtual Thread là lightweight thread do JVM quản lý, chạy trên ForkJoinPool (Carrier Threads). Khi gặp blocking I/O, nó tự unmount khỏi Carrier Thread.',
+      'Nếu blocking I/O xảy ra bên trong khối synchronized, Virtual Thread bị ghim (pinned) vào Carrier Thread và không thể unmount, làm cạn pool.',
+      'Cách khắc phục: thay synchronized bằng ReentrantLock, và bật -Djdk.tracePinnedThreads=full khi test để phát hiện điểm pinning.'
+    ],
+    redFlags: [
+      'Dùng Executors.newFixedThreadPool() để pool Virtual Threads (anti-pattern).',
+      'Không biết sự khác biệt giữa synchronized và ReentrantLock trên Java 21.'
+    ],
+    followUps: [
+      'Có nên dùng Virtual Threads cho tác vụ CPU-bound nặng không?',
+      'StructuredTaskScope giải quyết vấn đề gì so với CompletableFuture?'
+    ],
+    sampleFramework: '1. M:N scheduling & unmount khi I/O -> 2. Nguyên nhân synchronized pinning -> 3. Giải pháp ReentrantLock & tracePinnedThreads.'
+  },
+  {
+    id: 'be-34',
+    role: 'Backend Engineer (Java)',
+    level: 'Mid-Level',
+    round: 'Technical',
+    questionVi: 'Tại sao gọi this.methodB() trong cùng một Spring @Service lại khiến @Transactional trên methodB() không hoạt động?',
+    questionEn: 'Why does calling this.methodB() inside the same Spring @Service cause @Transactional on methodB() to be ignored?',
+    topicRef: { trackId: 'backend', slug: 'spring-ioc-aop-transactions' },
+    timeLimitSec: 210,
+    keyPoints: [
+      'Spring AOP tạo CGLIB/JDK Dynamic Proxy bọc quanh bean. TransactionInterceptor chỉ chạy khi lời gọi đi qua Proxy từ bên ngoài.',
+      'Gọi nội bộ qua `this.methodB()` đi thẳng vào target object, bỏ qua Proxy nên không mở/tạo transaction mới.',
+      'Cách sửa: tách methodB() sang một @Service khác (khuyến nghị) hoặc dùng TransactionTemplate.'
+    ],
+    redFlags: [
+      'Nghĩ rằng chỉ cần thêm `public` là this.methodB() sẽ có transaction.',
+      'Không giải thích được cơ chế Proxy của Spring AOP.'
+    ],
+    followUps: [
+      '@Async và @Cacheable có gặp lỗi self-invocation tương tự không?',
+      'Spring Bean Lifecycle tạo AOP Proxy ở bước nào?'
+    ],
+    sampleFramework: '1. Cơ chế CGLIB Proxy -> 2. Lý do this.method() bypass Proxy -> 3. Cách khắc phục chuẩn.'
+  },
+  {
+    id: 'be-35',
+    role: 'Backend Engineer (Java)',
+    level: 'Mid-Level',
+    round: 'Technical',
+    questionVi: '@Transactional mặc định rollback với loại Exception nào? Khi nào cần rollbackFor và Propagation.REQUIRES_NEW?',
+    questionEn: 'Which exceptions trigger @Transactional rollback by default? When do you need rollbackFor and Propagation.REQUIRES_NEW?',
+    topicRef: { trackId: 'backend', slug: 'spring-ioc-aop-transactions' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Mặc định @Transactional chỉ rollback với Unchecked Exception (RuntimeException, Error), KHÔNG rollback với Checked Exception.',
+      'Cần khai báo `@Transactional(rollbackFor = Exception.class)` nếu nghiệp vụ có ném Checked Exception.',
+      'REQUIRES_NEW tạm dừng transaction cha và mở transaction mới với DB connection riêng (dùng cho audit log), nhưng cần cẩn thận cạn HikariCP pool.'
+    ],
+    redFlags: [
+      'Nghĩ rằng @Transactional tự động rollback mọi Exception.',
+      'Lạm dụng REQUIRES_NEW mà không biết nó giữ 2 DB connections cùng lúc.'
+    ],
+    followUps: [
+      'Nếu bắt (try-catch) RuntimeException bên trong method @Transactional mà không ném lại, transaction có rollback không?',
+      'TransactionTemplate có lợi thế gì so với @Transactional?'
+    ],
+    sampleFramework: '1. Unchecked vs Checked Exception -> 2. rollbackFor -> 3. REQUIRES_NEW & rủi ro connection pool.'
+  },
+  {
+    id: 'be-36',
+    role: 'Backend Engineer (Java)',
+    level: 'Senior',
+    round: 'Technical',
+    questionVi: 'Điều gì xảy ra nếu bạn gọi External HTTP API bên trong một method @Transactional? Làm sao thiết kế lại cho đúng?',
+    questionEn: 'What happens if you call an External HTTP API inside a @Transactional method, and how should you redesign it?',
+    topicRef: { trackId: 'backend', slug: 'spring-ioc-aop-transactions' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'DB connection từ HikariCP bị giữ suốt thời gian chờ HTTP response (có thể vài giây), gây cạn kiệt connection pool khi traffic tăng.',
+      'Thiết kế đúng: thực hiện HTTP call bên ngoài transaction, sau đó dùng TransactionTemplate chỉ bọc phần đọc/ghi DB ngắn gọn.',
+      'Nếu cần đảm bảo nhất quán giữa DB và external call, áp dụng Outbox Pattern hoặc Saga.'
+    ],
+    redFlags: [
+      'Đề xuất tăng HikariCP pool size lên hàng trăm connections để né vấn đề.',
+      'Không nhận ra mối liên hệ giữa @Transactional và thời gian giữ physical DB connection.'
+    ],
+    followUps: [
+      'Kích thước HikariCP pool tối ưu thường được tính theo công thức nào?',
+      'Outbox Pattern giải quyết bài toán dual-write như thế nào?'
+    ],
+    sampleFramework: '1. Tác hại giữ DB connection -> 2. Tách HTTP I/O ra ngoài với TransactionTemplate -> 3. Outbox Pattern cho tính nhất quán.'
+  },
+  {
+    id: 'be-37',
+    role: 'Backend Engineer (Java)',
+    level: 'Mid-Level',
+    round: 'Technical',
+    questionVi: 'Spring Boot bật Open Session In View (OSIV) mặc định. Tại sao nên tắt nó trên production?',
+    questionEn: 'Spring Boot enables Open Session In View (OSIV) by default. Why should you disable it in production?',
+    topicRef: { trackId: 'backend', slug: 'jpa-hibernate-performance' },
+    timeLimitSec: 210,
+    keyPoints: [
+      'OSIV giữ Hibernate Session và DB connection mở từ đầu HTTP request tới tận lúc serialize JSON/render View.',
+      'Điều này làm tăng thời gian giữ connection, dễ gây cạn HikariCP pool và che giấu lỗi LazyInitializationException (khiến dev vô tình tạo N+1 query ở Controller).',
+      'Nên set `spring.jpa.open-in-view=false` và fetch đủ dữ liệu ở tầng Service.'
+    ],
+    redFlags: [
+      'Không biết OSIV là gì hoặc nghĩ tắt OSIV sẽ làm mất dữ liệu.',
+      'Dùng EAGER fetch trên mọi quan hệ để sửa LazyInitializationException.'
+    ],
+    followUps: [
+      'Sau khi tắt OSIV, làm sao tránh LazyInitializationException mà vẫn tối ưu hiệu năng?',
+      '@Transactional(readOnly = true) giúp ích gì cho Hibernate?'
+    ],
+    sampleFramework: '1. Cơ chế OSIV -> 2. Rủi ro giữ connection & N+1 ẩn -> 3. Tắt OSIV & fetch chủ động ở Service.'
+  },
+  {
+    id: 'be-38',
+    role: 'Backend Engineer (Java)',
+    level: 'Senior',
+    round: 'Technical',
+    questionVi: 'So sánh các cách xử lý N+1 Query trong Hibernate: JOIN FETCH, @EntityGraph, @BatchSize và DTO Projection.',
+    questionEn: 'Compare ways to solve the N+1 query problem in Hibernate: JOIN FETCH, @EntityGraph, @BatchSize, and DTO Projections.',
+    topicRef: { trackId: 'backend', slug: 'jpa-hibernate-performance' },
+    timeLimitSec: 270,
+    keyPoints: [
+      'JOIN FETCH / @EntityGraph: load quan hệ trong 1 câu SQL, nhưng không nên dùng với Pageable trên @OneToMany vì sẽ phân trang in-memory (HHH90003004).',
+      '@BatchSize(size = 50): gom N query thành N/50 query dùng `WHERE id IN (...)`, an toàn khi phân trang.',
+      'DTO Projection: chỉ select đúng cột cần thiết, bỏ qua Persistence Context và Dirty Checking, tối ưu nhất cho API chỉ đọc.'
+    ],
+    redFlags: [
+      'Đề xuất đổi FetchType.LAZY sang FetchType.EAGER để sửa N+1.',
+      'Không biết tác hại của JOIN FETCH + Pageable.'
+    ],
+    followUps: [
+      'Làm sao phân trang chính xác khi cần load cả @OneToMany collection?',
+      'Dirty Checking trong Hibernate hoạt động như thế nào?'
+    ],
+    sampleFramework: '1. Bản chất N+1 -> 2. JOIN FETCH / @EntityGraph -> 3. @BatchSize cho pagination -> 4. DTO Projection cho read-only.'
+  },
+  {
+    id: 'be-39',
+    role: 'Backend Engineer (Java)',
+    level: 'Senior',
+    round: 'Technical',
+    questionVi: 'Khi nào dùng Optimistic Locking (@Version) và khi nào dùng Pessimistic Locking (FOR UPDATE) trong JPA?',
+    questionEn: 'When should you use Optimistic Locking (@Version) vs Pessimistic Locking (FOR UPDATE) in JPA?',
+    topicRef: { trackId: 'backend', slug: 'jpa-hibernate-performance' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Optimistic Lock (@Version): không khóa dòng ở DB, kiểm tra `WHERE id = ? AND version = ?` khi UPDATE. Phù hợp khi xung đột ghi thấp.',
+      'Pessimistic Lock (SELECT ... FOR UPDATE): khóa dòng ngay khi đọc, phù hợp khi xung đột ghi cao (ví dụ trừ tồn kho flash sale) để tránh retry liên tục.',
+      'Với contention cực cao, có thể dùng atomic SQL UPDATE (`UPDATE stock SET qty = qty - 1 WHERE id = ? AND qty >= 1`).'
+    ],
+    redFlags: [
+      'Dùng Pessimistic Lock cho mọi API đọc ghi thông thường.',
+      'Không xử lý ObjectOptimisticLockingFailureException (retry hoặc báo lỗi 409 Conflict).'
+    ],
+    followUps: [
+      'Nếu dùng @Version mà quên truyền version từ frontend lên backend thì có chống được Lost Update không?',
+      'Deadlock có thể xảy ra với Pessimistic Lock không?'
+    ],
+    sampleFramework: '1. Cơ chế @Version -> 2. Cơ chế FOR UPDATE -> 3. Tiêu chí chọn theo mức độ contention.'
+  },
+  {
+    id: 'be-40',
+    role: 'Backend Engineer (Java)',
+    level: 'Mid-Level',
+    round: 'Technical',
+    questionVi: 'Cấu hình SecurityFilterChain chuẩn cho một Stateless REST API dùng JWT trong Spring Security 6 gồm những gì?',
+    questionEn: 'What are the essential parts of a SecurityFilterChain for a Stateless JWT REST API in Spring Security 6?',
+    topicRef: { trackId: 'backend', slug: 'spring-security-spring-ai' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Tắt CSRF (vì không dùng cookie session), đặt `SessionCreationPolicy.STATELESS`.',
+      'Cấu hình `authorizeHttpRequests` theo nguyên tắc fail-closed (`anyRequest().authenticated()` ở cuối).',
+      'Bật `oauth2ResourceServer(oauth2 -> oauth2.jwt(...))` để verify chữ ký, expiry và claims của JWT.'
+    ],
+    redFlags: [
+      'Bỏ quên `SessionCreationPolicy.STATELESS` khiến server vẫn tạo HttpSession.',
+      'Đặt `anyRequest().permitAll()` làm mặc định.'
+    ],
+    followUps: [
+      'Sự khác biệt giữa Authentication (401) và Authorization (403) trong FilterChain?',
+      'Làm sao thu hồi (revoke) một JWT trước khi nó hết hạn?'
+    ],
+    sampleFramework: '1. CSRF disable & STATELESS -> 2. Fail-closed authorization -> 3. OAuth2 Resource Server JWT.'
+  },
+  {
+    id: 'be-41',
+    role: 'Backend Engineer (Java)',
+    level: 'Mid-Level',
+    round: 'Technical',
+    questionVi: 'Làm sao dùng @PreAuthorize để chống lỗ hổng IDOR (Insecure Direct Object Reference) trong Spring Boot?',
+    questionEn: 'How can you use @PreAuthorize to prevent IDOR (Insecure Direct Object Reference) in Spring Boot?',
+    topicRef: { trackId: 'backend', slug: 'spring-security-spring-ai' },
+    timeLimitSec: 210,
+    keyPoints: [
+      'Bật `@EnableMethodSecurity` và kiểm tra cả role lẫn quyền sở hữu (ownership) trên tham số method.',
+      'Ví dụ: `@PreAuthorize("hasRole(\'ADMIN\') or #userId == authentication.name")`.',
+      'Với tài nguyên phức tạp (Order chỉ có orderId), dùng custom permission evaluator hoặc kiểm tra `order.getOwnerId().equals(currentUserId)`.'
+    ],
+    redFlags: [
+      'Chỉ kiểm tra `hasRole("USER")` mà không kiểm tra user đó có sở hữu resource không.',
+      'Tin tưởng `userId` gửi từ request body/query param thay vì lấy từ `SecurityContextHolder`.'
+    ],
+    followUps: [
+      'Sự khác biệt giữa `hasRole("ADMIN")` và `hasAuthority("ROLE_ADMIN")`?',
+      '@PostAuthorize dùng trong trường hợp nào?'
+    ],
+    sampleFramework: '1. Bài toán IDOR -> 2. @EnableMethodSecurity & SpEL ownership check -> 3. Custom PermissionEvaluator.'
+  },
+  {
+    id: 'be-42',
+    role: 'Backend Engineer (Java)',
+    level: 'Senior',
+    round: 'Technical',
+    questionVi: 'Thiết kế Rate-Limit Filter trong Spring Boot cho hệ thống chạy nhiều instance (multi-pod Kubernetes).',
+    questionEn: 'Design a Rate-Limit Filter in Spring Boot for a multi-pod Kubernetes deployment.',
+    topicRef: { trackId: 'backend', slug: 'spring-security-spring-ai' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Dùng `OncePerRequestFilter` chạy trước filter xác thực nặng hoặc ngay sau JWT decode để lấy clientId/userId.',
+      'Vì chạy nhiều pod, trạng thái rate limit phải lưu tập trung ở Redis (Token Bucket / Sliding Window bằng Lua script hoặc Bucket4j-Redis) thay vì in-memory.',
+      'Trả về HTTP 429 Too Many Requests kèm header `Retry-After`.'
+    ],
+    redFlags: [
+      'Dùng ConcurrentHashMap hoặc Guava RateLimiter in-memory cho hệ thống multi-pod.',
+      'Không xử lý fallback (fail-open hoặc fail-closed) khi Redis gặp sự cố.'
+    ],
+    followUps: [
+      'Token Bucket khác gì với Fixed Window Counter?',
+      'Khi nào nên rate limit ở API Gateway thay vì trong Spring Boot?'
+    ],
+    sampleFramework: '1. OncePerRequestFilter -> 2. Distributed state với Redis/Bucket4j -> 3. HTTP 429 & Fail-open/closed.'
+  },
+  {
+    id: 'be-43',
+    role: 'Backend Engineer (Java)',
+    level: 'Senior',
+    round: 'Technical',
+    questionVi: 'Advisors trong Spring AI ChatClient hoạt động như thế nào và dùng để giải quyết bài toán gì?',
+    questionEn: 'How do Advisors in Spring AI ChatClient work, and what problems do they solve?',
+    topicRef: { trackId: 'backend', slug: 'spring-security-spring-ai' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Advisor hoạt động giống Filter/Interceptor trong chuỗi gọi LLM của `ChatClient`.',
+      'Dùng cho cross-cutting concerns: tự động gắn lịch sử hội thoại (`MessageChatMemoryAdvisor`), RAG (`QuestionAnswerAdvisor`), logging token usage, hoặc kiểm tra PII/Prompt Guardrail.',
+      'Giúp tách bạch logic nghiệp vụ khỏi hạ tầng AI.'
+    ],
+    redFlags: [
+      'Nhồi nhét toàn bộ logic RAG, memory và logging vào một chuỗi string prompt thủ công.',
+      'Không kiểm soát kích thước context window khi gắn ChatMemory.'
+    ],
+    followUps: [
+      'Làm sao giới hạn số lượng tin nhắn trong MessageChatMemoryAdvisor?',
+      'Có thể tự viết Custom Advisor để chặn Prompt Injection không?'
+    ],
+    sampleFramework: '1. Mô hình Interceptor của Advisor -> 2. Các Advisor có sẵn (Memory, RAG) -> 3. Custom Guardrail Advisor.'
+  },
+  {
+    id: 'be-44',
+    role: 'Backend Engineer (Java)',
+    level: 'Senior',
+    round: 'Technical',
+    questionVi: 'Rủi ro bảo mật lớn nhất khi dùng Spring AI Tool Calling (@Tool) là gì và cách phòng tránh?',
+    questionEn: 'What is the biggest security risk when using Spring AI Tool Calling (@Tool), and how do you mitigate it?',
+    topicRef: { trackId: 'backend', slug: 'spring-security-spring-ai' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Rủi ro: Prompt Injection có thể lừa LLM gọi @Tool với tham số độc hại (ví dụ `userId` của người khác hoặc số tiền chuyển khoản lớn).',
+      'Phòng tránh: KHÔNG bao giờ lấy `userId`/`tenantId` từ tham số của @Tool; luôn lấy từ `SecurityContextHolder`.',
+      'Áp dụng nguyên tắc least privilege cho các @Tool, và yêu cầu human-in-the-loop confirmation cho các thao tác ghi/nhạy cảm.'
+    ],
+    redFlags: [
+      'Tin tưởng hoàn toàn vào tham số mà LLM truyền vào @Tool.',
+      'Cấp quyền admin DB cho tài khoản thực thi @Tool.'
+    ],
+    followUps: [
+      'Làm sao truyền SecurityContext khi Spring AI gọi Tool trên thread khác?',
+      'Cách audit log mọi lần LLM gọi @Tool?'
+    ],
+    sampleFramework: '1. Rủi ro Prompt Injection & IDOR -> 2. Lấy identity từ SecurityContextHolder -> 3. Least privilege & Confirmation.'
+  },
+  // =========================================================================
+  // SENIOR BEHAVIORAL, INCIDENT & SYSTEM DESIGN (be-45 .. be-54)
+  // =========================================================================
+  {
+    id: 'be-45',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'Incident',
+    questionVi: 'Production API đột ngột tăng p99 latency từ 40ms lên 3 giây và DB CPU đạt 100%. Bạn điều tra theo thứ tự nào trong 15 phút đầu?',
+    questionEn: 'Production API p99 latency suddenly spikes from 40ms to 3s and DB CPU hits 100%. What is your investigation order in the first 15 minutes?',
+    topicRef: { trackId: 'backend', slug: 'observability' },
+    timeLimitSec: 300,
+    keyPoints: [
+      '1. Triage & Mitigate trước: kiểm tra xem có deploy/config change gần nhất không (rollback nếu có), bật rate limit/circuit breaker nếu có traffic spike.',
+      '2. Kiểm tra DB active queries (`pg_stat_activity` / `SHOW PROCESSLIST`) để tìm slow query, lock contention hoặc missing index.',
+      '3. Kiểm tra HikariCP metrics (pending threads) và JVM GC pauses để loại trừ nguyên nhân từ app.'
+    ],
+    redFlags: [
+      'Vào đọc code ngay từ phút đầu tiên mà không xem metrics/logs/DB active queries.',
+      'Restart DB hoặc pod hàng loạt trước khi thu thập bằng chứng.'
+    ],
+    followUps: [
+      'Nếu phát hiện 1 câu query mới đang full-scan bảng 50 triệu dòng, bạn xử lý nóng như thế nào?',
+      'Sau sự cố, bạn viết Post-mortem gồm những mục gì?'
+    ],
+    sampleFramework: '1. Mitigate (Rollback/Rate limit) -> 2. DB Active Queries & Locks -> 3. App Metrics (Pool/GC) -> 4. Root cause & Post-mortem.'
+  },
+  {
+    id: 'be-46',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'Incident',
+    questionVi: 'HikariCP báo lỗi "Connection is not available, request timed out after 30000ms". Các nguyên nhân gốc rễ có thể là gì?',
+    questionEn: 'HikariCP throws "Connection is not available, request timed out after 30000ms". What are the possible root causes?',
+    topicRef: { trackId: 'backend', slug: 'spring-ioc-aop-transactions' },
+    timeLimitSec: 270,
+    keyPoints: [
+      'Giữ transaction quá lâu (ví dụ gọi HTTP/Kafka bên trong @Transactional hoặc OSIV bật).',
+      'Connection leak (mở connection thủ công bằng DataSource mà quên đóng) hoặc REQUIRES_NEW deadlock khi pool nhỏ.',
+      'DB bị chậm/lock khiến query không trả về kịp, làm toàn bộ pool bị chiếm dụng.'
+    ],
+    redFlags: [
+      'Chỉ trả lời "tăng maximum-pool-size lên 200" mà không tìm nguyên nhân giữ connection.',
+      'Không biết cách bật `leak-detection-threshold` của HikariCP.'
+    ],
+    followUps: [
+      'Cài đặt `leak-detection-threshold` như thế nào để debug?',
+      'Tại sao pool size quá lớn lại làm DB chậm hơn?'
+    ],
+    sampleFramework: '1. Long-running TX / External I/O -> 2. Connection leak / REQUIRES_NEW deadlock -> 3. DB slowness -> 4. Cách debug với leak-detection-threshold.'
+  },
+  {
+    id: 'be-47',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Thiết kế hệ thống Outbox Pattern + Debezium (CDC) để đảm bảo gửi event sang Kafka không bao giờ mất dữ liệu khi DB commit thành công.',
+    questionEn: 'Design an Outbox Pattern + Debezium (CDC) system to guarantee reliable Kafka event publishing after DB commits.',
+    topicRef: { trackId: 'backend', slug: 'event-driven' },
+    timeLimitSec: 360,
+    keyPoints: [
+      'Ghi business entity và bản ghi `outbox_events` trong cùng một ACID DB transaction (loại bỏ bài toán dual-write).',
+      'Debezium đọc trực tiếp transaction log (WAL của Postgres / binlog của MySQL) và đẩy event vào Kafka với độ trễ thấp.',
+      'Consumer phải thiết kế Idempotent vì CDC đảm bảo At-Least-Once delivery (có thể gửi trùng khi restart).'
+    ],
+    redFlags: [
+      'Gọi `kafkaTemplate.send()` trực tiếp bên trong DB transaction và nghĩ rằng nó atomic.',
+      'Quên yếu tố Idempotency ở phía Consumer.'
+    ],
+    followUps: [
+      'Bảng `outbox_events` phình to theo thời gian thì dọn dẹp như thế nào?',
+      'So sánh Polling Publisher và CDC (Debezium).'
+    ],
+    sampleFramework: '1. Vấn đề Dual-Write -> 2. Same-TX Outbox table -> 3. Debezium CDC -> 4. Idempotent Consumer & Cleanup.'
+  },
+  {
+    id: 'be-48',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Thiết kế hệ thống Idempotency cho API Thanh toán (Payment) để đảm bảo user bấm nút Pay 5 lần chỉ trừ tiền đúng 1 lần.',
+    questionEn: 'Design an Idempotency mechanism for a Payment API so that clicking Pay 5 times charges the user only once.',
+    topicRef: { trackId: 'backend', slug: 'payment-gateway' },
+    timeLimitSec: 330,
+    keyPoints: [
+      'Client gửi `Idempotency-Key` (UUID) trong header cho mỗi lần thanh toán.',
+      'Server dùng Redis `SET key value NX EX` hoặc bảng DB với UNIQUE constraint trên `idempotency_key` để khóa request trùng.',
+      'Lưu lại trạng thái (IN_PROGRESS, COMPLETED, FAILED) và response body; nếu request trùng đến khi đang IN_PROGRESS thì trả 409 Conflict, nếu COMPLETED thì trả lại response cũ.'
+    ],
+    redFlags: [
+      'Chỉ check trùng bằng `SELECT` rồi mới `INSERT` mà không có lock/unique constraint (race condition).',
+      'Không kiểm tra payload hash đi kèm Idempotency-Key.'
+    ],
+    followUps: [
+      'Nếu server crash giữa lúc đang IN_PROGRESS thì xử lý thế nào?',
+      'Nên giữ Idempotency-Key trong bao lâu?'
+    ],
+    sampleFramework: '1. Idempotency-Key header -> 2. Atomic Lock (DB Unique / Redis NX) -> 3. State machine & Response caching -> 4. Crash recovery.'
+  },
+  {
+    id: 'be-49',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Làm sao thiết kế Multi-tenant SaaS trên Spring Boot & PostgreSQL để đảm bảo dữ liệu giữa các tenant không bao giờ rò rỉ?',
+    questionEn: 'How do you design a Multi-tenant SaaS with Spring Boot and PostgreSQL to guarantee zero cross-tenant data leakage?',
+    topicRef: { trackId: 'backend', slug: 'security' },
+    timeLimitSec: 330,
+    keyPoints: [
+      '3 mô hình: Database-per-tenant, Schema-per-tenant, Shared-table (`tenant_id` column).',
+      'Với Shared-table, kết hợp Hibernate `@Filter` + PostgreSQL Row-Level Security (RLS) làm lớp bảo vệ kép (defense-in-depth).',
+      'Lấy `tenant_id` từ JWT claim đã verify, lưu vào ThreadLocal/ScopedValue và nhớ clear sau mỗi request (trong `finally`).'
+    ],
+    redFlags: [
+      'Chỉ dựa vào việc dev nhớ thêm `WHERE tenant_id = ?` ở mọi câu query.',
+      'Quên clear ThreadLocal khi dùng thread pool hoặc Virtual Threads.'
+    ],
+    followUps: [
+      'PostgreSQL RLS ảnh hưởng thế nào đến query planner và index?',
+      'Làm sao xử lý khi 1 tenant lớn chiếm 80% tài nguyên (noisy neighbor)?'
+    ],
+    sampleFramework: '1. Chọn mô hình (Shared vs Schema vs DB) -> 2. Defense-in-depth (Hibernate Filter + Postgres RLS) -> 3. TenantContext lifecycle.'
+  },
+  {
+    id: 'be-50',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'Behavioral',
+    questionVi: 'Kể về một lần bạn tối ưu một hệ thống hoặc câu query chậm trên production. Bạn đã đo lường và chứng minh kết quả như thế nào?',
+    questionEn: 'Tell me about a time you optimized a slow production system or query. How did you measure and prove the impact?',
+    topicRef: { trackId: 'backend', slug: 'observability' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Áp dụng cấu trúc STAR: Situation (metrics trước khi sửa), Task, Action (profiling/EXPLAIN ANALYZE/tối ưu cụ thể), Result (metrics sau khi sửa).',
+      'Nêu rõ số liệu trước/sau: p95/p99 latency, DB CPU, số lượng queries hoặc throughput.',
+      'Nhấn mạnh việc kiểm chứng trên staging/load test trước khi lên production.'
+    ],
+    redFlags: [
+      'Nói chung chung "em sửa code cho nhanh hơn" mà không có bất kỳ số liệu đo lường nào.',
+      'Không giải thích được tại sao giải pháp đó lại hiệu quả.'
+    ],
+    followUps: [
+      'Bạn đã dùng công cụ gì để tìm bottleneck?',
+      'Có trade-off nào khi áp dụng tối ưu đó không?'
+    ],
+    sampleFramework: '1. Baseline metrics (p99, CPU) -> 2. Profiling & Root cause -> 3. Giải pháp & Trade-off -> 4. Kết quả đo lường thực tế.'
+  },
+  {
+    id: 'be-51',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'Behavioral',
+    questionVi: 'Hãy kể về một quyết định kiến trúc (Architecture Decision) mà bạn phải đánh đổi giữa tốc độ ra mắt (time-to-market) và nợ kỹ thuật (tech debt).',
+    questionEn: 'Describe an architecture decision where you had to trade off time-to-market against technical debt.',
+    topicRef: { trackId: 'backend', slug: 'resilience' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Thể hiện tư duy sản phẩm: hiểu rõ deadline kinh doanh nhưng vẫn đặt ranh giới an toàn (không thỏa hiệp về bảo mật và tính đúng đắn dữ liệu).',
+      'Ghi lại quyết định bằng ADR (Architecture Decision Record) và có kế hoạch trả nợ kỹ thuật rõ ràng.',
+      'Nêu kết quả thực tế: launch đúng hạn và sau đó đã refactor thành công như thế nào.'
+    ],
+    redFlags: [
+      'Luôn đòi viết lại hoàn hảo bất chấp deadline kinh doanh, hoặc ngược lại: bỏ qua mọi chuẩn mực bảo mật/test.',
+      'Không có kế hoạch theo dõi hoặc trả tech debt.'
+    ],
+    followUps: [
+      'Làm sao bạn thuyết phục PM/Stakeholders dành thời gian trả tech debt sau khi launch?',
+      'Nếu được làm lại, bạn có thay đổi quyết định đó không?'
+    ],
+    sampleFramework: '1. Bối cảnh & Ràng buộc -> 2. Các phương án & Trade-off -> 3. Ranh giới an toàn & ADR -> 4. Kết quả & Kế hoạch refactor.'
+  },
+  {
+    id: 'be-52',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'Behavioral',
+    questionVi: 'Khi xảy ra sự cố nghiêm trọng trên production do code của đồng nghiệp vừa merge, bạn xử lý tình huống và giao tiếp với team như thế nào?',
+    questionEn: 'When a critical production incident is caused by a teammate’s recently merged code, how do you handle the situation and communicate?',
+    topicRef: { trackId: 'backend', slug: 'observability' },
+    timeLimitSec: 210,
+    keyPoints: [
+      'Ưu tiên khôi phục dịch vụ (rollback/hotfix) trước, tuyệt đối không đổ lỗi (blameless culture).',
+      'Giao tiếp minh bạch với stakeholders về tác động và ETA khắc phục.',
+      'Trong buổi Post-mortem, tập trung cải thiện quy trình/hệ thống (thêm integration test, canary deploy, feature flag) để lỗi tương tự không lặp lại.'
+    ],
+    redFlags: [
+      'Đổ lỗi cá nhân ("tại bạn A không test kỹ").',
+      'Cố gắng tự sửa lặng lẽ mà không thông báo cho team/on-call.'
+    ],
+    followUps: [
+      'Làm sao để buổi Post-mortem thực sự blameless nhưng vẫn đảm bảo trách nhiệm?',
+      'Bạn đã từng đề xuất cơ chế phòng ngừa nào sau một sự cố?'
+    ],
+    sampleFramework: '1. Khôi phục hệ thống (Rollback) -> 2. Giao tiếp minh bạch -> 3. Blameless Post-mortem -> 4. Cải tiến quy trình.'
+  },
+  {
+    id: 'be-53',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Thiết kế chiến lược Zero-Downtime Database Migration khi cần đổi tên cột hoặc tách bảng trên PostgreSQL đang có hàng trăm triệu dòng.',
+    questionEn: 'Design a Zero-Downtime Database Migration strategy to rename a column or split a table on a 100M-row PostgreSQL database.',
+    topicRef: { trackId: 'backend', slug: 'sql' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Áp dụng Expand-and-Contract pattern: (1) Thêm cột mới (nullable), (2) Dual-write cả cột cũ và mới + backfill dữ liệu cũ theo batch nhỏ, (3) Chuyển app sang đọc cột mới, (4) Ngừng ghi cột cũ và drop cột cũ.',
+      'Tránh `ALTER TABLE` gây `ACCESS EXCLUSIVE` lock kéo dài; dùng `CREATE INDEX CONCURRENTLY` để không chặn đọc/ghi.',
+      'Đảm bảo tương thích ngược giữa version code cũ và mới trong lúc rolling deploy.'
+    ],
+    redFlags: [
+      'Chạy trực tiếp `ALTER TABLE RENAME COLUMN` trên production.',
+      'Backfill 100 triệu dòng trong 1 câu `UPDATE` duy nhất (gây lock và bloat).'
+    ],
+    followUps: [
+      'Làm sao kiểm tra dữ liệu giữa cột cũ và mới khớp 100% trước khi cắt hoàn toàn?',
+      'Rolling deployment ảnh hưởng thế nào nếu không dùng Expand-and-Contract?'
+    ],
+    sampleFramework: '1. Expand (Add new column) -> 2. Dual-write & Batch Backfill -> 3. Switch reads -> 4. Contract (Drop old column).'
+  },
+  {
+    id: 'be-54',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Hệ thống Microservices bị hiệu ứng Domino (Cascading Failure) khi một service phụ thuộc bị chậm. Bạn thiết kế cơ chế phòng vệ nào?',
+    questionEn: 'A Microservices system suffers from Cascading Failure when a downstream dependency slows down. What resilience patterns do you design?',
+    topicRef: { trackId: 'backend', slug: 'resilience' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Timeouts: luôn đặt connect timeout và read timeout chặt chẽ (không bao giờ để vô hạn).',
+      'Circuit Breaker (Resilience4j): ngắt mạch nhanh (fail-fast) khi tỷ lệ lỗi/chậm vượt ngưỡng, trả fallback response.',
+      'Bulkhead: cô lập thread pool / semaphore cho từng downstream service để 1 service chậm không làm chết toàn bộ app.'
+    ],
+    redFlags: [
+      'Retry liên tục không có Exponential Backoff & Jitter (gây Retry Storm đánh sập downstream).',
+      'Không đặt timeout cho HTTP client.'
+    ],
+    followUps: [
+      'Khi nào KHÔNG nên dùng Retry?',
+      'Sự khác biệt giữa Semaphore Bulkhead và ThreadPool Bulkhead?'
+    ],
+    sampleFramework: '1. Strict Timeouts -> 2. Circuit Breaker & Fallback -> 3. Bulkhead isolation -> 4. Retry with Exponential Backoff + Jitter.'
   }
 ];

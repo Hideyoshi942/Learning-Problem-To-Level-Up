@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { runTestSuite } from '../CodeRunner/sandbox'
+import { checkJavaCode } from '../../utils/javaChecker'
+import { JAVA_CHALLENGES } from '../../data/javaChallenges'
 import useLearningStore from '../../store/useLearningStore'
 import styles from './CodingChallenge.module.css'
 
@@ -19,22 +21,45 @@ export default function CodingChallenge({ challenges, trackId, slug, levelColor 
 }
 
 function ChallengeCard({ ch, exerciseKey }) {
-  const { isExerciseSolved, markExerciseSolved } = useLearningStore()
+  const { isExerciseSolved, markExerciseSolved, preferredCodeLang, setPreferredCodeLang } = useLearningStore()
   const solved = isExerciseSolved(exerciseKey)
+  const javaSpec = ch.java || JAVA_CHALLENGES[ch.id] || null
+  const hasJava = Boolean(javaSpec)
+  const activeLang = hasJava && preferredCodeLang === 'java' ? 'java' : 'javascript'
 
-  const [code, setCode] = useState(ch.starterCode)
+  const [jsCode, setJsCode] = useState(ch.starterCode)
+  const [javaCode, setJavaCode] = useState(javaSpec?.starterCode || '')
   const [suiteRes, setSuiteRes] = useState(null)
+  const [javaRes, setJavaRes] = useState(null)
   const [running, setRunning] = useState(false)
   const [showHint, setShowHint] = useState(false)
   const [showSolution, setShowSolution] = useState(false)
+  const [copiedJunit, setCopiedJunit] = useState(false)
 
-  const handleRun = async () => {
+  const handleRunJs = async () => {
     setRunning(true)
-    const res = await runTestSuite(code, { fnName: ch.fnName || ch.functionName, testCases: ch.testCases || [] })
+    const res = await runTestSuite(jsCode, { fnName: ch.fnName || ch.functionName, testCases: ch.testCases || [] })
     setSuiteRes(res)
     setRunning(false)
-    if (res.ok) {
-      markExerciseSolved(exerciseKey)
+    if (res.ok) markExerciseSolved(exerciseKey)
+  }
+
+  const handleCheckJava = () => {
+    if (!javaSpec) return
+    const res = checkJavaCode(javaCode, javaSpec)
+    setJavaRes(res)
+    if (res.ok) markExerciseSolved(exerciseKey)
+  }
+
+  const copyWithJunit = async () => {
+    if (!javaSpec) return
+    const bundle = `${javaCode}\n\n// === JUnit 5 Test ===\n${javaSpec.junitTest || ''}`
+    try {
+      await navigator.clipboard.writeText(bundle)
+      setCopiedJunit(true)
+      setTimeout(() => setCopiedJunit(false), 1800)
+    } catch {
+      // ignore clipboard errors
     }
   }
 
@@ -46,50 +71,133 @@ function ChallengeCard({ ch, exerciseKey }) {
         {solved && <span className={styles.solvedBadge}>✓ Đã giải</span>}
       </div>
 
+      {hasJava && (
+        <div className={styles.langRow} role="tablist" aria-label="Ngôn ngữ thực hành">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeLang === 'java'}
+            className={styles.langTab}
+            onClick={() => setPreferredCodeLang('java')}
+          >
+            ☕ Java / Spring Boot
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeLang === 'javascript'}
+            className={styles.langTab}
+            onClick={() => setPreferredCodeLang('javascript')}
+          >
+            ⚡ JS Auto-Grader
+          </button>
+        </div>
+      )}
+
       <p className={styles.task}>{ch.task}</p>
 
-      <textarea
-        className={styles.editor}
-        spellCheck={false}
-        value={code}
-        onChange={(e) => setCode(e.target.value)}
-      />
-
-      <div className={styles.toolbar}>
-        <button type="button" className={styles.runBtn} onClick={handleRun} disabled={running}>
-          {running ? (<><span className="spinning">⟳</span> Đang chấm…</>) : (<>▶ Chạy Test Suite ({ch.testCases?.length || 0} cases)</>)}
-        </button>
-        <button
-          type="button"
-          className={styles.resetBtn}
-          onClick={() => { setCode(ch.starterCode); setSuiteRes(null) }}
-        >
-          ↺ Code gốc
-        </button>
-        {ch.hint && (
-          <button type="button" className={styles.linkBtn} onClick={() => setShowHint((v) => !v)}>
-            💡 {showHint ? 'Ẩn gợi ý' : 'Gợi ý'}
-          </button>
-        )}
-        {ch.solution && (
-          <button type="button" className={styles.linkBtn} onClick={() => setShowSolution((v) => !v)}>
-            🔑 {showSolution ? 'Ẩn lời giải' : 'Lời giải'}
-          </button>
-        )}
-      </div>
+      {activeLang === 'java' && javaSpec ? (
+        <>
+          <div className={styles.javaNote}>
+            ☕ <strong>Chế độ Java Offline:</strong> kiểm tra cú pháp, chữ ký hàm &amp; pattern thực chiến. Bấm <strong>Copy + JUnit 5</strong> để chạy thật trên IntelliJ/Maven.
+          </div>
+          <textarea
+            className={styles.editor}
+            spellCheck={false}
+            value={javaCode}
+            onChange={(e) => setJavaCode(e.target.value)}
+          />
+          <div className={styles.toolbar}>
+            <button type="button" className={styles.runBtn} onClick={handleCheckJava}>
+              ▶ Kiểm tra cấu trúc Java
+            </button>
+            <button
+              type="button"
+              className={styles.resetBtn}
+              onClick={() => { setJavaCode(javaSpec.starterCode); setJavaRes(null) }}
+            >
+              ↺ Code gốc
+            </button>
+            {javaSpec.junitTest && (
+              <button type="button" className={styles.linkBtn} onClick={copyWithJunit}>
+                {copiedJunit ? '✓ Đã copy JUnit 5' : '📋 Copy + JUnit 5'}
+              </button>
+            )}
+            {ch.hint && (
+              <button type="button" className={styles.linkBtn} onClick={() => setShowHint((v) => !v)}>
+                💡 {showHint ? 'Ẩn gợi ý' : 'Gợi ý'}
+              </button>
+            )}
+            <button type="button" className={styles.linkBtn} onClick={() => setShowSolution((v) => !v)}>
+              🔑 {showSolution ? 'Ẩn lời giải' : 'Lời giải Java'}
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <textarea
+            className={styles.editor}
+            spellCheck={false}
+            value={jsCode}
+            onChange={(e) => setJsCode(e.target.value)}
+          />
+          <div className={styles.toolbar}>
+            <button type="button" className={styles.runBtn} onClick={handleRunJs} disabled={running}>
+              {running ? (<><span className="spinning">⟳</span> Đang chấm…</>) : (<>▶ Chạy Test Suite ({ch.testCases?.length || 0} cases)</>)}
+            </button>
+            <button
+              type="button"
+              className={styles.resetBtn}
+              onClick={() => { setJsCode(ch.starterCode); setSuiteRes(null) }}
+            >
+              ↺ Code gốc
+            </button>
+            {ch.hint && (
+              <button type="button" className={styles.linkBtn} onClick={() => setShowHint((v) => !v)}>
+                💡 {showHint ? 'Ẩn gợi ý' : 'Gợi ý'}
+              </button>
+            )}
+            {ch.solution && (
+              <button type="button" className={styles.linkBtn} onClick={() => setShowSolution((v) => !v)}>
+                🔑 {showSolution ? 'Ẩn lời giải' : 'Lời giải'}
+              </button>
+            )}
+          </div>
+        </>
+      )}
 
       {showHint && ch.hint && (
         <div className={styles.hint}><span>💡</span><span>{ch.hint}</span></div>
       )}
 
-      {suiteRes && (
+      {activeLang === 'java' && javaRes && (
+        <div className={`${styles.result} ${javaRes.ok ? styles.pass : styles.fail}`}>
+          <div className={styles.resultHead}>
+            {javaRes.ok
+              ? `✅ Đạt ${javaRes.passedCount}/${javaRes.totalCount} kiểm tra cấu trúc Java!`
+              : `❌ Đạt ${javaRes.passedCount}/${javaRes.totalCount} kiểm tra — xem chi tiết bên dưới.`}
+          </div>
+          <div className={styles.cases}>
+            {javaRes.checks.map((c, i) => (
+              <div key={i} className={`${styles.caseRow} ${c.passed ? styles.casePass : styles.caseFail}`}>
+                <span className={styles.caseIcon}>{c.passed ? '✓' : '✗'}</span>
+                <div className={styles.caseBody}>
+                  <div className={styles.caseName}>{c.label}</div>
+                  {!c.passed && <div className={styles.caseDiff}><span className={styles.caseErr}>{c.detail}</span></div>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {activeLang === 'javascript' && suiteRes && (
         <div className={`${styles.result} ${suiteRes.ok ? styles.pass : styles.fail}`}>
           <div className={styles.resultHead}>
             {suiteRes.ok
               ? `✅ Pass ${suiteRes.passedCount}/${suiteRes.totalCount} test cases!`
               : `❌ Pass ${suiteRes.passedCount}/${suiteRes.totalCount} test cases — kiểm tra các case lỗi bên dưới.`}
           </div>
-
           <div className={styles.cases}>
             {suiteRes.results.map((r, i) => (
               <div key={i} className={`${styles.caseRow} ${r.passed ? styles.casePass : styles.caseFail}`}>
@@ -114,17 +222,18 @@ function ChallengeCard({ ch, exerciseKey }) {
               </div>
             ))}
           </div>
-
-          {suiteRes.logs?.length > 0 && (
-            <pre className={styles.logs}>{suiteRes.logs.join('\n')}</pre>
-          )}
+          {suiteRes.logs?.length > 0 && <pre className={styles.logs}>{suiteRes.logs.join('\n')}</pre>}
         </div>
       )}
 
-      {showSolution && ch.solution && (
+      {showSolution && (
         <div className={styles.solution}>
-          <span className={styles.solutionLabel}>🔑 Lời giải tham khảo:</span>
-          <pre className={styles.solutionPre}>{ch.solution}</pre>
+          <span className={styles.solutionLabel}>
+            🔑 {activeLang === 'java' ? 'Lời giải Java / Spring Boot tham khảo:' : 'Lời giải tham khảo:'}
+          </span>
+          <pre className={styles.solutionPre}>
+            {activeLang === 'java' && javaSpec ? javaSpec.solution : ch.solution}
+          </pre>
         </div>
       )}
     </div>

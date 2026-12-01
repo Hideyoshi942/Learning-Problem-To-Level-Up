@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { TRACKS, TRACK_MAP, CATALOG, loadTopic } from '../data/registry'
+import { TRACKS, TRACK_MAP, CATALOG, getTopicMeta, loadTopic } from '../data/registry'
 import useLearningStore from '../store/useLearningStore'
 import CodingChallenge from '../components/CodingChallenge/CodingChallenge'
 import DebugExercise from '../components/DebugExercise/DebugExercise'
@@ -38,6 +38,8 @@ export default function PracticeLabPage() {
     setLoading(false)
   }
 
+  const selectedTopicMeta = selectedItem ? getTopicMeta(selectedItem.trackId, selectedItem.slug) : null
+
   return (
     <div className={`${styles.page} animate-fade-in`}>
       <div className={styles.header}>
@@ -73,7 +75,7 @@ export default function PracticeLabPage() {
         <div className={styles.workspace}>
           <div className={styles.wsHead}>
             <div>
-              <span className={styles.wsBadge}>{selectedItem.topicTitle}</span>
+              <span className={styles.wsBadge}>{selectedTopicMeta ? `${selectedTopicMeta.emoji} ${selectedTopicMeta.title}` : selectedItem.slug}</span>
               <h2>{selectedItem.title}</h2>
             </div>
             <div className={styles.wsActions}>
@@ -124,6 +126,7 @@ export default function PracticeLabPage() {
       <div className={styles.grid}>
         {items.map((item) => {
           const track = TRACK_MAP[item.trackId]
+          const topicMeta = getTopicMeta(item.trackId, item.slug)
           const solved = isExerciseSolved(item.id)
           return (
             <div
@@ -137,7 +140,7 @@ export default function PracticeLabPage() {
                 {solved && <span className={styles.solvedMark}>✓</span>}
               </div>
               <h3 className={styles.cardTitle}>{item.title}</h3>
-              <p className={styles.cardDesc}>{item.summary}…</p>
+              <p className={styles.cardDesc}>{topicMeta ? `${topicMeta.emoji} ${topicMeta.title}${topicMeta.description ? ` — ${topicMeta.description}…` : ''}` : item.slug}</p>
               <button type="button" className={styles.startBtn} onClick={() => openWorkspace(item)}>
                 ▶ Thực hành ngay
               </button>

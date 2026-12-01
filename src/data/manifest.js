@@ -46,43 +46,73 @@ export const TOPIC_MANIFEST = [
   { trackId: 'backend', stageId: 'senior', levelTag: 'Senior', legacyLevelId: 5, slug: 'distributed-fs', order: 37, loader: () => import('./level5/distributed-fs.js') },
   { trackId: 'backend', stageId: 'senior', levelTag: 'Senior', legacyLevelId: 5, slug: 'recommendation', order: 38, loader: () => import('./level5/recommendation.js') },
 
-  // ================= SOFTWARE ENGINEERING (6 topics) =================
+  // ================= BACKEND: JAVA & SPRING BOOT (4 topics) =================
+  { trackId: 'backend', stageId: 'java-spring', levelTag: 'Middle', slug: 'jvm-gc-virtual-threads', order: 39, loader: () => import('./tracks/backend-java/jvm-gc-virtual-threads.js') },
+  { trackId: 'backend', stageId: 'java-spring', levelTag: 'Middle', slug: 'spring-ioc-aop-transactions', order: 40, loader: () => import('./tracks/backend-java/spring-ioc-aop-transactions.js') },
+  { trackId: 'backend', stageId: 'java-spring', levelTag: 'Middle', slug: 'jpa-hibernate-performance', order: 41, loader: () => import('./tracks/backend-java/jpa-hibernate-performance.js') },
+  { trackId: 'backend', stageId: 'java-spring', levelTag: 'Senior', slug: 'spring-security-spring-ai', order: 42, loader: () => import('./tracks/backend-java/spring-security-spring-ai.js') },
+
+  // ================= SOFTWARE ENGINEERING (13 topics) =================
   { trackId: 'software-engineering', stageId: 'foundations', levelTag: 'Junior', slug: 'dsa-patterns', order: 1, loader: () => import('./tracks/software-engineering/dsa-patterns.js') },
   { trackId: 'software-engineering', stageId: 'foundations', levelTag: 'Junior', slug: 'os-concurrency', order: 2, loader: () => import('./tracks/software-engineering/os-concurrency.js') },
   { trackId: 'software-engineering', stageId: 'foundations', levelTag: 'Junior', slug: 'networking-http', order: 3, loader: () => import('./tracks/software-engineering/networking-http.js') },
   { trackId: 'software-engineering', stageId: 'foundations', levelTag: 'Junior', slug: 'web-frontend-foundations', order: 4, loader: () => import('./tracks/software-engineering/web-frontend-foundations.js') },
   { trackId: 'software-engineering', stageId: 'craft', levelTag: 'Middle', slug: 'clean-code-patterns', order: 5, loader: () => import('./tracks/software-engineering/clean-code-patterns.js') },
   { trackId: 'software-engineering', stageId: 'craft', levelTag: 'Middle', slug: 'engineering-craft', order: 6, loader: () => import('./tracks/software-engineering/engineering-craft.js') },
+  { trackId: 'software-engineering', stageId: 'dsa-mastery', levelTag: 'Junior', slug: 'dsa-arrays-hashing-two-pointers', order: 7, loader: () => import('./tracks/software-engineering/dsa-arrays-hashing-two-pointers.js') },
+  { trackId: 'software-engineering', stageId: 'dsa-mastery', levelTag: 'Junior', slug: 'dsa-sliding-window-stack-bsearch', order: 8, loader: () => import('./tracks/software-engineering/dsa-sliding-window-stack-bsearch.js') },
+  { trackId: 'software-engineering', stageId: 'dsa-mastery', levelTag: 'Middle', slug: 'dsa-trees-graphs-bfs-dfs', order: 9, loader: () => import('./tracks/software-engineering/dsa-trees-graphs-bfs-dfs.js') },
+  { trackId: 'software-engineering', stageId: 'dsa-mastery', levelTag: 'Middle', slug: 'dsa-heap-intervals-dp', order: 10, loader: () => import('./tracks/software-engineering/dsa-heap-intervals-dp.js') },
+  { trackId: 'software-engineering', stageId: 'foundations', levelTag: 'Junior', slug: 'linux-docker-containers', order: 11, loader: () => import('./tracks/software-engineering/linux-docker-containers.js') },
+  { trackId: 'software-engineering', stageId: 'foundations', levelTag: 'Middle', slug: 'database-schema-modeling', order: 12, loader: () => import('./tracks/software-engineering/database-schema-modeling.js') },
+  { trackId: 'software-engineering', stageId: 'craft', levelTag: 'Middle', slug: 'behavioral-star-communication', order: 13, loader: () => import('./tracks/software-engineering/behavioral-star-communication.js') },
 
-  // ================= SOLUTION ARCHITECTURE (5 topics) =================
+  // ================= SOLUTION ARCHITECTURE (10 topics) =================
   { trackId: 'solution-architect', stageId: 'architecture-core', levelTag: 'Senior', slug: 'architecture-styles', order: 1, loader: () => import('./tracks/solution-architect/architecture-styles.js') },
   { trackId: 'solution-architect', stageId: 'architecture-core', levelTag: 'Senior', slug: 'nfr-capacity-tradeoffs', order: 2, loader: () => import('./tracks/solution-architect/nfr-capacity-tradeoffs.js') },
   { trackId: 'solution-architect', stageId: 'architecture-core', levelTag: 'Senior', slug: 'cloud-infra-architecture', order: 3, loader: () => import('./tracks/solution-architect/cloud-infra-architecture.js') },
   { trackId: 'solution-architect', stageId: 'enterprise-evolution', levelTag: 'Senior', slug: 'adr-rfc-tech-spec', order: 4, loader: () => import('./tracks/solution-architect/adr-rfc-tech-spec.js') },
   { trackId: 'solution-architect', stageId: 'enterprise-evolution', levelTag: 'Senior', slug: 'legacy-migration', order: 5, loader: () => import('./tracks/solution-architect/legacy-migration.js') },
+  { trackId: 'solution-architect', stageId: 'architecture-core', levelTag: 'Senior', slug: 'data-architecture-streaming', order: 6, loader: () => import('./tracks/solution-architect/data-architecture-streaming.js') },
+  { trackId: 'solution-architect', stageId: 'architecture-core', levelTag: 'Senior', slug: 'multi-tenant-saas-architecture', order: 7, loader: () => import('./tracks/solution-architect/multi-tenant-saas-architecture.js') },
+  { trackId: 'solution-architect', stageId: 'enterprise-evolution', levelTag: 'Senior', slug: 'zero-trust-security-architecture', order: 8, loader: () => import('./tracks/solution-architect/zero-trust-security-architecture.js') },
+  { trackId: 'solution-architect', stageId: 'architecture-core', levelTag: 'Senior', slug: 'api-gateway-bff-service-mesh', order: 9, loader: () => import('./tracks/solution-architect/api-gateway-bff-service-mesh.js') },
+  { trackId: 'solution-architect', stageId: 'enterprise-evolution', levelTag: 'Senior', slug: 'disaster-recovery-chaos-engineering', order: 10, loader: () => import('./tracks/solution-architect/disaster-recovery-chaos-engineering.js') },
 
-  // ================= PRODUCT MANAGEMENT (5 topics) =================
+  // ================= PRODUCT MANAGEMENT (9 topics) =================
   { trackId: 'product-management', stageId: 'product-core', levelTag: 'Middle', slug: 'product-discovery', order: 1, loader: () => import('./tracks/product-management/product-discovery.js') },
   { trackId: 'product-management', stageId: 'product-core', levelTag: 'Middle', slug: 'prd-prioritization', order: 2, loader: () => import('./tracks/product-management/prd-prioritization.js') },
   { trackId: 'product-management', stageId: 'product-core', levelTag: 'Middle', slug: 'product-metrics-ab-testing', order: 3, loader: () => import('./tracks/product-management/product-metrics-ab-testing.js') },
   { trackId: 'product-management', stageId: 'delivery-leadership', levelTag: 'Senior', slug: 'roadmapping-delivery', order: 4, loader: () => import('./tracks/product-management/roadmapping-delivery.js') },
   { trackId: 'product-management', stageId: 'delivery-leadership', levelTag: 'Senior', slug: 'stakeholder-tech-tradeoffs', order: 5, loader: () => import('./tracks/product-management/stakeholder-tech-tradeoffs.js') },
+  { trackId: 'product-management', stageId: 'product-core', levelTag: 'Senior', slug: 'ai-product-management', order: 6, loader: () => import('./tracks/product-management/ai-product-management.js') },
+  { trackId: 'product-management', stageId: 'delivery-leadership', levelTag: 'Senior', slug: 'business-model-unit-economics', order: 7, loader: () => import('./tracks/product-management/business-model-unit-economics.js') },
+  { trackId: 'product-management', stageId: 'product-core', levelTag: 'Middle', slug: 'growth-activation-retention', order: 8, loader: () => import('./tracks/product-management/growth-activation-retention.js') },
+  { trackId: 'product-management', stageId: 'product-core', levelTag: 'Middle', slug: 'ux-research-user-journey', order: 9, loader: () => import('./tracks/product-management/ux-research-user-journey.js') },
 
-  // ================= AI ENGINEERING (6 topics) =================
+  // ================= AI ENGINEERING (10 topics) =================
   { trackId: 'ai-engineering', stageId: 'llm-rag', levelTag: 'Middle', slug: 'llm-context-engineering', order: 1, loader: () => import('./tracks/ai-engineering/llm-context-engineering.js') },
   { trackId: 'ai-engineering', stageId: 'llm-rag', levelTag: 'Middle', slug: 'rag-retrieval', order: 2, loader: () => import('./tracks/ai-engineering/rag-retrieval.js') },
   { trackId: 'ai-engineering', stageId: 'agents-evals', levelTag: 'Middle', slug: 'ai-agents-mcp', order: 3, loader: () => import('./tracks/ai-engineering/ai-agents-mcp.js') },
   { trackId: 'ai-engineering', stageId: 'agents-evals', levelTag: 'Middle', slug: 'ai-evals-observability', order: 4, loader: () => import('./tracks/ai-engineering/ai-evals-observability.js') },
   { trackId: 'ai-engineering', stageId: 'production-ai', levelTag: 'Senior', slug: 'model-routing-cost-latency', order: 5, loader: () => import('./tracks/ai-engineering/model-routing-cost-latency.js') },
   { trackId: 'ai-engineering', stageId: 'production-ai', levelTag: 'Senior', slug: 'production-ai-architecture', order: 6, loader: () => import('./tracks/ai-engineering/production-ai-architecture.js') },
+  { trackId: 'ai-engineering', stageId: 'llm-rag', levelTag: 'Middle', slug: 'document-parsing-chunking-rag', order: 7, loader: () => import('./tracks/ai-engineering/document-parsing-chunking-rag.js') },
+  { trackId: 'ai-engineering', stageId: 'production-ai', levelTag: 'Senior', slug: 'finetuning-lora-serving', order: 8, loader: () => import('./tracks/ai-engineering/finetuning-lora-serving.js') },
+  { trackId: 'ai-engineering', stageId: 'agents-evals', levelTag: 'Senior', slug: 'multimodal-voice-agents', order: 9, loader: () => import('./tracks/ai-engineering/multimodal-voice-agents.js') },
+  { trackId: 'ai-engineering', stageId: 'production-ai', levelTag: 'Senior', slug: 'durable-long-running-agents', order: 10, loader: () => import('./tracks/ai-engineering/durable-long-running-agents.js') },
 
-  // ================= AI SECURITY & APPSEC (6 topics) =================
+  // ================= AI SECURITY & APPSEC (10 topics) =================
   { trackId: 'ai-security', stageId: 'llm-threats', levelTag: 'Middle', slug: 'owasp-llm-agentic', order: 1, loader: () => import('./tracks/ai-security/owasp-llm-agentic.js') },
   { trackId: 'ai-security', stageId: 'llm-threats', levelTag: 'Middle', slug: 'prompt-injection-defense', order: 2, loader: () => import('./tracks/ai-security/prompt-injection-defense.js') },
   { trackId: 'ai-security', stageId: 'llm-threats', levelTag: 'Middle', slug: 'data-privacy-pii-leakage', order: 3, loader: () => import('./tracks/ai-security/data-privacy-pii-leakage.js') },
   { trackId: 'ai-security', stageId: 'agentic-supply-chain', levelTag: 'Senior', slug: 'agentic-sandboxing-guardrails', order: 4, loader: () => import('./tracks/ai-security/agentic-sandboxing-guardrails.js') },
   { trackId: 'ai-security', stageId: 'agentic-supply-chain', levelTag: 'Senior', slug: 'ai-supply-chain-rag-security', order: 5, loader: () => import('./tracks/ai-security/ai-supply-chain-rag-security.js') },
   { trackId: 'ai-security', stageId: 'agentic-supply-chain', levelTag: 'Senior', slug: 'securing-ai-generated-code', order: 6, loader: () => import('./tracks/ai-security/securing-ai-generated-code.js') },
+  { trackId: 'ai-security', stageId: 'llm-threats', levelTag: 'Middle', slug: 'appsec-oauth-rbac-idor', order: 7, loader: () => import('./tracks/ai-security/appsec-oauth-rbac-idor.js') },
+  { trackId: 'ai-security', stageId: 'agentic-supply-chain', levelTag: 'Senior', slug: 'ai-red-teaming-testing', order: 8, loader: () => import('./tracks/ai-security/ai-red-teaming-testing.js') },
+  { trackId: 'ai-security', stageId: 'agentic-supply-chain', levelTag: 'Senior', slug: 'ai-governance-compliance', order: 9, loader: () => import('./tracks/ai-security/ai-governance-compliance.js') },
+  { trackId: 'ai-security', stageId: 'llm-threats', levelTag: 'Middle', slug: 'deepfake-social-engineering-defense', order: 10, loader: () => import('./tracks/ai-security/deepfake-social-engineering-defense.js') },
 ]
 
 export const INTERVIEW_MANIFEST = {

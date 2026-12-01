@@ -48,6 +48,7 @@ function runSyncVm(code) {
     parseFloat,
     isNaN,
     isFinite,
+    URL,
     btoa: (s) => Buffer.from(String(s), 'binary').toString('base64'),
     atob: (s) => Buffer.from(String(s), 'base64').toString('binary'),
     setTimeout: () => 0,
@@ -103,6 +104,8 @@ async function main() {
   const { TRACKS } = await import(pathToFileURL(resolve(DATA_DIR, 'tracks.js')).href)
   const { TOPIC_MANIFEST, INTERVIEW_MANIFEST } = await import(pathToFileURL(resolve(DATA_DIR, 'manifest.js')).href)
   const { normalizeTopic, normalizeInterviewQuestion } = await import(pathToFileURL(resolve(DATA_DIR, 'normalize.js')).href)
+  const { checkJavaCode } = await import(pathToFileURL(resolve(ROOT, 'src', 'utils', 'javaChecker.js')).href)
+  const { JAVA_CHALLENGES } = await import(pathToFileURL(resolve(DATA_DIR, 'javaChallenges.js')).href)
 
   const catalogPath = resolve(DATA_DIR, 'generated', 'catalog.json')
   const catalogSizeKb = statSync(catalogPath).size / 1024
@@ -110,7 +113,7 @@ async function main() {
   const catalog = JSON.parse(readFileSync(catalogPath, 'utf8'))
 
   if (TRACKS.length !== 6) errors.push(`Expected 6 tracks, got ${TRACKS.length}`)
-  if (TOPIC_MANIFEST.length !== 66) errors.push(`Expected 66 topics in manifest, got ${TOPIC_MANIFEST.length}`)
+  if (TOPIC_MANIFEST.length !== 94) errors.push(`Expected 94 topics in manifest, got ${TOPIC_MANIFEST.length}`)
 
   for (const tr of TRACKS) {
     const deckPath = resolve(DATA_DIR, 'generated', 'decks', `${tr.id}.json`)
@@ -177,6 +180,12 @@ async function main() {
       } catch (err) {
         errors.push(`${key} exercise(${ex.id}): ${err.message}`)
       }
+      if (ex.java) {
+        const jSol = checkJavaCode(ex.java.solution, { ...ex.java, starterCode: ex.java.buggyCode })
+        if (!jSol.ok) errors.push(`${key} exercise(${ex.id}) java.solution failed: ${jSol.checks.filter((c) => !c.passed).map((c) => c.label).join(', ')}`)
+        const jBug = checkJavaCode(ex.java.buggyCode, { ...ex.java, starterCode: ex.java.buggyCode })
+        if (jBug.ok) errors.push(`${key} exercise(${ex.id}) java.buggyCode unexpectedly passed`)
+      }
     }
 
     for (const cc of t.codingChallenges || []) {
@@ -192,6 +201,13 @@ async function main() {
         }
       } catch (err) {
         errors.push(`${key} coding(${cc.id}): ${err.message}`)
+      }
+      const javaSpec = cc.java || JAVA_CHALLENGES[cc.id]
+      if (javaSpec) {
+        const jSol = checkJavaCode(javaSpec.solution, javaSpec)
+        if (!jSol.ok) errors.push(`${key} coding(${cc.id}) java.solution failed: ${jSol.checks.filter((c) => !c.passed).map((c) => c.label).join(', ')}`)
+        const jStart = checkJavaCode(javaSpec.starterCode, javaSpec)
+        if (jStart.ok) errors.push(`${key} coding(${cc.id}) java.starterCode unexpectedly passed`)
       }
     }
 
@@ -231,7 +247,8 @@ async function main() {
     if (list.length === 0) errors.push(`Interview bank ${trackId} is empty`)
   }
 
-  if (catalog.totalTopics !== 66) errors.push(`catalog.totalTopics=${catalog.totalTopics} !== 66`)
+  if (catalog.totalTopics !== 94) errors.push(`catalog.totalTopics=${catalog.totalTopics} !== 94`)
+  if (totalInterviewQs < 215) errors.push(`totalInterviewQs=${totalInterviewQs} < 215`)
 
   if (errors.length > 0) {
     console.error(`[verify-content] FAILED with ${errors.length} error(s):`)

@@ -64,7 +64,6 @@ async function main() {
         source: 'flashcard',
         trackId: entry.trackId,
         slug: entry.slug,
-        topicTitle: t.title,
         levelTag: entry.levelTag,
         front: fc.front,
         subtitle: `${t.emoji || '📚'} ${t.title}`,
@@ -81,7 +80,6 @@ async function main() {
         source: 'quiz',
         trackId: entry.trackId,
         slug: entry.slug,
-        topicTitle: t.title,
         levelTag: entry.levelTag,
         front: q.q,
         subtitle: `Quiz · ${t.title}`,
@@ -101,8 +99,8 @@ async function main() {
       order: entry.order,
       title: t.title,
       emoji: t.emoji || '📘',
-      description: t.description.slice(0, 180),
-      conceptNames,
+      description: t.description.slice(0, 75),
+      conceptNames: conceptNames.slice(0, 3),
       quizCount: quiz.length,
       demoCount: demos.length,
       exerciseCount: exercises.length,
@@ -122,10 +120,8 @@ async function main() {
         type: 'coding',
         trackId: entry.trackId,
         slug: entry.slug,
-        topicTitle: t.title,
         levelTag: entry.levelTag,
         title: cc.title,
-        summary: cc.task?.slice(0, 120) || '',
       })
     })
 
@@ -136,10 +132,8 @@ async function main() {
         type: 'debug',
         trackId: entry.trackId,
         slug: entry.slug,
-        topicTitle: t.title,
         levelTag: entry.levelTag,
         title: ex.title,
-        summary: ex.task?.slice(0, 120) || '',
       })
     })
 
@@ -150,10 +144,8 @@ async function main() {
         type: 'design',
         trackId: entry.trackId,
         slug: entry.slug,
-        topicTitle: t.title,
         levelTag: entry.levelTag,
         title: `System Design: ${t.title}`,
-        summary: t.challenge.brief?.slice(0, 120) || '',
       })
     }
 
@@ -164,10 +156,8 @@ async function main() {
         type: 'case',
         trackId: entry.trackId,
         slug: entry.slug,
-        topicTitle: t.title,
         levelTag: entry.levelTag,
         title: t.caseStudy.title || `Case Study: ${t.title}`,
-        summary: t.caseStudy.scenario?.slice(0, 120) || '',
       })
     }
   }
@@ -185,9 +175,7 @@ async function main() {
         level: q.level,
         round: q.round,
         questionVi: q.questionVi,
-        questionEn: q.questionEn,
         topicRef: q.topicRef || null,
-        timeLimitSec: q.timeLimitSec || 180,
       })
     }
   }

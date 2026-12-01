@@ -124,7 +124,7 @@ function getSearchIndex() {
       emoji: '🎤',
       subtitle: `${q.role} · ${q.level} · ${q.round}`,
       url: `/interview?q=${encodeURIComponent(q.id)}`,
-      tokens: stripAccents(`${q.questionVi} ${q.questionEn} ${q.role} ${q.level} ${q.round}`),
+      tokens: stripAccents(`${q.questionVi} ${q.questionEn || ''} ${q.role} ${q.level} ${q.round}`),
     })
   }
   _searchIndexCache = items

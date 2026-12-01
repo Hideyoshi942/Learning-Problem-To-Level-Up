@@ -22,11 +22,11 @@ const MAIN_LADDER = [
   },
   {
     step: 3,
-    title: 'Backend Senior',
+    title: 'Backend Senior & Java/Spring Boot',
     color: '#ef4444',
     trackId: 'backend',
-    stageId: 'senior',
-    desc: 'Replication, Sharding, Consistent Hashing, Consensus, Resilience & 10 bài toán System Design.',
+    stageId: null,
+    desc: 'Replication, Sharding, Consistent Hashing, Consensus, System Design & Java/Spring Boot Production.',
   },
   {
     step: 4,

@@ -9,10 +9,22 @@ export default function CodeRunner({ demos }) {
   const [editing, setEditing] = useState({})   // id -> bool (đang ở chế độ sửa)
   const [edited, setEdited] = useState({})      // id -> code đã sửa
 
+  const [copiedId, setCopiedId] = useState(null)
+
   const activeDemo = demos.find((d) => d.id === activeTab)
   const canRun = activeDemo?.language === 'javascript'
   const currentCode = edited[activeTab] ?? activeDemo?.code ?? ''
   const isEditing = !!editing[activeTab]
+
+  const copyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(currentCode)
+      setCopiedId(activeTab)
+      setTimeout(() => setCopiedId(null), 1500)
+    } catch {
+      // ignore clipboard errors
+    }
+  }
 
   const handleRun = useCallback(async (demo, codeOverride) => {
     setRunning((r) => ({ ...r, [demo.id]: true }))
@@ -53,7 +65,7 @@ export default function CodeRunner({ demos }) {
           </div>
           <span className={styles.lang}>{activeDemo?.language?.toUpperCase() ?? 'CODE'}</span>
 
-          {canRun && (
+          {canRun ? (
             <div className={styles.actions}>
               {!isEditing ? (
                 <button
@@ -78,6 +90,12 @@ export default function CodeRunner({ demos }) {
                 disabled={isRunning}
               >
                 {isRunning ? (<><span className="spinning">⟳</span> Running…</>) : (<>▶ Chạy Code</>)}
+              </button>
+            </div>
+          ) : (
+            <div className={styles.actions}>
+              <button type="button" className={styles.editBtn} onClick={copyCode}>
+                {copiedId === activeTab ? '✓ Đã copy' : '📋 Copy Code'}
               </button>
             </div>
           )}
@@ -124,15 +142,20 @@ function highlight(code) {
 
   const kws = ['const','let','var','function','class','return','if','else','for',
     'while','new','this','true','false','null','undefined','of','in',
-    'try','catch','throw','async','await','static','extends','switch','case','break']
+    'try','catch','throw','async','await','static','extends','switch','case','break',
+    'public','private','protected','record','interface','implements','final','void',
+    'synchronized','import','package','throws','boolean','int','long','double']
   kws.forEach(kw => {
     s = s.replace(new RegExp(`\\b(${kw})\\b(?![^<]*>)`, 'g'), '<span class="sh-kw">$1</span>')
   })
 
+  s = s.replace(/(@[A-Za-z_][A-Za-z0-9_]*)(?![^<]*>)/g, '<span class="sh-fn">$1</span>')
   s = s.replace(/\b(\d[\d_]*(?:\.\d+)?n?)\b(?![^<]*>)/g, '<span class="sh-num">$1</span>')
 
   const builtins = ['console','Math','Array','Object','Map','Set','JSON','Date',
-    'Promise','parseInt','parseFloat','String','Number','Boolean','performance','btoa','atob']
+    'Promise','parseInt','parseFloat','String','Number','Boolean','performance','btoa','atob',
+    'Integer','Long','List','ArrayList','HashMap','HashSet','Optional','Stream',
+    'CompletableFuture','ReentrantLock','ResponseEntity','Executors']
   builtins.forEach(b => {
     s = s.replace(new RegExp(`\\b(${b})\\b(?![^<]*>)`, 'g'), '<span class="sh-cls">$1</span>')
   })

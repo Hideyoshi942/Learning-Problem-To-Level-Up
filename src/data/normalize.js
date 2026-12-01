@@ -117,6 +117,7 @@ export function normalizeTopic(raw, meta = {}) {
         expectedOutput: ex.expectedOutput || '',
         hint: ex.hint || '',
         solution: ex.solution || '',
+        java: ex.java || null,
       }))
     : []
 
@@ -129,6 +130,7 @@ export function normalizeTopic(raw, meta = {}) {
         starterCode: cc.starterCode || '',
         solution: cc.solution || '',
         hint: cc.hint || '',
+        java: cc.java || null,
         testCases: Array.isArray(cc.testCases)
           ? cc.testCases.map((tc, ti) => ({
               name: tc.name || `Test #${ti + 1}`,

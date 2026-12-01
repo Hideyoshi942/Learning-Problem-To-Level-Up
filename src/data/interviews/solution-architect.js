@@ -358,5 +358,413 @@ export default [
       'Làm sao nhận biết dấu hiệu hệ thống đang bị over-engineered?'
     ],
     sampleFramework: '1. 10x rule (not 1000x) -> 2. One-way vs Two-way doors -> 3. Clean boundaries for future evolution.'
+  },
+  {
+    id: 'sa-16',
+    role: 'Solution Architect',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Tại sao không nên chạy các câu query báo cáo OLAP nặng trực tiếp trên Primary OLTP Database? Bạn sẽ thiết kế luồng đồng bộ dữ liệu sang OLAP như thế nào?',
+    questionEn: 'Why should heavy OLAP analytical queries never run directly on a Primary OLTP Database, and how would you design the data sync pipeline to OLAP?',
+    topicRef: { trackId: 'solution-architect', slug: 'data-architecture-streaming' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'OLAP quét hàng triệu dòng làm ô nhiễm buffer pool, chiếm dụng Disk I/O và gây lock contention cho giao dịch OLTP.',
+      'Dùng Change Data Capture (Debezium đọc WAL) đẩy sự kiện vào Kafka theo thời gian thực.',
+      'Sink từ Kafka vào ClickHouse / BigQuery / Apache Iceberg để phục vụ BI & Analytics.'
+    ],
+    redFlags: [
+      'Đề xuất chạy `SELECT * FROM orders` bằng cronjob mỗi 5 phút trên Primary DB.',
+      'Không phân biệt được row-oriented (OLTP) và column-oriented (OLAP).'
+    ],
+    followUps: [
+      'Nếu hệ thống cần bắt cả thao tác DELETE ở OLTP thì CDC xử lý thế nào?',
+      'Làm sao xử lý trường hợp event CDC đến trễ hoặc bị trùng lặp (duplicate)?'
+    ],
+    sampleFramework: '1. Workload isolation (Row vs Column) -> 2. WAL-based CDC (Debezium + Kafka) -> 3. Idempotent Sink to OLAP.'
+  },
+  {
+    id: 'sa-17',
+    role: 'Solution Architect',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'So sánh kiến trúc Lambda và Kappa. Khi nào bạn chọn Kappa thay vì Lambda cho hệ thống xử lý dữ liệu lớn?',
+    questionEn: 'Compare Lambda and Kappa architectures. When would you choose Kappa over Lambda for a large-scale data platform?',
+    topicRef: { trackId: 'solution-architect', slug: 'data-architecture-streaming' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Lambda duy trì 2 pipeline song song (Batch + Speed) gây tốn công sức maintain 2 codebase và dễ lệch logic.',
+      'Kappa chỉ dùng 1 luồng Streaming (Kafka + Flink/Spark Streaming) và lưu trữ log dài hạn (hoặc Lakehouse) để replay khi cần tính lại.',
+      'Chọn Kappa khi bài toán có thể biểu diễn dưới dạng stream processing và team muốn tối ưu chi phí vận hành.'
+    ],
+    redFlags: [
+      'Nói rằng Kappa không bao giờ có thể tính toán lại dữ liệu lịch sử.',
+      'Không đề cập đến chi phí maintain 2 codebase của Lambda.'
+    ],
+    followUps: [
+      'Nếu cần tính lại dữ liệu của 2 năm trước trong kiến trúc Kappa, bạn lưu trữ raw events ở đâu?',
+      'Apache Iceberg đóng vai trò gì trong mô hình Lakehouse?'
+    ],
+    sampleFramework: '1. Lambda (Batch + Speed) -> 2. Kappa (Unified Stream + Replay) -> 3. Decision criteria.'
+  },
+  {
+    id: 'sa-18',
+    role: 'Solution Architect',
+    level: 'Mid',
+    round: 'Technical',
+    questionVi: 'Schema Registry trong Kafka dùng để làm gì? Giải thích sự khác nhau giữa BACKWARD và FORWARD compatibility.',
+    questionEn: 'What is the purpose of a Schema Registry in Kafka, and what is the difference between BACKWARD and FORWARD compatibility?',
+    topicRef: { trackId: 'solution-architect', slug: 'data-architecture-streaming' },
+    timeLimitSec: 180,
+    keyPoints: [
+      'Schema Registry quản lý phiên bản Avro/Protobuf/JSON Schema tập trung, ngăn producer gửi dữ liệu làm gãy consumer.',
+      'BACKWARD: Consumer dùng schema mới đọc được dữ liệu do Producer cũ ghi (ví dụ: thêm field optional có default).',
+      'FORWARD: Consumer dùng schema cũ đọc được dữ liệu do Producer mới ghi (ví dụ: xóa field optional).'
+    ],
+    redFlags: [
+      'Nhầm lẫn Schema Registry với Database Migration tool (Flyway/Liquibase).',
+      'Không biết cách thêm field mới an toàn mà không phá vỡ compatibility.'
+    ],
+    followUps: [
+      'Khi nâng cấp hệ thống theo kiểu rolling deployment, bạn nên deploy Consumer trước hay Producer trước với chế độ BACKWARD?',
+      'Tại sao Avro/Protobuf thường được ưu tiên hơn JSON trong Kafka?'
+    ],
+    sampleFramework: '1. Contract enforcement -> 2. BACKWARD vs FORWARD -> 3. Deployment order.'
+  },
+  {
+    id: 'sa-19',
+    role: 'Solution Architect',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Trong kiến trúc Multi-Tenant SaaS, hãy so sánh 3 mô hình Silo, Bridge và Pool. Bạn sẽ chọn mô hình nào cho một startup B2B vừa có khách SME vừa có khách Enterprise?',
+    questionEn: 'In a Multi-Tenant SaaS architecture, compare Silo, Bridge, and Pool models. Which would you choose for a B2B startup serving both SMEs and Enterprise clients?',
+    topicRef: { trackId: 'solution-architect', slug: 'multi-tenant-saas-architecture' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Silo: mỗi tenant 1 DB riêng (cô lập cao, đắt). Bridge: chung DB, tách schema. Pool: chung DB, chung bảng, phân biệt bằng `tenant_id` (rẻ, dễ scale).',
+      'Đề xuất mô hình Hybrid: Pool cho gói Free/SME để tối ưu chi phí, Silo/Bridge cho Enterprise có yêu cầu compliance (SOC2/HIPAA) hoặc data residency.',
+      'Dùng Tenant Routing / Catalog để map `tenantId` tới đúng connection string.'
+    ],
+    redFlags: [
+      'Chọn Silo cho toàn bộ 10,000 khách hàng miễn phí.',
+      'Không đề cập đến bài toán schema migration khi có hàng nghìn database/schema.'
+    ],
+    followUps: [
+      'Làm sao chạy database migration đồng loạt trên 500 Silo/Bridge schemas an toàn?',
+      'Làm sao di chuyển một khách hàng từ Pool lên Silo khi họ nâng cấp gói Enterprise?'
+    ],
+    sampleFramework: '1. Silo vs Bridge vs Pool trade-offs -> 2. Hybrid tiering -> 3. Tenant routing & migration.'
+  },
+  {
+    id: 'sa-20',
+    role: 'Solution Architect',
+    level: 'Senior',
+    round: 'Technical',
+    questionVi: 'Làm thế nào để đảm bảo tuyệt đối không bao giờ xảy ra rò rỉ dữ liệu chéo giữa các Tenant trong mô hình Pool (dùng chung bảng)?',
+    questionEn: 'How do you guarantee zero cross-tenant data leakage in a Pool multi-tenant database model?',
+    topicRef: { trackId: 'solution-architect', slug: 'multi-tenant-saas-architecture' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Bật PostgreSQL Row-Level Security (RLS) với `FORCE ROW LEVEL SECURITY` và thiết lập `SET LOCAL app.current_tenant` trong mỗi transaction.',
+      'Kết nối DB bằng application role không phải superuser để tránh bypass RLS.',
+      'Luôn prefix `tenant:{tenantId}:*` cho toàn bộ Redis cache keys và S3 object paths; trích xuất `tenantId` từ verified JWT chứ không tin client body.'
+    ],
+    redFlags: [
+      'Chỉ dựa vào việc nhắc lập trình viên nhớ viết `WHERE tenant_id = ?` bằng tay.',
+      'Quên mất tầng Cache (Redis) hoặc Object Storage (S3) cũng có thể làm lộ dữ liệu chéo.'
+    ],
+    followUps: [
+      'Nếu dùng connection pooler như PgBouncer ở chế độ Transaction Pooling, `SET LOCAL` hoạt động ra sao?',
+      'Làm sao viết integration test tự động kiểm tra tenant isolation?'
+    ],
+    sampleFramework: '1. DB-level enforcement (PostgreSQL RLS) -> 2. Cache/Storage key prefixing -> 3. Trusted JWT context.'
+  },
+  {
+    id: 'sa-21',
+    role: 'Solution Architect',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Giải thích bài toán Noisy Neighbor trong Multi-Tenant SaaS và các kỹ thuật giảm thiểu ở tầng API, Database và Background Queue.',
+    questionEn: 'Explain the Noisy Neighbor problem in Multi-Tenant SaaS and how to mitigate it at the API, Database, and Background Queue layers.',
+    topicRef: { trackId: 'solution-architect', slug: 'multi-tenant-saas-architecture' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'API: Per-Tenant Rate Limiting (Token Bucket) và Quota theo gói cước.',
+      'Database: Statement timeout, giới hạn connection pool per tenant hoặc tách Read Replica/Silo cho tenant nặng.',
+      'Queue: Fair Queuing / Shuffle Sharding hoặc Dedicated Worker Pool cho bulk import/export.'
+    ],
+    redFlags: [
+      'Chỉ đặt Global Rate Limit cho toàn hệ thống (1 tenant spam làm sập tất cả tenant khác).',
+      'Đẩy toàn bộ background job của mọi tenant vào chung 1 FIFO queue.'
+    ],
+    followUps: [
+      'Shuffle Sharding giúp cô lập blast radius như thế nào?',
+      'Làm sao phát hiện sớm một tenant đang gây Noisy Neighbor?'
+    ],
+    sampleFramework: '1. Define Noisy Neighbor -> 2. API Rate Limit -> 3. DB & Queue isolation.'
+  },
+  {
+    id: 'sa-22',
+    role: 'Solution Architect',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Kiến trúc Zero-Trust khác gì với mô hình bảo mật Castle-and-Moat truyền thống? Làm sao triển khai Zero-Trust cho giao tiếp giữa các Microservices?',
+    questionEn: 'How does Zero-Trust architecture differ from traditional Castle-and-Moat security, and how do you implement it for microservice-to-microservice communication?',
+    topicRef: { trackId: 'solution-architect', slug: 'zero-trust-security-architecture' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Castle-and-Moat tin tưởng mạng nội bộ sau Firewall/VPN; Zero-Trust áp dụng "Never Trust, Always Verify" và "Assume Breach".',
+      'Triển khai mTLS (Mutual TLS) kết hợp Workload Identity (SPIFFE/SPIRE) để xác thực 2 chiều và tự động rotate chứng chỉ.',
+      'Áp dụng Network Micro-segmentation (Default-Deny NetworkPolicy) và Least-Privilege AuthorizationPolicy.'
+    ],
+    redFlags: [
+      'Cho rằng chỉ cần đặt các service trong cùng Private VPC là đã an toàn.',
+      'Dùng static API key dùng chung cho mọi service nội bộ.'
+    ],
+    followUps: [
+      'Tại sao nên giao việc terminate mTLS cho Sidecar Proxy (Envoy/Istio) thay vì tự code trong app?',
+      'SPIFFE ID có cấu trúc như thế nào?'
+    ],
+    sampleFramework: '1. Castle-and-Moat vs Zero-Trust -> 2. mTLS + SPIFFE Workload Identity -> 3. Micro-segmentation.'
+  },
+  {
+    id: 'sa-23',
+    role: 'Solution Architect',
+    level: 'Mid',
+    round: 'Technical',
+    questionVi: 'Tại sao nên dùng Dynamic Secrets (như HashiCorp Vault) thay vì Static Secrets trong `.env`? Cơ chế hoạt động của Secret Rotation không downtime là gì?',
+    questionEn: 'Why should you use Dynamic Secrets (e.g., HashiCorp Vault) instead of static secrets in `.env` files, and how does zero-downtime secret rotation work?',
+    topicRef: { trackId: 'solution-architect', slug: 'zero-trust-security-architecture' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Static secrets dễ bị lộ qua Git/log và tồn tại vĩnh viễn; Dynamic secrets cấp credential tạm thời theo từng pod/session với TTL ngắn.',
+      'Zero-downtime rotation: tạo credential mới song song với credential cũ (dual-valid window) hoặc renew trước khi hết hạn (ở ~70% TTL) rồi mới thu hồi credential cũ.',
+      'Kết hợp KMS Envelope Encryption để bảo vệ dữ liệu nhạy cảm.'
+    ],
+    redFlags: [
+      'Đề xuất restart toàn bộ production pods mỗi lần đổi mật khẩu DB.',
+      'Lưu plaintext secrets trong repository hoặc Docker image.'
+    ],
+    followUps: [
+      'Nếu ứng dụng đang giữ connection pool tới DB mà lease hết hạn, điều gì xảy ra?',
+      'Envelope Encryption (DEK + KEK) hoạt động như thế nào?'
+    ],
+    sampleFramework: '1. Risks of static secrets -> 2. Dynamic secrets & TTL -> 3. Zero-downtime rotation pattern.'
+  },
+  {
+    id: 'sa-24',
+    role: 'Solution Architect',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Một service xử lý ảnh bị dính lỗ hổng SSRF. Kiến trúc Zero-Trust giúp ngăn chặn Lateral Movement (di chuyển ngang) trong tình huống này như thế nào?',
+    questionEn: 'An image-processing service is compromised via SSRF. How does Zero-Trust architecture prevent lateral movement in this scenario?',
+    topicRef: { trackId: 'solution-architect', slug: 'zero-trust-security-architecture' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Kubernetes NetworkPolicy (Default-Deny Egress) chặn service ảnh gọi tới các IP nội bộ không được phép (như Payment Service hoặc Metadata IP 169.254.169.254).',
+      'Ngay cả khi gọi được tới port của service khác, kết nối bị từ chối vì thiếu chứng chỉ mTLS và AuthorizationPolicy hợp lệ.',
+      'Workload Identity tách biệt đảm bảo service ảnh không có quyền lấy secret của Payment DB từ Vault.'
+    ],
+    redFlags: [
+      'Chỉ đề xuất vá code SSRF mà không có lớp phòng thủ chiều sâu (Defense in Depth).',
+      'Quên chặn Cloud Metadata Endpoint (IMDSv2).'
+    ],
+    followUps: [
+      'IMDSv2 trên AWS giúp chống SSRF như thế nào?',
+      'Làm sao phát hiện sớm hành vi quét mạng nội bộ từ một pod bị chiếm quyền?'
+    ],
+    sampleFramework: '1. Egress NetworkPolicy -> 2. mTLS + AuthZ -> 3. Least-privilege IAM/Vault.'
+  },
+  {
+    id: 'sa-25',
+    role: 'Solution Architect',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Phân biệt vai trò của API Gateway, BFF (Backend-for-Frontend) và Service Mesh. Khi nào bạn cần cả 3 trong cùng một hệ thống?',
+    questionEn: 'Differentiate between an API Gateway, a BFF (Backend-for-Frontend), and a Service Mesh. When do you need all three in the same architecture?',
+    topicRef: { trackId: 'solution-architect', slug: 'api-gateway-bff-service-mesh' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'API Gateway (North-South): TLS, Rate Limit, WAF, JWT verification, routing ở biên.',
+      'BFF: tổng hợp dữ liệu và tối ưu payload riêng cho từng loại client (Mobile BFF vs Web BFF).',
+      'Service Mesh (East-West): mTLS, service discovery, retry, circuit breaker, tracing giữa các microservice nội bộ.'
+    ],
+    redFlags: [
+      'Nhồi toàn bộ logic gộp dữ liệu UI vào API Gateway.',
+      'Cài Service Mesh cho hệ thống chỉ có 2-3 services đơn giản (over-engineering).'
+    ],
+    followUps: [
+      'Ai nên là người sở hữu và maintain code của BFF?',
+      'Service Mesh Sidecar Proxy (Envoy) ảnh hưởng thế nào đến latency và memory?'
+    ],
+    sampleFramework: '1. North-South (Gateway) -> 2. Client-specific Aggregation (BFF) -> 3. East-West (Mesh).'
+  },
+  {
+    id: 'sa-26',
+    role: 'Solution Architect',
+    level: 'Mid',
+    round: 'Technical',
+    questionVi: 'So sánh gRPC và REST/JSON. Tại sao mô hình phổ biến hiện nay là REST/GraphQL ở biên (Edge) và gRPC ở nội bộ (East-West)?',
+    questionEn: 'Compare gRPC and REST/JSON. Why is it common to use REST/GraphQL at the edge and gRPC for internal East-West communication?',
+    topicRef: { trackId: 'solution-architect', slug: 'api-gateway-bff-service-mesh' },
+    timeLimitSec: 210,
+    keyPoints: [
+      'REST/JSON dễ debug, tương thích mọi trình duyệt và công cụ bên thứ 3.',
+      'gRPC dùng HTTP/2 + Protobuf nhị phân, payload nhỏ hơn 3-5x, parse nhanh, hỗ trợ streaming 2 chiều và contract chặt chẽ.',
+      'Trình duyệt không gọi gRPC thuần trực tiếp được (cần gRPC-Web proxy), nên đặt REST/GraphQL ở Edge và gRPC ở nội bộ là tối ưu.'
+    ],
+    redFlags: [
+      'Nói rằng gRPC chạy trực tiếp trên mọi trình duyệt không cần proxy.',
+      'Không biết về Protobuf schema evolution.'
+    ],
+    followUps: [
+      'Load balancing cho gRPC (HTTP/2 long-lived connection) khác gì so với HTTP/1.1?',
+      'Khi nào nên dùng GraphQL thay cho REST ở tầng BFF?'
+    ],
+    sampleFramework: '1. REST/JSON strengths at Edge -> 2. gRPC/Protobuf strengths internally -> 3. L7 Load Balancing note.'
+  },
+  {
+    id: 'sa-27',
+    role: 'Solution Architect',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Giải thích Edge JWT & Rate-Limit Offloading. Làm thế nào để API Gateway verify JWT nhanh mà không cần gọi về Auth Service ở mỗi request?',
+    questionEn: 'Explain Edge JWT and Rate-Limit offloading. How can an API Gateway verify JWTs at high throughput without calling the Auth Service on every request?',
+    topicRef: { trackId: 'solution-architect', slug: 'api-gateway-bff-service-mesh' },
+    timeLimitSec: 210,
+    keyPoints: [
+      'Dùng Asymmetric Signing (RS256/ES256): Auth Service ký bằng Private Key, Gateway cache Public Key (JWKS) tại memory để verify local.',
+      'Rate Limit tại Edge bằng Redis/in-memory counter chặn traffic rác trước khi chạm vào microservice.',
+      'Xử lý thu hồi token (revocation) bằng Access Token ngắn hạn (5-15 phút) hoặc Bloom Filter/Redis blacklist cho trường hợp khẩn cấp.'
+    ],
+    redFlags: [
+      'Gateway gọi HTTP sang Auth Service để check token trên từng request (tạo bottleneck).',
+      'Dùng Symmetric key (HS256) chia sẻ cho quá nhiều service.'
+    ],
+    followUps: [
+      'Khi user bấm "Log out all devices", làm sao vô hiệu hóa Access Token còn hạn?',
+      'Gateway nên truyền thông tin user xuống backend bằng header gì?'
+    ],
+    sampleFramework: '1. Asymmetric JWT + JWKS caching -> 2. Edge Rate Limiting -> 3. Short TTL & Revocation.'
+  },
+  {
+    id: 'sa-28',
+    role: 'Solution Architect',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Giải thích RTO và RPO. Hãy so sánh 4 chiến lược Disaster Recovery: Backup & Restore, Pilot Light, Warm Standby và Multi-Region Active-Active.',
+    questionEn: 'Explain RTO and RPO, and compare the 4 Disaster Recovery strategies: Backup & Restore, Pilot Light, Warm Standby, and Multi-Region Active-Active.',
+    topicRef: { trackId: 'solution-architect', slug: 'disaster-recovery-chaos-engineering' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'RTO: thời gian tối đa hệ thống ngừng hoạt động. RPO: lượng dữ liệu tối đa chấp nhận mất theo thời gian.',
+      'Backup & Restore (RTO giờ, rẻ) -> Pilot Light (DB chạy sẵn, app tắt) -> Warm Standby (bản thu nhỏ chạy sẵn, scale up nhanh) -> Active-Active (RTO ~0, đắt và phức tạp nhất).',
+      'Chọn chiến lược dựa trên Business Impact và ngân sách thực tế.'
+    ],
+    redFlags: [
+      'Nhầm lẫn giữa RTO và RPO.',
+      'Đề xuất Active-Active cho mọi hệ thống mà không tính đến chi phí và distributed data conflict.'
+    ],
+    followUps: [
+      'Trong Warm Standby, làm sao đảm bảo Auto Scaling kịp đáp ứng 100% traffic khi Region chính sập?',
+      'Làm sao tránh hiện tượng Split-Brain khi promote Read Replica thành Primary?'
+    ],
+    sampleFramework: '1. RTO vs RPO -> 2. 4 DR Tiers (Cost vs Speed) -> 3. Selection criteria.'
+  },
+  {
+    id: 'sa-29',
+    role: 'Solution Architect',
+    level: 'Senior',
+    round: 'Technical',
+    questionVi: 'Chaos Engineering là gì? Nếu sếp yêu cầu chạy Chaos test trực tiếp trên Production, bạn sẽ thiết kế quy trình an toàn như thế nào?',
+    questionEn: 'What is Chaos Engineering? If asked to run chaos experiments in Production, how would you design a safe process?',
+    topicRef: { trackId: 'solution-architect', slug: 'disaster-recovery-chaos-engineering' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Chaos Engineering là chủ động tiêm lỗi có kiểm soát để phát hiện điểm yếu của hệ thống phân tán.',
+      'Quy trình 4 bước: Định nghĩa Steady State -> Đặt giả thuyết -> Tiêm lỗi với Blast Radius nhỏ (ví dụ 1-5% traffic hoặc 1 pod) -> Quan sát & có nút Abort tức thì.',
+      'Bắt đầu từ Staging trước, sau đó mới lên Production vào giờ thấp điểm với sự giám sát của team.'
+    ],
+    redFlags: [
+      'Tắt ngẫu nhiên database chính trên Production mà không có kế hoạch rollback.',
+      'Không định nghĩa Steady State hoặc Abort Condition trước khi test.'
+    ],
+    followUps: [
+      'Game Day là gì và khác gì với automated chaos testing?',
+      'Kể tên 3 loại lỗi phổ biến nhất nên tiêm trong Chaos Engineering.'
+    ],
+    sampleFramework: '1. Steady State Hypothesis -> 2. Minimize Blast Radius -> 3. Abort Condition & Game Day.'
+  },
+  {
+    id: 'sa-30',
+    role: 'Solution Architect',
+    level: 'Mid',
+    round: 'System Design',
+    questionVi: 'Khi thực hiện Multi-Region Failover, những vấn đề nào thường khiến quá trình phục hồi bị chậm hơn dự kiến (Actual RTO > Target RTO)?',
+    questionEn: 'During a Multi-Region Failover, what common pitfalls cause Actual RTO to exceed Target RTO?',
+    topicRef: { trackId: 'solution-architect', slug: 'disaster-recovery-chaos-engineering' },
+    timeLimitSec: 210,
+    keyPoints: [
+      'DNS TTL quá cao khiến client vẫn cache IP của Region đã chết.',
+      'Replication lag lớn khiến việc promote DB bị mất dữ liệu hoặc mất thời gian đồng bộ.',
+      'Quên cấu hình IAM, Secrets, hoặc SSL/TLS cert ở Region dự phòng (Configuration Drift); Cold cache ở Region mới gây DB overload (Thundering Herd).'
+    ],
+    redFlags: [
+      'Chỉ tập trung vào Database mà quên mất DNS, Cache warm-up và Config Drift.',
+      'Chưa từng diễn tập Failback (quay lại Region chính).'
+    ],
+    followUps: [
+      'Làm sao giảm tác động của Cold Cache khi failover sang Region mới?',
+      'Global Accelerator / Anycast IP giúp giải quyết vấn đề DNS TTL như thế nào?'
+    ],
+    sampleFramework: '1. DNS/Networking -> 2. Data/Replication lag -> 3. Config Drift & Cold Cache.'
+  },
+  {
+    id: 'sa-31',
+    role: 'Solution Architect',
+    level: 'Senior',
+    round: 'Behavioral',
+    questionVi: 'Hãy kể về một lần bạn phải thuyết phục stakeholder từ bỏ một giải pháp kỹ thuật "hoành tráng" (như Active-Active Multi-Region hoặc Microservices) để chọn giải pháp thực tế hơn.',
+    questionEn: 'Tell me about a time you had to convince stakeholders to drop an over-engineered solution (like Active-Active Multi-Region or Microservices) for a more pragmatic one.',
+    topicRef: { trackId: 'solution-architect', slug: 'disaster-recovery-chaos-engineering' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Dùng số liệu cụ thể: so sánh chi phí hạ tầng, thời gian phát triển và chi phí vận hành (TCO).',
+      'Gắn quyết định kỹ thuật với mục tiêu kinh doanh (Time-to-market, Error Budget, quy mô user thực tế).',
+      'Đề xuất lộ trình tiến hóa (Evolutionary path) để stakeholder yên tâm rằng hệ thống vẫn có thể nâng cấp sau này.'
+    ],
+    redFlags: [
+      'Chỉ nói "vì nó khó" mà không đưa ra phân tích chi phí/lợi ích.',
+      'Áp đặt ý kiến mà không lắng nghe nỗi lo của stakeholder.'
+    ],
+    followUps: [
+      'Nếu stakeholder vẫn kiên quyết giữ yêu cầu ban đầu, bạn xử lý thế nào?',
+      'Bạn ghi nhận quyết định đó vào tài liệu gì (ADR)?'
+    ],
+    sampleFramework: '1. Quantify TCO & Complexity -> 2. Align with Business Goals -> 3. Propose Evolutionary Path.'
+  },
+  {
+    id: 'sa-32',
+    role: 'Solution Architect',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Thiết kế hệ thống phân tích hành vi người dùng thời gian thực (Real-time Clickstream) xử lý 50,000 events/giây, đảm bảo không mất dữ liệu và truy vấn được cả dữ liệu nóng lẫn lịch sử.',
+    questionEn: 'Design a real-time Clickstream analytics system handling 50,000 events/sec with zero data loss and support for both hot real-time queries and historical analysis.',
+    topicRef: { trackId: 'solution-architect', slug: 'data-architecture-streaming' },
+    timeLimitSec: 360,
+    keyPoints: [
+      'Ingestion: Edge Collector (API/FluentBit) đẩy vào Kafka (partitioned theo `user_id` hoặc `session_id`, `acks=all`).',
+      'Stream Processing: Apache Flink tổng hợp real-time metrics (windowing) đẩy vào ClickHouse/Redis cho dashboard nóng.',
+      'Cold/Lakehouse Storage: Kafka Connect / Flink ghi Parquet vào S3 + Apache Iceberg để truy vấn lịch sử bằng Trino/Spark.'
+    ],
+    redFlags: [
+      'Ghi trực tiếp 50,000 events/giây vào PostgreSQL.',
+      'Không đề cập đến partitioning key, backpressure hoặc schema evolution.'
+    ],
+    followUps: [
+      'Nếu một chiến dịch marketing làm traffic tăng vọt lên 200,000 events/giây, thành phần nào sẽ chịu tải và bạn scale ra sao?',
+      'Làm sao xử lý các event đến muộn (late-arriving events) trong Flink?'
+    ],
+    sampleFramework: '1. Edge -> Kafka (Partitioning & Durability) -> 2. Flink + ClickHouse (Hot) -> 3. S3 + Iceberg (Historical).'
   }
 ];

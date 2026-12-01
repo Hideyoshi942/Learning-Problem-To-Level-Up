@@ -135,3 +135,38 @@ test('Normalizer: unifies all 6 track schemas and interview trackId', () => {
   assert.equal(q.trackId, 'backend')
   assert.deepEqual(q.keyPoints, [])
 })
+
+import { checkJavaCode } from '../src/utils/javaChecker.js'
+
+test('JavaChecker: validates balanced delimiters, starter diff, mustContain and mustNotContain', () => {
+  const starter = 'public int twoSum(int[] nums) {\n  return 0;\n}'
+  const spec = {
+    starterCode: starter,
+    checks: {
+      mustContain: [
+        { pattern: 'HashMap|Map<', label: 'Dùng HashMap / Map để đạt O(n)' },
+      ],
+      mustNotContain: [
+        { pattern: 'Thread\\.sleep', label: 'Không dùng Thread.sleep' },
+      ],
+    },
+  }
+
+  const resStarter = checkJavaCode(starter, spec)
+  assert.equal(resStarter.ok, false)
+
+  const resUnbalanced = checkJavaCode('public int twoSum(int[] nums) { Map<Integer,Integer> m = new HashMap<>();', spec)
+  assert.equal(resUnbalanced.ok, false)
+
+  const resStringBraces = checkJavaCode(
+    'public int twoSum(int[] nums) { /* { */ String s = "{{"; Map<Integer,Integer> m = new HashMap<>(); return 1; }',
+    spec
+  )
+  assert.equal(resStringBraces.ok, true)
+
+  const resAnti = checkJavaCode(
+    'public int twoSum(int[] nums) { Map<Integer,Integer> m = new HashMap<>(); Thread.sleep(10); return 1; }',
+    spec
+  )
+  assert.equal(resAnti.ok, false)
+})

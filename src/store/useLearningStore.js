@@ -24,6 +24,7 @@ const INITIAL_DATA = {
   interviewHistory: [],
   bookmarks: [],
   studyStreak: { current: 0, longest: 0, lastDate: null },
+  preferredCodeLang: 'java',
   legacyMigrated: false,
 }
 
@@ -41,6 +42,10 @@ const useLearningStore = create(
   persist(
     (set, get) => ({
       ...INITIAL_DATA,
+
+      setPreferredCodeLang(lang) {
+        set({ preferredCodeLang: lang === 'javascript' ? 'javascript' : 'java' })
+      },
 
       recordStudyActivity() {
         const today = todayIsoDate()
@@ -267,6 +272,7 @@ const useLearningStore = create(
         interviewHistory: state.interviewHistory,
         bookmarks: state.bookmarks,
         studyStreak: state.studyStreak,
+        preferredCodeLang: state.preferredCodeLang,
         legacyMigrated: state.legacyMigrated,
       }),
       merge: (persisted, current) => {
