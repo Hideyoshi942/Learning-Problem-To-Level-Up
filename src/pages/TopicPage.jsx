@@ -134,7 +134,7 @@ export default function TopicPage() {
       {topic.exercises?.length > 0 && (
         <section>
           <SectionTitle>🐞 Bài Tập Sửa Lỗi (sửa code cho đúng output)</SectionTitle>
-          <DebugExercise key={`debug:${topicKey}`} exercises={topic.exercises} levelColor={track.color} />
+          <DebugExercise key={`debug:${topicKey}`} exercises={topic.exercises} trackId={trackId} slug={topicSlug} levelColor={track.color} />
         </section>
       )}
 

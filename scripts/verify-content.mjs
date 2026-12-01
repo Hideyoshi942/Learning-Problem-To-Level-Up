@@ -106,6 +106,7 @@ async function main() {
   const { normalizeTopic, normalizeInterviewQuestion } = await import(pathToFileURL(resolve(DATA_DIR, 'normalize.js')).href)
   const { checkJavaCode } = await import(pathToFileURL(resolve(ROOT, 'src', 'utils', 'javaChecker.js')).href)
   const { JAVA_CHALLENGES } = await import(pathToFileURL(resolve(DATA_DIR, 'javaChallenges.js')).href)
+  const { JAVA_DEBUG_EXERCISES } = await import(pathToFileURL(resolve(DATA_DIR, 'javaDebugExercises.js')).href)
 
   const catalogPath = resolve(DATA_DIR, 'generated', 'catalog.json')
   const catalogSizeKb = statSync(catalogPath).size / 1024
@@ -180,10 +181,13 @@ async function main() {
       } catch (err) {
         errors.push(`${key} exercise(${ex.id}): ${err.message}`)
       }
-      if (ex.java) {
-        const jSol = checkJavaCode(ex.java.solution, { ...ex.java, starterCode: ex.java.buggyCode })
+      const javaDebugSpec = ex.java || JAVA_DEBUG_EXERCISES[`${key}:${ex.id}`] || JAVA_DEBUG_EXERCISES[ex.id]
+      if (!javaDebugSpec) {
+        errors.push(`${key} exercise(${ex.id}): missing Java spec`)
+      } else {
+        const jSol = checkJavaCode(javaDebugSpec.solution, { ...javaDebugSpec, starterCode: javaDebugSpec.buggyCode })
         if (!jSol.ok) errors.push(`${key} exercise(${ex.id}) java.solution failed: ${jSol.checks.filter((c) => !c.passed).map((c) => c.label).join(', ')}`)
-        const jBug = checkJavaCode(ex.java.buggyCode, { ...ex.java, starterCode: ex.java.buggyCode })
+        const jBug = checkJavaCode(javaDebugSpec.buggyCode, { ...javaDebugSpec, starterCode: javaDebugSpec.buggyCode })
         if (jBug.ok) errors.push(`${key} exercise(${ex.id}) java.buggyCode unexpectedly passed`)
       }
     }
@@ -202,8 +206,10 @@ async function main() {
       } catch (err) {
         errors.push(`${key} coding(${cc.id}): ${err.message}`)
       }
-      const javaSpec = cc.java || JAVA_CHALLENGES[cc.id]
-      if (javaSpec) {
+      const javaSpec = cc.java || JAVA_CHALLENGES[`${key}:${cc.id}`] || JAVA_CHALLENGES[cc.id]
+      if (!javaSpec) {
+        errors.push(`${key} coding(${cc.id}): missing Java spec`)
+      } else {
         const jSol = checkJavaCode(javaSpec.solution, javaSpec)
         if (!jSol.ok) errors.push(`${key} coding(${cc.id}) java.solution failed: ${jSol.checks.filter((c) => !c.passed).map((c) => c.label).join(', ')}`)
         const jStart = checkJavaCode(javaSpec.starterCode, javaSpec)

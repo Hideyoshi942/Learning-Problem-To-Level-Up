@@ -17,7 +17,7 @@ const TABS = [
 ]
 
 export default function PracticeLabPage() {
-  const { isExerciseSolved } = useLearningStore()
+  const { isExerciseSolved, preferredCodeLang, setPreferredCodeLang } = useLearningStore()
   const [activeTab, setActiveTab] = useState('all')
   const [trackFilter, setTrackFilter] = useState('all')
   const [selectedItem, setSelectedItem] = useState(null)
@@ -43,8 +43,30 @@ export default function PracticeLabPage() {
   return (
     <div className={`${styles.page} animate-fade-in`}>
       <div className={styles.header}>
-        <h1>💻 Phòng Thực Hành Toàn Diện</h1>
-        <p>Luyện Coding/DSA có Auto-Grader, Debug hệ thống, System Design Studio và Case Study thực chiến.</p>
+        <div>
+          <h1>💻 Phòng Thực Hành Toàn Diện</h1>
+          <p>Luyện Coding/DSA &amp; Debug hệ thống bằng <strong>Java / Spring Boot</strong> hoặc JavaScript Auto-Grader, cùng System Design &amp; Case Study thực chiến.</p>
+        </div>
+        <div className={styles.langSwitch} role="tablist" aria-label="Ngôn ngữ thực hành mặc định">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={preferredCodeLang === 'java'}
+            className={styles.langSwitchBtn}
+            onClick={() => setPreferredCodeLang('java')}
+          >
+            ☕ Java / Spring Boot
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={preferredCodeLang === 'javascript'}
+            className={styles.langSwitchBtn}
+            onClick={() => setPreferredCodeLang('javascript')}
+          >
+            ⚡ JavaScript
+          </button>
+        </div>
       </div>
 
       <div className={styles.controls}>
@@ -101,6 +123,8 @@ export default function PracticeLabPage() {
               {selectedItem.type === 'debug' && (
                 <DebugExercise
                   exercises={(loadedTopic.exercises || []).filter((e) => e.id === selectedItem.itemId)}
+                  trackId={selectedItem.trackId}
+                  slug={selectedItem.slug}
                   levelColor={TRACK_MAP[selectedItem.trackId]?.color}
                 />
               )}
@@ -136,6 +160,9 @@ export default function PracticeLabPage() {
             >
               <div className={styles.cardTop}>
                 <span className={styles.typeTag}>{item.type.toUpperCase()}</span>
+                {(item.type === 'coding' || item.type === 'debug') && (
+                  <span className={styles.langTag}>☕ Java · JS</span>
+                )}
                 <span className={styles.trackTag}>{track?.shortTitle} · {item.levelTag}</span>
                 {solved && <span className={styles.solvedMark}>✓</span>}
               </div>

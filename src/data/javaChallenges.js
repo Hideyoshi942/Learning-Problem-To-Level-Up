@@ -108,6 +108,240 @@ void testDiscountStrategy() {
 }`
 };
 
+const trimContextChallenge = {
+  starterCode: `import java.util.ArrayList;
+import java.util.List;
+
+public class ContextTrimmer {
+    public record Message(String role, String content, int tokens) {}
+
+    public List<Message> trim(List<Message> messages, int maxTokens) {
+        // TODO: Keep system message + most recent messages within maxTokens
+        return List.of();
+    }
+}`,
+  solution: `import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class ContextTrimmer {
+    public record Message(String role, String content, int tokens) {}
+
+    public List<Message> trim(List<Message> messages, int maxTokens) {
+        List<Message> result = new ArrayList<>();
+        int used = 0;
+        for (int i = messages.size() - 1; i >= 0; i--) {
+            Message m = messages.get(i);
+            if (used + m.tokens() <= maxTokens) {
+                result.add(m);
+                used += m.tokens();
+            } else {
+                break;
+            }
+        }
+        Collections.reverse(result);
+        return result;
+    }
+}`,
+  checks: {
+    mustContain: [
+      { pattern: 'maxTokens', label: 'Enforces maxTokens budget' },
+      { pattern: 'Collections.reverse', label: 'Preserves chronological order' }
+    ]
+  },
+  junitTest: `@Test
+void testTrimContext() {
+    var trimmer = new ContextTrimmer();
+    var msgs = List.of(
+        new ContextTrimmer.Message("user", "hi", 10),
+        new ContextTrimmer.Message("assistant", "hello", 15)
+    );
+    assertEquals(1, trimmer.trim(msgs, 15).size());
+}`
+};
+
+const rrfFusionChallenge = {
+  starterCode: `import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class RrfFusion {
+    public List<String> fuse(List<String> bm25, List<String> vector, int k) {
+        // TODO: Compute RRF score = sum(1.0 / (k + rank)) and sort descending
+        return List.of();
+    }
+}`,
+  solution: `import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class RrfFusion {
+    public List<String> fuse(List<String> bm25, List<String> vector, int k) {
+        Map<String, Double> scores = new HashMap<>();
+        for (int i = 0; i < bm25.size(); i++) {
+            scores.merge(bm25.get(i), 1.0 / (k + i + 1), Double::sum);
+        }
+        for (int i = 0; i < vector.size(); i++) {
+            scores.merge(vector.get(i), 1.0 / (k + i + 1), Double::sum);
+        }
+        return scores.entrySet().stream()
+            .sorted((a, b) -> Double.compare(b.getValue(), a.getValue()))
+            .map(Map.Entry::getKey)
+            .toList();
+    }
+}`,
+  checks: {
+    mustContain: [
+      { pattern: 'scores.merge', label: 'Accumulates RRF scores across lists' },
+      { pattern: 'Double.compare', label: 'Sorts fused results descending' }
+    ]
+  },
+  junitTest: `@Test
+void testRrfFusion() {
+    RrfFusion rrf = new RrfFusion();
+    var res = rrf.fuse(List.of("d1", "d2"), List.of("d2", "d3"), 60);
+    assertEquals("d2", res.get(0));
+}`
+};
+
+const retrievalMetricsChallenge = {
+  starterCode: `import java.util.Set;
+import java.util.List;
+
+public class RetrievalMetrics {
+    public double recallAtK(List<String> retrieved, Set<String> relevant, int k) {
+        // TODO: Calculate Recall@K
+        return 0.0;
+    }
+}`,
+  solution: `import java.util.Set;
+import java.util.List;
+
+public class RetrievalMetrics {
+    public double recallAtK(List<String> retrieved, Set<String> relevant, int k) {
+        if (relevant.isEmpty()) return 0.0;
+        long hits = retrieved.stream().limit(k).filter(relevant::contains).count();
+        return (double) hits / relevant.size();
+    }
+}`,
+  checks: {
+    mustContain: [
+      { pattern: 'limit\\(k\\)', label: 'Evaluates top-k retrieved items' },
+      { pattern: 'relevant::contains', label: 'Counts relevant hits' }
+    ]
+  },
+  junitTest: `@Test
+void testRecallAtK() {
+    var m = new RetrievalMetrics();
+    assertEquals(0.5, m.recallAtK(List.of("a", "b"), Set.of("a", "c"), 2), 0.001);
+}`
+};
+
+const maxProfitChallenge = {
+  starterCode: `public class Solution {
+    public int maxProfit(int[] prices) {
+        // TODO: Single pass tracking minPrice and maxProfit
+        return 0;
+    }
+}`,
+  solution: `public class Solution {
+    public int maxProfit(int[] prices) {
+        int minPrice = Integer.MAX_VALUE;
+        int maxProfit = 0;
+        for (int price : prices) {
+            minPrice = Math.min(minPrice, price);
+            maxProfit = Math.max(maxProfit, price - minPrice);
+        }
+        return maxProfit;
+    }
+}`,
+  checks: {
+    mustContain: [
+      { pattern: 'Math.min', label: 'Tracks minimum buy price in one pass' },
+      { pattern: 'Math.max', label: 'Tracks maximum profit' }
+    ]
+  },
+  junitTest: `@Test
+void testMaxProfit() {
+    Solution sol = new Solution();
+    assertEquals(5, sol.maxProfit(new int[]{7, 1, 5, 3, 6, 4}));
+    assertEquals(0, sol.maxProfit(new int[]{7, 6, 4, 3, 1}));
+}`
+};
+
+const climbStairsChallenge = {
+  starterCode: `public class Solution {
+    public int climbStairs(int n) {
+        // TODO: O(1) space DP
+        return 0;
+    }
+}`,
+  solution: `public class Solution {
+    public int climbStairs(int n) {
+        if (n <= 2) return n;
+        int prev2 = 1;
+        int prev1 = 2;
+        for (int i = 3; i <= n; i++) {
+            int curr = prev1 + prev2;
+            prev2 = prev1;
+            prev1 = curr;
+        }
+        return prev1;
+    }
+}`,
+  checks: {
+    mustContain: [
+      { pattern: 'prev1 \\+ prev2', label: 'Computes Fibonacci recurrence in O(1) space' }
+    ]
+  },
+  junitTest: `@Test
+void testClimbStairs() {
+    Solution sol = new Solution();
+    assertEquals(3, sol.climbStairs(3));
+    assertEquals(8, sol.climbStairs(5));
+}`
+};
+
+const dockerJvmShutdownChallenge = {
+  starterCode: `import java.util.List;
+
+public class ContainerCommandBuilder {
+    public List<String> buildContainerCommand(int memoryMb, int gracefulTimeoutSec) {
+        // TODO: Return exec-form command with MaxRAMPercentage=75.0 & graceful shutdown
+        return List.of();
+    }
+}`,
+  solution: `import java.util.List;
+
+public class ContainerCommandBuilder {
+    public List<String> buildContainerCommand(int memoryMb, int gracefulTimeoutSec) {
+        return List.of(
+            "java",
+            "-XX:MaxRAMPercentage=75.0",
+            "-jar",
+            "app.jar",
+            "--server.shutdown=graceful",
+            "--spring.lifecycle.timeout-per-shutdown-phase=" + gracefulTimeoutSec + "s"
+        );
+    }
+}`,
+  checks: {
+    mustContain: [
+      { pattern: 'MaxRAMPercentage=75.0', label: 'Configures container-aware JVM heap limit' },
+      { pattern: '--server.shutdown=graceful', label: 'Enables Spring Boot graceful shutdown' },
+      { pattern: 'timeout-per-shutdown-phase', label: 'Sets shutdown drain timeout' }
+    ]
+  },
+  junitTest: `@Test
+void testBuildContainerCommand() {
+    var builder = new ContainerCommandBuilder();
+    var cmd = builder.buildContainerCommand(1024, 30);
+    assertTrue(cmd.contains("-XX:MaxRAMPercentage=75.0"));
+    assertTrue(cmd.contains("--server.shutdown=graceful"));
+    assertTrue(cmd.contains("--spring.lifecycle.timeout-per-shutdown-phase=30s"));
+}`
+};
+
 export const JAVA_CHALLENGES = {
   'dsa-two-sum': twoSumChallenge,
   'two-sum': twoSumChallenge,
@@ -188,132 +422,18 @@ void testMinEatingSpeed() {
   'sanitize-html': sanitizeHtmlChallenge,
   'clean-strategy-discount': strategyDiscountChallenge,
   'strategy-discount': strategyDiscountChallenge,
-  'trim-context': {
-    starterCode: `import java.util.ArrayList;
-import java.util.List;
-
-public class ContextTrimmer {
-    public record Message(String role, String content, int tokens) {}
-
-    public List<Message> trim(List<Message> messages, int maxTokens) {
-        // TODO: Keep system message + most recent messages within maxTokens
-        return List.of();
-    }
-}`,
-    solution: `import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
-public class ContextTrimmer {
-    public record Message(String role, String content, int tokens) {}
-
-    public List<Message> trim(List<Message> messages, int maxTokens) {
-        List<Message> result = new ArrayList<>();
-        int used = 0;
-        for (int i = messages.size() - 1; i >= 0; i--) {
-            Message m = messages.get(i);
-            if (used + m.tokens() <= maxTokens) {
-                result.add(m);
-                used += m.tokens();
-            } else {
-                break;
-            }
-        }
-        Collections.reverse(result);
-        return result;
-    }
-}`,
-    checks: {
-      mustContain: [
-        { pattern: 'maxTokens', label: 'Enforces maxTokens budget' },
-        { pattern: 'Collections.reverse', label: 'Preserves chronological order' }
-      ]
-    },
-    junitTest: `@Test
-void testTrimContext() {
-    var trimmer = new ContextTrimmer();
-    var msgs = List.of(
-        new ContextTrimmer.Message("user", "hi", 10),
-        new ContextTrimmer.Message("assistant", "hello", 15)
-    );
-    assertEquals(1, trimmer.trim(msgs, 15).size());
-}`
-  },
-  'rrf-fusion': {
-    starterCode: `import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-public class RrfFusion {
-    public List<String> fuse(List<String> bm25, List<String> vector, int k) {
-        // TODO: Compute RRF score = sum(1.0 / (k + rank)) and sort descending
-        return List.of();
-    }
-}`,
-    solution: `import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-public class RrfFusion {
-    public List<String> fuse(List<String> bm25, List<String> vector, int k) {
-        Map<String, Double> scores = new HashMap<>();
-        for (int i = 0; i < bm25.size(); i++) {
-            scores.merge(bm25.get(i), 1.0 / (k + i + 1), Double::sum);
-        }
-        for (int i = 0; i < vector.size(); i++) {
-            scores.merge(vector.get(i), 1.0 / (k + i + 1), Double::sum);
-        }
-        return scores.entrySet().stream()
-            .sorted((a, b) -> Double.compare(b.getValue(), a.getValue()))
-            .map(Map.Entry::getKey)
-            .toList();
-    }
-}`,
-    checks: {
-      mustContain: [
-        { pattern: 'scores.merge', label: 'Accumulates RRF scores across lists' },
-        { pattern: 'Double.compare', label: 'Sorts fused results descending' }
-      ]
-    },
-    junitTest: `@Test
-void testRrfFusion() {
-    RrfFusion rrf = new RrfFusion();
-    var res = rrf.fuse(List.of("d1", "d2"), List.of("d2", "d3"), 60);
-    assertEquals("d2", res.get(0));
-}`
-  },
-  'retrieval-metrics': {
-    starterCode: `import java.util.Set;
-import java.util.List;
-
-public class RetrievalMetrics {
-    public double recallAtK(List<String> retrieved, Set<String> relevant, int k) {
-        // TODO: Calculate Recall@K
-        return 0.0;
-    }
-}`,
-    solution: `import java.util.Set;
-import java.util.List;
-
-public class RetrievalMetrics {
-    public double recallAtK(List<String> retrieved, Set<String> relevant, int k) {
-        if (relevant.isEmpty()) return 0.0;
-        long hits = retrieved.stream().limit(k).filter(relevant::contains).count();
-        return (double) hits / relevant.size();
-    }
-}`,
-    checks: {
-      mustContain: [
-        { pattern: 'limit(k)', label: 'Evaluates top-k retrieved items' },
-        { pattern: 'relevant::contains', label: 'Counts relevant hits' }
-      ]
-    },
-    junitTest: `@Test
-void testRecallAtK() {
-    var m = new RetrievalMetrics();
-    assertEquals(0.5, m.recallAtK(List.of("a", "b"), Set.of("a", "c"), 2), 0.001);
-}`
-  },
+  'trim-context': trimContextChallenge,
+  'ai-engineering:llm-context-engineering:code-1': trimContextChallenge,
+  'rrf-fusion': rrfFusionChallenge,
+  'ai-engineering:rag-retrieval:code-1': rrfFusionChallenge,
+  'retrieval-metrics': retrievalMetricsChallenge,
+  'ai-engineering:ai-evals-observability:code-1': retrievalMetricsChallenge,
+  'dsa-max-profit': maxProfitChallenge,
+  'software-engineering:dsa-patterns:dsa-max-profit': maxProfitChallenge,
+  'dsa-climb-stairs': climbStairsChallenge,
+  'software-engineering:dsa-patterns:dsa-climb-stairs': climbStairsChallenge,
+  'docker-jvm-shutdown-fix': dockerJvmShutdownChallenge,
+  'software-engineering:linux-docker-containers:docker-jvm-shutdown-fix': dockerJvmShutdownChallenge,
   'sanitize-untrusted-context': {
     starterCode: `public class PromptSanitizer {
     public String sanitize(String untrusted) {

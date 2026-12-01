@@ -13,6 +13,8 @@ export default function CodingChallenge({ challenges, trackId, slug, levelColor 
         <ChallengeCard
           key={`${trackId}:${slug}:${ch.id}`}
           ch={ch}
+          trackId={trackId}
+          slug={slug}
           exerciseKey={`coding:${trackId}:${slug}:${ch.id}`}
         />
       ))}
@@ -20,10 +22,10 @@ export default function CodingChallenge({ challenges, trackId, slug, levelColor 
   )
 }
 
-function ChallengeCard({ ch, exerciseKey }) {
+function ChallengeCard({ ch, trackId, slug, exerciseKey }) {
   const { isExerciseSolved, markExerciseSolved, preferredCodeLang, setPreferredCodeLang } = useLearningStore()
   const solved = isExerciseSolved(exerciseKey)
-  const javaSpec = ch.java || JAVA_CHALLENGES[ch.id] || null
+  const javaSpec = ch.java || JAVA_CHALLENGES[`${trackId}:${slug}:${ch.id}`] || JAVA_CHALLENGES[ch.id] || null
   const hasJava = Boolean(javaSpec)
   const activeLang = hasJava && preferredCodeLang === 'java' ? 'java' : 'javascript'
 
