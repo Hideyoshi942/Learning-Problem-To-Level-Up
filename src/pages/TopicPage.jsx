@@ -10,6 +10,7 @@ import DesignChallenge from '../components/DesignChallenge/DesignChallenge'
 import DebugExercise from '../components/DebugExercise/DebugExercise'
 import CodingChallenge from '../components/CodingChallenge/CodingChallenge'
 import CaseStudyLab from '../components/CaseStudyLab/CaseStudyLab'
+import Flashcard3D from '../components/Flashcard3D/Flashcard3D'
 import useLearningStore from '../store/useLearningStore'
 import styles from './TopicPage.module.css'
 
@@ -83,7 +84,17 @@ export default function TopicPage() {
       )}
 
       {topic.concepts?.length > 0 && (
-        <ConceptSection key={`concepts:${topicKey}`} concepts={topic.concepts} levelColor={track.color} />
+        <ConceptSection
+          key={`concepts:${topicKey}`}
+          concepts={topic.concepts}
+          levelColor={track.color}
+          trackId={trackId}
+          topicSlug={topicSlug}
+          trackLabel={`${track.emoji} ${track.shortTitle}`}
+          topicTitle={topic.title}
+          topicEmoji={topic.emoji}
+          levelTag={topic.levelTag}
+        />
       )}
 
       {topic.diagram && (
@@ -241,55 +252,190 @@ function SectionTitle({ children }) {
   return <h2 className={styles.sectionTitle}>{children}</h2>
 }
 
-function ConceptSection({ concepts, levelColor }) {
+function shuffleIndices(length) {
+  const indices = Array.from({ length }, (_, i) => i)
+  for (let i = indices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[indices[i], indices[j]] = [indices[j], indices[i]]
+  }
+  return indices
+}
+
+function ConceptSection({
+  concepts,
+  levelColor,
+  trackId,
+  topicSlug,
+  trackLabel,
+  topicTitle,
+  topicEmoji,
+  levelTag,
+}) {
   const [active, setActive] = useState(null)
+  const [viewMode, setViewMode] = useState('list') // 'list' | 'flashcard'
+  const [fcIdx, setFcIdx] = useState(0)
+  const [fcFlipped, setFcFlipped] = useState(false)
+  const [fcDir, setFcDir] = useState('next')
+  const [fcOrder, setFcOrder] = useState(null)
+  const [fcTick, setFcTick] = useState(0)
+
   const items = concepts.map((c) => (typeof c === 'string' ? { name: c, icon: '📚' } : c))
   const activeConcept = active !== null ? items[active] : null
 
+  const deckItems = (fcOrder || items.map((_, i) => i)).map((origIdx) => {
+    const c = items[origIdx]
+    return {
+      id: `topic-fc:${origIdx}`,
+      front: c.name,
+      back: c.explain || 'Chưa có nội dung giải thích.',
+      tip: c.tip || '',
+      example: c.example || '',
+      subtitle: `${topicEmoji || '📘'} ${topicTitle || ''}`,
+      levelTag,
+    }
+  })
+
+  const currentFc = deckItems[fcIdx] || deckItems[0]
+
+  const shuffleConceptDeck = () => {
+    setFcOrder(shuffleIndices(items.length))
+    setFcIdx(0)
+    setFcFlipped(false)
+    setFcDir('next')
+    setFcTick((t) => t + 1)
+  }
+
   return (
     <section>
-      <SectionTitle>📖 Kiến thức cần học</SectionTitle>
-      <p className={styles.conceptHint}>Click vào một khái niệm để xem giải thích chi tiết</p>
-      <div className={styles.conceptList}>
-        {items.map((c, i) => (
+      <div className={styles.conceptHeadRow}>
+        <SectionTitle>📖 Kiến thức cần học</SectionTitle>
+        <div className={styles.viewToggle} role="tablist" aria-label="Chế độ xem khái niệm">
           <button
-            key={i}
             type="button"
-            className={`${styles.conceptTag} ${active === i ? styles.conceptTagActive : ''}`}
-            style={{ '--level-color': levelColor }}
-            onClick={() => setActive(active === i ? null : i)}
+            role="tab"
+            aria-selected={viewMode === 'list'}
+            className={styles.viewToggleBtn}
+            onClick={() => setViewMode('list')}
           >
-            <span className={styles.conceptTagIcon}>{c.icon ?? '📚'}</span>
-            {c.name}
-            <span className={styles.conceptTagChevron}>{active === i ? '▲' : '▼'}</span>
+            📖 Chi tiết
           </button>
-        ))}
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === 'flashcard'}
+            className={styles.viewToggleBtn}
+            onClick={() => {
+              setViewMode('flashcard')
+              setFcFlipped(false)
+            }}
+          >
+            🃏 Flashcard ({items.length})
+          </button>
+        </div>
       </div>
 
-      {activeConcept && (
-        <div className={styles.conceptDetail} key={active}>
-          <div className={styles.conceptDetailHeader}>
-            <span className={styles.conceptDetailIcon}>{activeConcept.icon ?? '📚'}</span>
-            <h3 className={styles.conceptDetailName}>{activeConcept.name}</h3>
-            <button type="button" className={styles.conceptDetailClose} onClick={() => setActive(null)}>✕</button>
+      {viewMode === 'flashcard' && currentFc ? (
+        <div className={styles.inlineFlashcardWrap}>
+          <Flashcard3D
+            key={`${currentFc.id}:${fcTick}`}
+            card={currentFc}
+            flipped={fcFlipped}
+            onFlip={() => setFcFlipped((f) => !f)}
+            accentColor={levelColor}
+            trackLabel={trackLabel}
+            sourceLabel="📖 Khái niệm"
+            deckDepth={Math.max(0, deckItems.length - fcIdx - 1)}
+            direction={fcDir}
+            compact
+          />
+          <div className={styles.inlineFcControls}>
+            <button
+              type="button"
+              className={styles.inlineFcBtn}
+              disabled={fcIdx === 0}
+              onClick={() => {
+                setFcFlipped(false)
+                setFcDir('prev')
+                setFcIdx((i) => Math.max(0, i - 1))
+              }}
+            >
+              ← Trước
+            </button>
+            <span className={styles.inlineFcCount}>
+              Thẻ <strong>{fcIdx + 1}</strong> / {deckItems.length}
+            </span>
+            <button
+              type="button"
+              className={styles.inlineFcBtn}
+              onClick={shuffleConceptDeck}
+            >
+              🔀 Xáo trộn
+            </button>
+            <button
+              type="button"
+              className={styles.inlineFcBtn}
+              disabled={fcIdx >= deckItems.length - 1}
+              onClick={() => {
+                setFcFlipped(false)
+                setFcDir('next')
+                setFcIdx((i) => Math.min(deckItems.length - 1, i + 1))
+              }}
+            >
+              Sau →
+            </button>
+            <Link
+              to={`/review?track=${trackId}&topic=${topicSlug}&mode=deck`}
+              className={styles.inlineFcHubLink}
+            >
+              🧠 Mở trong SRS Hub →
+            </Link>
           </div>
-          <p className={styles.conceptDetailExplain}>{activeConcept.explain ?? 'Chưa có nội dung giải thích.'}</p>
-          {activeConcept.tip && (
-            <div className={styles.conceptDetailTip}>
-              <span>💡</span>
-              <span>{activeConcept.tip}</span>
-            </div>
-          )}
-          {activeConcept.example && (
-            <div className={styles.conceptDetailCode}>
-              <div className={styles.conceptDetailCodeHeader}>
-                <span className={styles.conceptDetailCodeDots}><span /><span /><span /></span>
-                <span className={styles.conceptDetailCodeLabel}>Ví dụ</span>
-              </div>
-              <pre className={styles.conceptDetailPre}><code>{activeConcept.example}</code></pre>
-            </div>
-          )}
         </div>
+      ) : (
+        <>
+          <p className={styles.conceptHint}>Click vào một khái niệm để xem giải thích chi tiết</p>
+          <div className={styles.conceptList}>
+            {items.map((c, i) => (
+              <button
+                key={i}
+                type="button"
+                className={`${styles.conceptTag} ${active === i ? styles.conceptTagActive : ''}`}
+                style={{ '--level-color': levelColor }}
+                onClick={() => setActive(active === i ? null : i)}
+              >
+                <span className={styles.conceptTagIcon}>{c.icon ?? '📚'}</span>
+                {c.name}
+                <span className={styles.conceptTagChevron}>{active === i ? '▲' : '▼'}</span>
+              </button>
+            ))}
+          </div>
+
+          {activeConcept && (
+            <div className={styles.conceptDetail} key={active}>
+              <div className={styles.conceptDetailHeader}>
+                <span className={styles.conceptDetailIcon}>{activeConcept.icon ?? '📚'}</span>
+                <h3 className={styles.conceptDetailName}>{activeConcept.name}</h3>
+                <button type="button" className={styles.conceptDetailClose} onClick={() => setActive(null)}>✕</button>
+              </div>
+              <p className={styles.conceptDetailExplain}>{activeConcept.explain ?? 'Chưa có nội dung giải thích.'}</p>
+              {activeConcept.tip && (
+                <div className={styles.conceptDetailTip}>
+                  <span>💡</span>
+                  <span>{activeConcept.tip}</span>
+                </div>
+              )}
+              {activeConcept.example && (
+                <div className={styles.conceptDetailCode}>
+                  <div className={styles.conceptDetailCodeHeader}>
+                    <span className={styles.conceptDetailCodeDots}><span /><span /><span /></span>
+                    <span className={styles.conceptDetailCodeLabel}>Ví dụ</span>
+                  </div>
+                  <pre className={styles.conceptDetailPre}><code>{activeConcept.example}</code></pre>
+                </div>
+              )}
+            </div>
+          )}
+        </>
       )}
     </section>
   )

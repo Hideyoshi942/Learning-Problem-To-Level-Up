@@ -1,7 +1,7 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
 .header {
@@ -26,6 +26,7 @@
 .stats {
   display: flex;
   gap: 10px;
+  flex-wrap: wrap;
   font-size: 13px;
 }
 
@@ -36,10 +37,46 @@
   padding: 6px 12px;
 }
 
+.modeBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+
+.tablist {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+}
+
+.tab {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-secondary);
+  padding: 10px 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.tab:hover {
+  color: var(--text-primary);
+}
+
+.tab[aria-selected='true'] {
+  color: var(--accent2);
+  border-bottom-color: var(--accent);
+}
+
 .filters {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
+  align-items: center;
 }
 
 .select {
@@ -49,117 +86,199 @@
   padding: 8px 12px;
   color: var(--text-primary);
   font-size: 13px;
+  max-width: 100%;
 }
 
-.empty {
+.deckTools {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.toolBtn {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.toolBtn:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.toolActive {
+  background: rgba(99, 120, 255, 0.14);
+  border-color: var(--accent);
+  color: var(--accent2);
+}
+
+.empty,
+.scorecard {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 40px 20px;
+  padding: 40px 24px;
   text-align: center;
   color: var(--text-secondary);
 }
 
-.empty h2 {
+.empty h2,
+.scorecard h2 {
   color: var(--text-primary);
-  font-size: 18px;
-  margin-bottom: 8px;
+  font-size: 19px;
+  margin-bottom: 10px;
 }
 
-.link {
+.scoreSummary {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.scoreNote {
+  font-size: 13.5px;
+  margin-bottom: 18px;
+}
+
+.scoreActions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.link,
+.inlineLinkBtn {
   color: var(--accent2);
   text-decoration: underline;
+  background: transparent;
+  border: none;
+  font-size: inherit;
+  cursor: pointer;
+  padding: 0;
 }
 
 .cardWrap {
-  max-width: 720px;
+  max-width: 760px;
   width: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
-.cardMeta {
+.progressRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.progressInfo {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   font-size: 12.5px;
   color: var(--text-secondary);
 }
 
-.flashcard {
-  background: var(--bg-card);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  padding: 28px 24px;
-  min-height: 200px;
-  justify-content: center;
-  cursor: pointer;
+.progressCounters {
   display: flex;
-  flex-direction: column;
-  gap: 18px;
+  gap: 8px;
 }
 
-.sideLabel {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted);
-  margin-bottom: 8px;
-}
-
-.frontText {
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.back {
-  padding-top: 16px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.backText {
-  font-size: 14px;
-  line-height: 1.65;
-  color: var(--text-primary);
-  white-space: pre-line;
-}
-
-.tip {
-  background: rgba(251, 191, 36, 0.08);
-  border: 1px solid rgba(251, 191, 36, 0.25);
-  color: var(--warning);
-  border-radius: var(--radius-sm);
-  padding: 10px 12px;
-  font-size: 13px;
-}
-
-.example {
-  background: var(--bg-code);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 12px;
-  font-family: 'JetBrains Mono', monospace;
+.knownPill {
   font-size: 12px;
-  color: var(--text-code);
-  overflow-x: auto;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.12);
+  color: var(--success);
+  border: 1px solid rgba(52, 211, 153, 0.25);
+}
+
+.reviewPill {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.12);
+  color: var(--warning);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+}
+
+.progressTrack {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.srsPromptActions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .flipBtn {
-  align-self: center;
-  min-width: 240px;
+  min-width: 220px;
+  min-height: 42px;
   background: var(--accent);
   color: #fff;
   border: none;
   border-radius: var(--radius-sm);
-  padding: 11px 24px;
+  padding: 10px 22px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.flipBtn:hover {
+  filter: brightness(1.08);
+}
+
+.skipBtn,
+.secondaryBtn,
+.navBtn {
+  min-height: 42px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 10px 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.navBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.skipBtn:hover,
+.secondaryBtn:hover,
+.navBtn:not(:disabled):hover {
+  background: var(--bg-card-hover);
+  border-color: var(--accent);
 }
 
 .gradeRow {
@@ -173,21 +292,105 @@
   flex-direction: column;
   align-items: center;
   gap: 3px;
+  min-height: 52px;
   padding: 10px 8px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--text-primary);
   cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 .gradeBtn strong { font-size: 13px; }
 .gradeBtn span { font-size: 11.5px; color: var(--text-secondary); }
 
-.g1:hover { border-color: var(--danger); }
-.g2:hover { border-color: var(--warning); }
-.g3:hover { border-color: var(--success); }
-.g4:hover { border-color: var(--info); }
+.g1:hover { border-color: var(--danger); background: rgba(248, 113, 113, 0.08); }
+.g2:hover { border-color: var(--warning); background: rgba(251, 191, 36, 0.08); }
+.g3:hover { border-color: var(--success); background: rgba(52, 211, 153, 0.08); }
+.g4:hover { border-color: var(--info); background: rgba(56, 189, 248, 0.08); }
+
+.deckControls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.deckNavRow {
+  display: grid;
+  grid-template-columns: 110px 1fr 110px;
+  gap: 10px;
+  align-items: center;
+}
+
+.assessRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.assessBtn {
+  min-height: 42px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.assessReview:hover {
+  border-color: var(--warning);
+  background: rgba(251, 191, 36, 0.1);
+  color: var(--warning);
+}
+
+.assessKnown:hover {
+  border-color: var(--success);
+  background: rgba(52, 211, 153, 0.1);
+  color: var(--success);
+}
+
+.shortcutHint {
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 @media (max-width: 600px) {
-  .gradeRow { grid-template-columns: repeat(2, 1fr); }
+  .deckTools {
+    margin-left: 0;
+  }
+
+  .gradeRow {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .deckNavRow {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .deckNavRow .flipBtn {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+
+  .assessRow {
+    grid-template-columns: 1fr;
+  }
+
+  .shortcutHint {
+    display: none;
+  }
 }

@@ -1,0 +1,465 @@
+.stage {
+  position: relative;
+  width: 100%;
+  padding-bottom: 14px;
+}
+
+.enterNext {
+  animation: cardEnterNext 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.enterPrev {
+  animation: cardEnterPrev 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes cardEnterNext {
+  from {
+    opacity: 0;
+    transform: translateX(22px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes cardEnterPrev {
+  from {
+    opacity: 0;
+    transform: translateX(-22px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.stackPlate1,
+.stackPlate2 {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  height: 24px;
+  border-radius: 0 0 16px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.stackPlate1 {
+  bottom: 6px;
+  opacity: 0.85;
+}
+
+.stackPlate2 {
+  left: 28px;
+  right: 28px;
+  bottom: 0;
+  opacity: 0.5;
+}
+
+.scene {
+  position: relative;
+  z-index: 1;
+  perspective: 1400px;
+}
+
+/* CRITICAL: never set overflow: hidden/auto on .scene or .cardInner (breaks preserve-3d) */
+.cardInner {
+  display: grid;
+  width: 100%;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+}
+
+.cardInner.isFlipped {
+  transform: rotateY(180deg);
+}
+
+.face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  min-height: 350px;
+  max-height: 540px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.compact .face {
+  min-height: 290px;
+  max-height: 460px;
+}
+
+.faceFront {
+  transform: rotateY(0deg) translateZ(1px);
+  pointer-events: auto;
+  background:
+    radial-gradient(
+      90% 55% at 50% 0%,
+      color-mix(in srgb, var(--card-accent) 12%, transparent),
+      transparent 70%
+    ),
+    var(--bg-card);
+}
+
+.isFlipped .faceFront {
+  pointer-events: none;
+}
+
+.faceBack {
+  transform: rotateY(180deg) translateZ(1px);
+  border-top: 3px solid var(--card-accent);
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--card-accent) 9%, transparent) 0%,
+      transparent 110px
+    ),
+    var(--bg-card);
+}
+
+.isFlipped .faceBack {
+  pointer-events: auto;
+}
+
+.faceHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.pillGroup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.pillAccent {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card-accent) 16%, transparent);
+  color: var(--card-accent);
+  border: 1px solid color-mix(in srgb, var(--card-accent) 35%, transparent);
+}
+
+.pill {
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+.headActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.topicLink {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent2);
+  padding: 6px 10px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.topicLink:hover {
+  background: rgba(167, 139, 250, 0.12);
+}
+
+.cornerFlipBtn {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.cornerFlipBtn:hover {
+  background: rgba(99, 120, 255, 0.14);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.topicLink:focus-visible,
+.cornerFlipBtn:focus-visible,
+.copyBtn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.frontBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px 28px;
+  gap: 10px;
+}
+
+.cardSubtitle {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.frontText {
+  font-size: clamp(19px, 2.5vw, 24px);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--text-primary);
+  white-space: pre-line;
+  max-width: 58ch;
+}
+
+.frontSwapText {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-primary);
+  white-space: pre-line;
+  max-width: 62ch;
+}
+
+.backHeadLeft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.answerBadge {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.14);
+  color: var(--success);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  flex-shrink: 0;
+}
+
+.frontRecall {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.backBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 22px;
+  cursor: auto;
+}
+
+.backText {
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--text-primary);
+  white-space: pre-line;
+}
+
+.backSwapTerm {
+  font-size: clamp(20px, 2.5vw, 24px);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--text-primary);
+  text-align: center;
+  margin: auto 0;
+}
+
+.tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  color: var(--warning);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.exampleBox {
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.exampleHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.copyBtn {
+  min-height: 28px;
+  padding: 2px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.copyBtn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.examplePre {
+  padding: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-code);
+  overflow-x: auto;
+  margin: 0;
+}
+
+.faceFoot {
+  padding: 9px 16px;
+  border-top: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+
+/* Reduced motion: disable 3D rotation, crossfade opacity cleanly */
+@media (prefers-reduced-motion: reduce) {
+  .enterNext,
+  .enterPrev {
+    animation: cardFadeOnly 0.16s ease both;
+  }
+
+  @keyframes cardFadeOnly {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .cardInner {
+    transition: none;
+    transform: none !important;
+  }
+
+  .cardInner.isFlipped {
+    transform: none !important;
+  }
+
+  .faceFront,
+  .faceBack {
+    transform: none !important;
+    transition: opacity 0.18s ease, visibility 0.18s ease;
+  }
+
+  .faceFront {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .isFlipped .faceFront {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .faceBack {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .isFlipped .faceBack {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+@media (max-width: 600px) {
+  .face {
+    min-height: 300px;
+    max-height: 62vh;
+  }
+
+  .faceHead {
+    padding: 10px 12px;
+    flex-wrap: wrap;
+  }
+
+  .frontBody {
+    padding: 18px 16px;
+  }
+
+  .backBody {
+    padding: 14px 14px;
+  }
+
+  .cornerFlipBtn,
+  .topicLink {
+    min-height: 40px;
+  }
+}
