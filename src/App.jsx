@@ -10,6 +10,7 @@ const ReviewHubPage = lazy(() => import('./pages/ReviewHubPage'))
 const PracticeLabPage = lazy(() => import('./pages/PracticeLabPage'))
 const InterviewArenaPage = lazy(() => import('./pages/InterviewArenaPage'))
 const RoadmapPage = lazy(() => import('./pages/RoadmapPage'))
+const NotebookPage = lazy(() => import('./pages/NotebookPage'))
 
 function PageFallback() {
   return (
@@ -37,6 +38,7 @@ export default function App() {
           <Route path="practice" element={<PracticeLabPage />} />
           <Route path="interview" element={<InterviewArenaPage />} />
           <Route path="roadmap" element={<RoadmapPage />} />
+          <Route path="notes" element={<NotebookPage />} />
 
           {/* Legacy URL redirects */}
           <Route path="level/:levelId" element={<Navigate to="/track/backend" replace />} />

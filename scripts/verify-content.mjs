@@ -117,11 +117,15 @@ async function main() {
   const catalog = JSON.parse(readFileSync(catalogPath, 'utf8'))
 
   if (TRACKS.length !== 6) errors.push(`Expected 6 tracks, got ${TRACKS.length}`)
-  if (TOPIC_MANIFEST.length !== 120) errors.push(`Expected 120 topics in manifest, got ${TOPIC_MANIFEST.length}`)
+  if (TOPIC_MANIFEST.length !== 126) errors.push(`Expected 126 topics in manifest, got ${TOPIC_MANIFEST.length}`)
 
   for (const tr of TRACKS) {
-    const deckPath = resolve(DATA_DIR, 'generated', 'decks', `${tr.id}.json`)
-    const deck = JSON.parse(readFileSync(deckPath, 'utf8'))
+    const deck = tr.id === 'backend'
+      ? [
+          ...JSON.parse(readFileSync(resolve(DATA_DIR, 'generated', 'decks', 'backend-part1.json'), 'utf8')),
+          ...JSON.parse(readFileSync(resolve(DATA_DIR, 'generated', 'decks', 'backend-part2.json'), 'utf8')),
+        ]
+      : JSON.parse(readFileSync(resolve(DATA_DIR, 'generated', 'decks', `${tr.id}.json`), 'utf8'))
     const conceptCards = deck.filter((c) => c.source === 'concept').length
     if (conceptCards < 20) errors.push(`Deck ${tr.id} has only ${conceptCards} concept cards (< 20)`)
   }
@@ -305,8 +309,8 @@ async function main() {
     }
   }
 
-  if (catalog.totalTopics !== 120) errors.push(`catalog.totalTopics=${catalog.totalTopics} !== 120`)
-  if (totalInterviewQs < 310) errors.push(`totalInterviewQs=${totalInterviewQs} < 310`)
+  if (catalog.totalTopics !== 126) errors.push(`catalog.totalTopics=${catalog.totalTopics} !== 126`)
+  if (totalInterviewQs < 328) errors.push(`totalInterviewQs=${totalInterviewQs} < 328`)
   const interviewSummaryPath = resolve(DATA_DIR, 'generated', 'interview-summary.json')
   const interviewSummaryList = JSON.parse(readFileSync(interviewSummaryPath, 'utf8'))
   if (interviewSummaryList.length !== totalInterviewQs) {

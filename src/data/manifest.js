@@ -66,6 +66,12 @@ export const TOPIC_MANIFEST = [
   { trackId: 'backend', stageId: 'infra-production', levelTag: 'Senior', slug: 'nosql-olap-databases', order: 51, loader: () => import('./tracks/backend-infra/nosql-olap-databases.js') },
   { trackId: 'backend', stageId: 'infra-production', levelTag: 'Senior', slug: 'object-storage-cdn-media-pipeline', order: 52, loader: () => import('./tracks/backend-infra/object-storage-cdn-media-pipeline.js') },
   { trackId: 'backend', stageId: 'infra-production', levelTag: 'Senior', slug: 'load-balancing-reverse-proxy-dns', order: 53, loader: () => import('./tracks/backend-infra/load-balancing-reverse-proxy-dns.js') },
+  { trackId: 'backend', stageId: 'infra-production', levelTag: 'Senior', slug: 'kafka-deep-dive-spring-kafka', order: 56, loader: () => import('./tracks/backend-infra/kafka-deep-dive-spring-kafka.js') },
+  { trackId: 'backend', stageId: 'infra-production', levelTag: 'Senior', slug: 'rabbitmq-deep-dive-amqp', order: 57, loader: () => import('./tracks/backend-infra/rabbitmq-deep-dive-amqp.js') },
+  { trackId: 'backend', stageId: 'infra-production', levelTag: 'Senior', slug: 'stream-processing-flink-kafka-streams', order: 58, loader: () => import('./tracks/backend-infra/stream-processing-flink-kafka-streams.js') },
+  { trackId: 'backend', stageId: 'java-spring', levelTag: 'Senior', slug: 'java-concurrency-jmm-deep-dive', order: 59, loader: () => import('./tracks/backend-java/java-concurrency-jmm-deep-dive.js') },
+  { trackId: 'backend', stageId: 'infra-production', levelTag: 'Senior', slug: 'mysql-innodb-internals-tuning', order: 60, loader: () => import('./tracks/backend-infra/mysql-innodb-internals-tuning.js') },
+  { trackId: 'backend', stageId: 'senior', levelTag: 'Senior', slug: 'notification-system-design', order: 61, loader: () => import('./tracks/backend-infra/notification-system-design.js') },
 
   // ================= SOFTWARE ENGINEERING (13 topics) =================
   { trackId: 'software-engineering', stageId: 'foundations', levelTag: 'Junior', slug: 'dsa-patterns', order: 1, loader: () => import('./tracks/software-engineering/dsa-patterns.js') },

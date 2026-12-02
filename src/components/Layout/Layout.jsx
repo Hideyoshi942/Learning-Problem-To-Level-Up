@@ -5,15 +5,22 @@ import Topbar from './Topbar'
 import SearchModal from '../SearchModal/SearchModal'
 import BackupModal from '../BackupModal/BackupModal'
 import PwaPrompt from '../PwaPrompt/PwaPrompt'
+import useLearningStore from '../../store/useLearningStore'
 import styles from './Layout.module.css'
 
 export default function Layout() {
+  const { theme, fontScale } = useLearningStore()
   const [sidebarOpen, setSidebarOpen] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth > 900 : true
   )
   const [searchOpen, setSearchOpen] = useState(false)
   const [backupOpen, setBackupOpen] = useState(false)
   const location = useLocation()
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme || 'dark'
+    document.documentElement.dataset.font = fontScale || 'md'
+  }, [theme, fontScale])
 
   // Global Ctrl+K / Cmd+K shortcut for Search
   useEffect(() => {
@@ -52,6 +59,7 @@ export default function Layout() {
       <div className={`${styles.main} ${!sidebarOpen ? styles.full : ''}`}>
         <Topbar
           key={location.pathname}
+          sidebarOpen={sidebarOpen}
           onMenuClick={() => setSidebarOpen((v) => !v)}
           onOpenSearch={() => setSearchOpen(true)}
         />

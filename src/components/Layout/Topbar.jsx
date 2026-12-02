@@ -9,12 +9,24 @@ const ROUTE_TITLES = {
   '/practice': '💻 Phòng Thực Hành',
   '/interview': '🎤 Phỏng Vấn',
   '/roadmap': '🗺️ Lộ Trình Nghề Nghiệp',
+  '/notes': '📓 Sổ Tay & Ghi Chú',
 }
 
-export default function Topbar({ onMenuClick, onOpenSearch }) {
+const FONT_LABELS = { sm: 'A-', md: 'A', lg: 'A+' }
+
+export default function Topbar({ sidebarOpen, onMenuClick, onOpenSearch }) {
   const { trackId, topicSlug } = useParams()
   const { pathname } = useLocation()
-  const { toggleTopicDone, isTopicDone, toggleBookmark, isBookmarked } = useLearningStore()
+  const {
+    toggleTopicDone,
+    isTopicDone,
+    toggleBookmark,
+    isBookmarked,
+    theme,
+    toggleTheme,
+    fontScale,
+    cycleFontScale,
+  } = useLearningStore()
 
   const track = trackId ? getTrack(trackId) : null
   const topic = trackId && topicSlug ? getTopicMeta(trackId, topicSlug) : null
@@ -51,6 +63,33 @@ export default function Topbar({ onMenuClick, onOpenSearch }) {
       </nav>
 
       <div className={styles.right}>
+        <button
+          type="button"
+          className={styles.iconBtn}
+          onClick={cycleFontScale}
+          title="Đổi cỡ chữ đọc (Nhỏ / Vừa / Lớn)"
+          aria-label="Đổi cỡ chữ đọc"
+        >
+          {FONT_LABELS[fontScale] || 'A'}
+        </button>
+        <button
+          type="button"
+          className={styles.iconBtn}
+          onClick={toggleTheme}
+          title={theme === 'light' ? 'Chuyển sang giao diện Tối' : 'Chuyển sang giao diện Sáng'}
+          aria-label="Chuyển giao diện Sáng/Tối"
+        >
+          {theme === 'light' ? '🌙' : '☀️'}
+        </button>
+        <button
+          type="button"
+          className={`${styles.iconBtn} ${styles.focusBtn}`}
+          onClick={onMenuClick}
+          title={sidebarOpen ? 'Chế độ Tập trung (Ẩn sidebar)' : 'Hiện sidebar'}
+          aria-label="Chế độ Tập trung"
+        >
+          {sidebarOpen ? '⤢' : '📖'}
+        </button>
         <button
           type="button"
           className={styles.searchBtn}

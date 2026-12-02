@@ -92,7 +92,23 @@ export default {
         reality:
           'Hai mô hình đọc và ghi có thể nằm trên cùng một database vật lý (ví dụ hai bảng hoặc materialized view khác nhau), miễn là logic và model trong code được tách biệt.'
       }
-    ]
+    ],
+    diagram: {
+      title: 'Kiến trúc CQRS: Tách luồng Command (Write) & Query (Read)',
+      nodes: [
+        { id: 'cmd', label: 'Command API', desc: 'POST/PUT thay đổi trạng thái', layer: 'write' },
+        { id: 'wdb', label: 'Write DB (Normalized)', desc: 'Đảm bảo ACID & Business Rules', layer: 'write' },
+        { id: 'bus', label: 'Kafka / CDC Projection', desc: 'Phát Domain Event đồng bộ', layer: 'async' },
+        { id: 'rdb', label: 'Read Store (ES / Redis)', desc: 'Denormalized View đọc <5ms', layer: 'read' },
+        { id: 'qry', label: 'Query API', desc: 'GET không cần JOIN phức tạp', layer: 'read' },
+      ],
+      flows: [
+        ['cmd', 'wdb', 'ACID Write'],
+        ['wdb', 'bus', 'Domain Event'],
+        ['bus', 'rdb', 'Update Projection'],
+        ['qry', 'rdb', 'Fast Read'],
+      ],
+    },
   },
 
   'backend:service-discovery': {
@@ -280,7 +296,22 @@ export default {
         reality:
           'Với Async Replication, luôn có replication lag. Nếu user vừa cập nhật profile trên Primary rồi F5 đọc từ Replica, họ có thể thấy dữ liệu cũ (Read-your-own-writes issue).'
       }
-    ]
+    ],
+    diagram: {
+      title: 'Primary-Replica Replication & Xử lý Replication Lag',
+      nodes: [
+        { id: 'app', label: 'App / Router', desc: 'Tách Write -> Primary, Read -> Replica', layer: 'app' },
+        { id: 'pri', label: 'Primary DB (Read/Write)', desc: 'Ghi WAL & phục vụ Read-your-writes', layer: 'primary' },
+        { id: 'rep1', label: 'Read Replica 1', desc: 'Async WAL Streaming', layer: 'replica' },
+        { id: 'rep2', label: 'Read Replica 2', desc: 'Phục vụ Analytics / Reporting', layer: 'replica' },
+      ],
+      flows: [
+        ['app', 'pri', 'Writes + Fresh Reads'],
+        ['pri', 'rep1', 'WAL Stream'],
+        ['pri', 'rep2', 'WAL Stream'],
+        ['app', 'rep1', 'Read-Heavy Queries'],
+      ],
+    },
   },
 
   'backend:sharding': {
@@ -369,7 +400,21 @@ export default {
         reality:
           'Database không hỗ trợ JOIN trực tiếp qua mạng giữa các máy chủ vật lý độc lập với hiệu năng tốt; ứng dụng thường phải tự fetch và ghép dữ liệu ở tầng code hoặc dùng denormalization.'
       }
-    ]
+    ],
+    diagram: {
+      title: 'Horizontal Sharding theo Shard Key (Hash / Consistent)',
+      nodes: [
+        { id: 'cli', label: 'App / Shard Router', desc: 'Tính hash(shard_key) % N', layer: 'router' },
+        { id: 's1', label: 'Shard 1 (user_id A-H)', desc: 'Primary + Replica riêng', layer: 'shard' },
+        { id: 's2', label: 'Shard 2 (user_id I-P)', desc: 'Primary + Replica riêng', layer: 'shard' },
+        { id: 's3', label: 'Shard 3 (user_id Q-Z)', desc: 'Primary + Replica riêng', layer: 'shard' },
+      ],
+      flows: [
+        ['cli', 's1', 'Route Key A-H'],
+        ['cli', 's2', 'Route Key I-P'],
+        ['cli', 's3', 'Route Key Q-Z'],
+      ],
+    },
   },
 
   'backend:consistent-hashing': {

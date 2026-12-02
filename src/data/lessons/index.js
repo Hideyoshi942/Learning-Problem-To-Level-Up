@@ -19,6 +19,7 @@ const loadAiEngPart1 = () => import('./ai-eng-part1.js')
 const loadAiEngPart2 = () => import('./ai-eng-part2.js')
 const loadAiSecPart1 = () => import('./ai-sec-part1.js')
 const loadAiSecPart2 = () => import('./ai-sec-part2.js')
+const loadBackendDeepWave4 = () => import('./backend-deep-wave4.js')
 
 export const DEEP_LESSON_MAP = {
   // Wave 1 (20)
@@ -165,6 +166,14 @@ export const DEEP_LESSON_MAP = {
   'ai-security:secrets-pki-mtls-security': loadAiSecPart2,
   'ai-security:web-appsec-deep-dive': loadAiSecPart2,
   'ai-security:cloud-kubernetes-security': loadAiSecPart2,
+
+  // Wave 4 (6)
+  'backend:kafka-deep-dive-spring-kafka': loadBackendDeepWave4,
+  'backend:rabbitmq-deep-dive-amqp': loadBackendDeepWave4,
+  'backend:stream-processing-flink-kafka-streams': loadBackendDeepWave4,
+  'backend:java-concurrency-jmm-deep-dive': loadBackendDeepWave4,
+  'backend:mysql-innodb-internals-tuning': loadBackendDeepWave4,
+  'backend:notification-system-design': loadBackendDeepWave4,
 }
 
 const _lessonCache = new Map()

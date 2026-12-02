@@ -6,8 +6,9 @@ import { isDue } from '../../utils/sm2'
 import styles from './Sidebar.module.css'
 
 export default function Sidebar({ isOpen, onNavigate, onClose, onOpenBackup }) {
-  const { totalDone, countDoneInTrack, srsCards } = useLearningStore()
+  const { totalDone, countDoneInTrack, srsCards, topicNotes, bookmarks } = useLearningStore()
   const done = totalDone()
+  const notesCount = Object.keys(topicNotes || {}).length + (bookmarks || []).length
   const navigate = useNavigate()
   const [online, setOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true))
   const [installPrompt, setInstallPrompt] = useState(null)
@@ -111,6 +112,14 @@ export default function Sidebar({ isOpen, onNavigate, onClose, onOpenBackup }) {
           className={({ isActive }) => `${styles.pillarLink} ${isActive ? styles.pillarActive : ''}`}
         >
           <span>🗺️ Lộ Trình</span>
+        </NavLink>
+        <NavLink
+          to="/notes"
+          onClick={onNavigate}
+          className={({ isActive }) => `${styles.pillarLink} ${isActive ? styles.pillarActive : ''}`}
+        >
+          <span>📓 Sổ Tay &amp; Ghi Chú</span>
+          {notesCount > 0 && <span className={styles.dueBadge}>{notesCount}</span>}
         </NavLink>
 
         <div className={styles.sectionLabel} style={{ marginTop: 14 }}>6 Mảng Kiến Thức</div>

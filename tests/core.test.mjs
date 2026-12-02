@@ -136,6 +136,13 @@ test('Normalizer: unifies all 6 track schemas and interview trackId', () => {
   const q = normalizeInterviewQuestion({ id: 'be-1', questionVi: 'A', questionEn: 'B' }, 'backend')
   assert.equal(q.trackId, 'backend')
   assert.deepEqual(q.keyPoints, [])
+
+  const normObjProj = normalizeTopic(
+    { slug: 'test', title: 'T', project: { name: 'P1', desc: 'D1' }, problems: ['Bug 1'] },
+    { trackId: 'backend', slug: 'test' }
+  )
+  assert.equal(normObjProj.project, 'P1 — D1')
+  assert.equal(normObjProj.problems[0].desc, 'Bug 1')
 })
 
 import { checkJavaCode } from '../src/utils/javaChecker.js'
@@ -224,4 +231,45 @@ test('Sync Code & v2 backward compatibility: UTF-8 round-trip, topicNotes & cust
   )
   assert.equal(merged.topicNotes['backend:sql'].text, 'Nhớ quy tắc Leftmost Prefix (A, B, C)!')
   assert.equal(merged.customFlashcards.length, 1)
+})
+
+import { buildHeatmapDays, computeWeakTopics, exportNotebookMarkdown } from '../src/utils/analytics.js'
+
+test('Analytics: heatmap 91 days, weakness radar ranking, markdown export & activityLog merge', () => {
+  const ref = new Date('2026-12-02T12:00:00Z')
+  const days = buildHeatmapDays({ '2026-12-02': 7, '2026-12-01': 2 }, 91, ref)
+  assert.equal(days.length, 91)
+  assert.equal(days[days.length - 1].level, 4)
+  assert.equal(days[days.length - 2].level, 2)
+  assert.equal(days[0].level, 0)
+
+  const catalogTopics = [
+    { key: 'backend:sql', trackId: 'backend', slug: 'sql', title: 'SQL', emoji: '🗄️', levelTag: 'Junior' },
+    { key: 'backend:caching', trackId: 'backend', slug: 'caching', title: 'Caching', emoji: '⚡', levelTag: 'Middle' },
+  ]
+  const weak = computeWeakTopics(
+    { 'backend:sql': { bestScore: 60 }, 'backend:caching': { bestScore: 95 } },
+    { 'concept:backend:caching:0': { lapses: 3, ease: 1.9 } },
+    catalogTopics,
+    5
+  )
+  assert.equal(weak.length, 2)
+  assert.equal(weak[0].topic.key, 'backend:caching') // 3*20 + 15 = 75 > 40
+
+  const md = exportNotebookMarkdown({
+    topicNotes: { 'backend:sql': { text: 'Ghi chú SQL' } },
+    bookmarks: ['backend:sql'],
+    customFlashcards: [{ topicTitle: 'SQL', front: 'F1', back: 'B1', tip: 'T1' }],
+    topicsByKey: { 'backend:sql': catalogTopics[0] },
+  })
+  assert.ok(md.includes('Ghi chú SQL'))
+  assert.ok(md.includes('🗄️ SQL'))
+  assert.ok(md.includes('| SQL | F1 | B1 | T1 |'))
+
+  const mergedLog = mergeLearningData(
+    { studyActivityLog: { '2026-12-02': 2 } },
+    { studyActivityLog: { '2026-12-02': 5, '2026-12-01': 1 } }
+  )
+  assert.equal(mergedLog.studyActivityLog['2026-12-02'], 5)
+  assert.equal(mergedLog.studyActivityLog['2026-12-01'], 1)
 })

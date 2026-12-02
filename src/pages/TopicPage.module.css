@@ -81,7 +81,7 @@
 }
 
 .articleExplain {
-  font-size: 14px;
+  font-size: var(--reading-size, 14.5px);
   line-height: 1.75;
   color: var(--text-primary);
   padding: 16px 18px;
@@ -106,7 +106,7 @@
 .title {
   font-size: 30px;
   font-weight: 700;
-  background: linear-gradient(135deg, #e8eaf6, var(--accent2));
+  background: linear-gradient(135deg, var(--heading-grad-start, #e8eaf6), var(--accent2));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -362,7 +362,7 @@
 .conceptDetailClose:hover { background: rgba(248,113,113,0.15); color: var(--danger); border-color: rgba(248,113,113,0.3); }
 
 .conceptDetailExplain {
-  font-size: 14px;
+  font-size: var(--reading-size, 14.5px);
   color: var(--text-secondary);
   line-height: 1.75;
   padding: 16px 18px;

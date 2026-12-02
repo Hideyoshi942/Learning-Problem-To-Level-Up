@@ -24,6 +24,9 @@ const INITIAL_DATA = {
   interviewHistory: [],
   bookmarks: [],
   studyStreak: { current: 0, longest: 0, lastDate: null },
+  studyActivityLog: {},
+  theme: 'dark',
+  fontScale: 'md',
   preferredCodeLang: 'java',
   activeGoal: 'backend',
   topicNotes: {},
@@ -52,6 +55,18 @@ const useLearningStore = create(
 
       setActiveGoal(goalId) {
         set({ activeGoal: goalId || 'backend' })
+      },
+
+      toggleTheme() {
+        set((state) => ({ theme: state.theme === 'light' ? 'dark' : 'light' }))
+      },
+
+      cycleFontScale() {
+        set((state) => {
+          const order = ['sm', 'md', 'lg']
+          const idx = order.indexOf(state.fontScale || 'md')
+          return { fontScale: order[(idx + 1) % order.length] }
+        })
       },
 
       saveTopicNote(topicKey, text) {
@@ -113,9 +128,16 @@ const useLearningStore = create(
         const yesterday = yesterdayIsoDate()
         set((state) => {
           const s = state.studyStreak || { current: 0, longest: 0, lastDate: null }
-          if (s.lastDate === today) return state
+          const nextLog = {
+            ...(state.studyActivityLog || {}),
+            [today]: ((state.studyActivityLog && state.studyActivityLog[today]) || 0) + 1,
+          }
+          if (s.lastDate === today) {
+            return { studyActivityLog: nextLog }
+          }
           const nextCurrent = s.lastDate === yesterday ? (s.current || 0) + 1 : 1
           return {
+            studyActivityLog: nextLog,
             studyStreak: {
               current: nextCurrent,
               longest: Math.max(s.longest || 0, nextCurrent),
@@ -333,6 +355,9 @@ const useLearningStore = create(
         interviewHistory: state.interviewHistory,
         bookmarks: state.bookmarks,
         studyStreak: state.studyStreak,
+        studyActivityLog: state.studyActivityLog,
+        theme: state.theme,
+        fontScale: state.fontScale,
         preferredCodeLang: state.preferredCodeLang,
         activeGoal: state.activeGoal,
         topicNotes: state.topicNotes,
@@ -366,6 +391,11 @@ const useLearningStore = create(
           studyStreak: p.studyStreak && typeof p.studyStreak === 'object'
             ? p.studyStreak
             : INITIAL_DATA.studyStreak,
+          studyActivityLog: p.studyActivityLog && typeof p.studyActivityLog === 'object'
+            ? p.studyActivityLog
+            : {},
+          theme: p.theme === 'light' ? 'light' : 'dark',
+          fontScale: ['sm', 'md', 'lg'].includes(p.fontScale) ? p.fontScale : 'md',
           activeGoal: typeof p.activeGoal === 'string' ? p.activeGoal : INITIAL_DATA.activeGoal,
           topicNotes: p.topicNotes && typeof p.topicNotes === 'object' ? p.topicNotes : {},
           customFlashcards: Array.isArray(p.customFlashcards) ? p.customFlashcards : [],

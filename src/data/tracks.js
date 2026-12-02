@@ -7,7 +7,7 @@ export const TRACKS = [
     color: 'var(--track-backend-color, #6378ff)',
     roleLabel: 'Backend Engineer',
     description:
-      'Lộ trình 50 bài toán kinh điển từ Junior đến Senior: SQL, Caching, Distributed Systems, Messaging, Monitoring, System Design & Java/Spring Boot Production.',
+      'Lộ trình 61 bài toán kinh điển từ Junior đến Senior: SQL/MySQL/Postgres, Caching, Distributed Systems, Kafka/RabbitMQ/Flink, System Design & Java/Spring Boot Production.',
     stages: [
       {
         id: 'junior',

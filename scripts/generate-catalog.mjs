@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -202,7 +202,15 @@ async function main() {
   writeFileSync(resolve(OUT_DIR, 'catalog.json'), JSON.stringify(catalog))
   writeFileSync(resolve(OUT_DIR, 'interview-summary.json'), JSON.stringify(interviewSummary))
   for (const [trackId, deck] of Object.entries(decksByTrack)) {
-    writeFileSync(resolve(DECKS_DIR, `${trackId}.json`), JSON.stringify(deck))
+    if (trackId === 'backend') {
+      const mid = Math.ceil(deck.length / 2)
+      writeFileSync(resolve(DECKS_DIR, 'backend-part1.json'), JSON.stringify(deck.slice(0, mid)))
+      writeFileSync(resolve(DECKS_DIR, 'backend-part2.json'), JSON.stringify(deck.slice(mid)))
+      const legacyBackendDeck = resolve(DECKS_DIR, 'backend.json')
+      if (existsSync(legacyBackendDeck)) rmSync(legacyBackendDeck)
+    } else {
+      writeFileSync(resolve(DECKS_DIR, `${trackId}.json`), JSON.stringify(deck))
+    }
   }
 
   console.log(

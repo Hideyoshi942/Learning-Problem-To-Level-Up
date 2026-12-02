@@ -2565,5 +2565,293 @@ export default [
       'Feature Store (như Feast) đóng vai trò gì để tránh Training-Serving Skew?'
     ],
     sampleFramework: '1. Funnel Architecture -> 2. Retrieval (ANN/Embeddings) -> 3. Ranking & Business Re-ranking -> 4. Cold Start.'
+  },
+  {
+    id: 'be-w4-01',
+    role: 'Backend Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'KRaft trong Apache Kafka giải quyết vấn đề gì của ZooKeeper và Zero-Copy sendfile() hoạt động ra sao?',
+    questionEn: 'What problems does KRaft solve over ZooKeeper in Kafka, and how does Zero-Copy sendfile() work?',
+    topicRef: { trackId: 'backend', slug: 'kafka-deep-dive-spring-kafka' },
+    keyPoints: [
+      'KRaft lưu metadata vào internal topic __cluster_metadata quản lý bởi Raft Controllers, bỏ ZooKeeper và giảm failover từ hàng chục giây xuống < 1s.',
+      'Zero-Copy sendfile() chuyển byte trực tiếp từ OS Page Cache sang NIC socket buffer, bỏ qua User Space/JVM Heap nên giảm mạnh CPU và GC pause.'
+    ],
+    redFlags: ['Cấp toàn bộ RAM cho JVM Heap (-Xmx) khiến OS không còn RAM làm Page Cache.'],
+    followUps: ['Tại sao Kafka Broker chỉ nên đặt -Xmx khoảng 6GB dù máy chủ có 64GB RAM?'],
+    sampleFramework: '1. ZooKeeper bottleneck -> 2. KRaft Raft metadata -> 3. OS Page Cache + sendfile().'
+  },
+  {
+    id: 'be-w4-02',
+    role: 'Backend Engineer',
+    level: 'Senior',
+    round: 'Architecture',
+    questionVi: 'Khi một Hot Key chiếm 80% traffic trên Kafka, bạn xử lý thế nào? @RetryableTopic có đánh đổi gì?',
+    questionEn: 'How do you handle a Hot Key taking 80% of Kafka traffic, and what is the trade-off of @RetryableTopic?',
+    topicRef: { trackId: 'backend', slug: 'kafka-deep-dive-spring-kafka' },
+    keyPoints: [
+      'Dùng Hot-Key Salting gắn hậu tố ngẫu nhiên (#0..#N) cho các hot key để rải đều qua nhiều partition.',
+      '@RetryableTopic tránh head-of-line blocking bằng cách đẩy lỗi sang retry topics riêng, nhưng đánh đổi thứ tự xử lý (ordering) theo key.'
+    ],
+    redFlags: ['Tăng số partition lên 1000 nhưng vẫn giữ nguyên 1 key nóng duy nhất.'],
+    followUps: ['Khi nào bắt buộc phải dùng Blocking Retry thay vì Non-Blocking Retry?'],
+    sampleFramework: '1. Hot-key salting -> 2. Non-blocking retry topics -> 3. Ordering trade-off.'
+  },
+  {
+    id: 'be-w4-03',
+    role: 'Backend Engineer',
+    level: 'Senior',
+    round: 'Deep Dive',
+    questionVi: 'Exactly-Once Semantics (EOS) trong Kafka hoạt động thế nào và giới hạn của nó là gì?',
+    questionEn: 'How does Kafka Exactly-Once Semantics (EOS) work and what are its boundaries?',
+    topicRef: { trackId: 'backend', slug: 'kafka-deep-dive-spring-kafka' },
+    keyPoints: [
+      'Kết hợp Idempotent Producer (PID + Sequence), Transactional Producer (transactional.id) và Consumer isolation.level=read_committed.',
+      'EOS chỉ đảm bảo trong phạm vi Kafka-to-Kafka; khi ghi ra DB ngoài vẫn cần Idempotent Consumer hoặc Outbox.'
+    ],
+    redFlags: ['Nghĩ rằng bật enable.idempotence=true là tự động Exactly-Once tới PostgreSQL.'],
+    followUps: ['Làm sao thiết kế Idempotent Consumer khi ghi vào DB?'],
+    sampleFramework: '1. 3 lớp EOS -> 2. Kafka-to-Kafka boundary -> 3. External DB idempotency.'
+  },
+  {
+    id: 'be-w4-04',
+    role: 'Backend Engineer',
+    level: 'Senior',
+    round: 'Architecture',
+    questionVi: 'Trong RabbitMQ, bạn thiết kế Delayed Retry Exponential Backoff bằng TTL + DLX như thế nào?',
+    questionEn: 'How do you design Delayed Retry with Exponential Backoff using TTL + DLX in RabbitMQ?',
+    topicRef: { trackId: 'backend', slug: 'rabbitmq-deep-dive-amqp' },
+    keyPoints: [
+      'Tạo các retry queue riêng theo mức delay (retry.5s.q, retry.30s.q, retry.5m.q) không có consumer, đặt x-message-ttl ở cấp queue.',
+      'Gắn x-dead-letter-exchange trỏ ngược về main exchange để khi hết TTL, message tự quay lại main queue.'
+    ],
+    redFlags: ['Đặt TTL khác nhau cho từng message trong cùng 1 queue gây head-of-line blocking.'],
+    followUps: ['So sánh Quorum Queues với Classic Queues và RabbitMQ Streams?'],
+    sampleFramework: '1. Per-queue TTL tiers -> 2. DLX back to main -> 3. Max retry -> DLQ.'
+  },
+  {
+    id: 'be-w4-05',
+    role: 'Backend Engineer',
+    level: 'Middle',
+    round: 'Deep Dive',
+    questionVi: 'Giải thích Publisher Confirms, Mandatory Returns và Prefetch QoS trong RabbitMQ production.',
+    questionEn: 'Explain Publisher Confirms, Mandatory Returns, and Prefetch QoS in RabbitMQ production.',
+    topicRef: { trackId: 'backend', slug: 'rabbitmq-deep-dive-amqp' },
+    keyPoints: [
+      'Publisher Confirms xác nhận bất đồng bộ từ broker rằng message đã ghi an toàn; Mandatory Returns bắt message không khớp queue nào.',
+      'Prefetch QoS giới hạn số message unacked mỗi consumer giữ để tránh OOM và chia đều tải.'
+    ],
+    redFlags: ['Để prefetch = 0 (unlimited) trên production.'],
+    followUps: ['Tại sao không nên dùng AMQP Transactions (txSelect) thay cho Publisher Confirms?'],
+    sampleFramework: '1. Publisher Confirms -> 2. Mandatory Returns -> 3. Prefetch QoS.'
+  },
+  {
+    id: 'be-w4-06',
+    role: 'Backend Engineer',
+    level: 'Senior',
+    round: 'Architecture',
+    questionVi: 'Topic Exchange trong RabbitMQ định tuyến wildcard * và # như thế nào?',
+    questionEn: 'How does RabbitMQ Topic Exchange route messages using * and # wildcards?',
+    topicRef: { trackId: 'backend', slug: 'rabbitmq-deep-dive-amqp' },
+    keyPoints: [
+      'Các từ trong routing key phân tách bởi dấu chấm; * khớp đúng 1 từ, # khớp 0 hoặc nhiều từ.',
+      'Nếu không có queue nào khớp và mandatory=false, broker sẽ drop message.'
+    ],
+    redFlags: ['Nhầm lẫn giữa * (1 từ) và # (0..n từ).'],
+    followUps: ['Khi nào nên dùng RabbitMQ Streams thay cho Quorum Queues?'],
+    sampleFramework: '1. Dot-delimited tokens -> 2. * vs # rules -> 3. Unroutable handling.'
+  },
+  {
+    id: 'be-w4-07',
+    role: 'Backend Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Phân biệt Event Time vs Processing Time và vai trò của Watermark trong Flink / Kafka Streams.',
+    questionEn: 'Differentiate Event Time vs Processing Time and explain the role of Watermarks in stream processing.',
+    topicRef: { trackId: 'backend', slug: 'stream-processing-flink-kafka-streams' },
+    keyPoints: [
+      'Event Time là thời điểm sự kiện thực sự xảy ra; Processing Time là lúc server đọc được sự kiện. Event Time giúp replay nhất quán.',
+      'Watermark = maxEventTime - maxOutOfOrderness dùng để quyết định thời điểm đóng window và xử lý late-arriving data.'
+    ],
+    redFlags: ['Dùng Processing Time cho báo cáo tài chính hoặc tính toán window khi replay.'],
+    followUps: ['Xử lý thế nào với các sự kiện đến muộn hơn cả Watermark?'],
+    sampleFramework: '1. Event Time vs Processing Time -> 2. Watermark formula -> 3. Side Output / Allowed Lateness.'
+  },
+  {
+    id: 'be-w4-08',
+    role: 'Backend Engineer',
+    level: 'Senior',
+    round: 'Architecture',
+    questionVi: 'So sánh Tumbling, Hopping và Session Window; State Store trên RocksDB phục hồi ra sao khi crash?',
+    questionEn: 'Compare Tumbling, Hopping, and Session Windows, and explain how RocksDB state recovers after a crash.',
+    topicRef: { trackId: 'backend', slug: 'stream-processing-flink-kafka-streams' },
+    keyPoints: [
+      'Tumbling không chồng lấn; Hopping trượt theo bước nhảy và chồng lấn; Session đóng theo khoảng nghỉ inactivity gap.',
+      'Kafka Streams sao lưu RocksDB state vào compacted changelog topic; Flink dùng Chandy-Lamport checkpoints lên S3/HDFS.'
+    ],
+    redFlags: ['Nghĩ rằng state chỉ nằm trong RAM và mất hết khi pod restart.'],
+    followUps: ['Điều kiện co-partitioning khi join KStream với KTable là gì?'],
+    sampleFramework: '1. 3 Window types -> 2. RocksDB local state -> 3. Changelog / Checkpoint recovery.'
+  },
+  {
+    id: 'be-w4-09',
+    role: 'Backend Engineer',
+    level: 'Senior',
+    round: 'Architecture',
+    questionVi: 'Khi nào chọn Kafka, RabbitMQ, Redis Streams hay AWS SQS/SNS?',
+    questionEn: 'When should you choose Kafka, RabbitMQ, Redis Streams, or AWS SQS/SNS?',
+    topicRef: { trackId: 'backend', slug: 'stream-processing-flink-kafka-streams' },
+    keyPoints: [
+      'Kafka cho throughput cực cao, replay dài ngày, CDC và stream processing.',
+      'RabbitMQ cho routing phức tạp, delayed retry TTL+DLX; Redis Streams cho hệ thống nhẹ có sẵn Redis; SQS/SNS cho serverless zero-ops.'
+    ],
+    redFlags: ['Dựng cụm Kafka phức tạp chỉ để gửi vài chục email mỗi phút.'],
+    followUps: ['Tại sao Redis Streams bị giới hạn khi cần lưu trữ lịch sử hàng tuần?'],
+    sampleFramework: '1. Workload & Replay -> 2. Routing complexity -> 3. Ops budget.'
+  },
+  {
+    id: 'be-w4-10',
+    role: 'Java Backend Engineer',
+    level: 'Senior',
+    round: 'Deep Dive',
+    questionVi: 'Java Memory Model (JMM) & Happens-Before là gì? Vì sao volatile không thay thế được AtomicInteger cho count++?',
+    questionEn: 'What are JMM & Happens-Before, and why cannot volatile replace AtomicInteger for count++?',
+    topicRef: { trackId: 'backend', slug: 'java-concurrency-jmm-deep-dive' },
+    keyPoints: [
+      'Happens-Before đảm bảo visibility và ordering giữa các thread bất chấp CPU cache và instruction reordering.',
+      'count++ là thao tác read-modify-write không nguyên tử; volatile chỉ đảm bảo visibility chứ không có atomicity.'
+    ],
+    redFlags: ['Khai báo `volatile int count` rồi dùng `count++` trong môi trường đa luồng.'],
+    followUps: ['Khi nào nên dùng LongAdder thay cho AtomicLong?'],
+    sampleFramework: '1. CPU Cache & Reordering -> 2. Happens-Before -> 3. Visibility vs Atomicity.'
+  },
+  {
+    id: 'be-w4-11',
+    role: 'Java Backend Engineer',
+    level: 'Senior',
+    round: 'Deep Dive',
+    questionVi: 'Giải thích thứ tự tiếp nhận task của ThreadPoolExecutor và bẫy dùng ForkJoinPool.commonPool() trong CompletableFuture.',
+    questionEn: 'Explain ThreadPoolExecutor task submission order and the pitfall of ForkJoinPool.commonPool() in CompletableFuture.',
+    topicRef: { trackId: 'backend', slug: 'java-concurrency-jmm-deep-dive' },
+    keyPoints: [
+      'ThreadPoolExecutor điền Core Pool -> đẩy vào WorkQueue -> chỉ tạo Extra Threads tới Max khi Queue đầy -> chạy RejectionPolicy.',
+      'CompletableFuture.supplyAsync không truyền Executor sẽ dùng chung commonPool() nhỏ, dễ bị starvation nếu chạy blocking I/O.'
+    ],
+    redFlags: ['Dùng unbounded LinkedBlockingQueue và kỳ vọng maxPoolSize sẽ hoạt động.'],
+    followUps: ['CallerRunsPolicy giúp tạo backpressure như thế nào?'],
+    sampleFramework: '1. Core -> Queue -> Max -> Reject -> 2. Bounded queue -> 3. Custom Executor for I/O.'
+  },
+  {
+    id: 'be-w4-12',
+    role: 'Java Backend Engineer',
+    level: 'Senior',
+    round: 'Deep Dive',
+    questionVi: 'So sánh ReentrantReadWriteLock vs StampedLock và lợi ích của StructuredTaskScope (Java 21+).',
+    questionEn: 'Compare ReentrantReadWriteLock vs StampedLock and explain StructuredTaskScope benefits.',
+    topicRef: { trackId: 'backend', slug: 'java-concurrency-jmm-deep-dive' },
+    keyPoints: [
+      'StampedLock hỗ trợ tryOptimisticRead() không khóa, nhanh hơn nhiều cho workload 99% đọc nhưng không hỗ trợ reentrant.',
+      'StructuredTaskScope gắn vòng đời các subtask vào block try-with-resources, tự cancel nhánh thừa khi fail-fast.'
+    ],
+    redFlags: ['Gọi StampedLock lồng nhau trên cùng 1 thread gây tự deadlock.'],
+    followUps: ['Tại sao ScopedValue phù hợp với Virtual Threads hơn ThreadLocal?'],
+    sampleFramework: '1. Optimistic Read -> 2. Non-reentrant caveat -> 3. Structured Concurrency.'
+  },
+  {
+    id: 'be-w4-13',
+    role: 'Backend Engineer',
+    level: 'Senior',
+    round: 'Deep Dive',
+    questionVi: 'Clustered Index trong MySQL InnoDB khác gì Heap Table của PostgreSQL và vì sao gây Double-Lookup?',
+    questionEn: 'How does InnoDB Clustered Index differ from PostgreSQL Heap, and why does it cause Double-Lookup?',
+    topicRef: { trackId: 'backend', slug: 'mysql-innodb-internals-tuning' },
+    keyPoints: [
+      'InnoDB lưu toàn bộ row data ngay tại leaf node của Clustered Index (theo PK); Secondary Index chỉ lưu (col, PK).',
+      'Khi query qua Secondary Index cần cột ngoài index, InnoDB phải tra thêm 1 lần vào Clustered Index (Double-Lookup); khắc phục bằng Covering Index.'
+    ],
+    redFlags: ['Chọn UUIDv4 ngẫu nhiên làm Primary Key trên bảng ghi lớn gây page split và phình mọi Secondary Index.'],
+    followUps: ['Tại sao UUIDv7 hoặc AUTO_INCREMENT tốt hơn UUIDv4 trong InnoDB?'],
+    sampleFramework: '1. Clustered vs Heap -> 2. Double-Lookup -> 3. Covering Index & PK design.'
+  },
+  {
+    id: 'be-w4-14',
+    role: 'Backend Engineer',
+    level: 'Senior',
+    round: 'Deep Dive',
+    questionVi: 'Giải thích Next-Key Lock (Record + Gap Lock) trong MySQL InnoDB và cách xử lý Deadlock khi insert đồng thời.',
+    questionEn: 'Explain Next-Key Lock (Record + Gap Lock) in InnoDB and how to mitigate concurrent insert deadlocks.',
+    topicRef: { trackId: 'backend', slug: 'mysql-innodb-internals-tuning' },
+    keyPoints: [
+      'Trong REPEATABLE READ, InnoDB dùng Next-Key Lock khóa khoảng (low, high] để chống Phantom Read.',
+      'Nhiều transaction cùng khóa gap rồi insert vào gap đó dễ deadlock; có thể dùng READ COMMITTED (tắt Gap Lock) hoặc SHOW ENGINE INNODB STATUS để phân tích.'
+    ],
+    redFlags: ['Nghĩ rằng chỉ khóa 1 dòng chưa tồn tại thì không thể gây deadlock.'],
+    followUps: ['Vai trò của Two-Phase Commit giữa Redo Log và Binlog trong InnoDB là gì?'],
+    sampleFramework: '1. Record + Gap = Next-Key -> 2. Deadlock scenario -> 3. READ COMMITTED / Index tuning.'
+  },
+  {
+    id: 'be-w4-15',
+    role: 'Backend Engineer',
+    level: 'Middle',
+    round: 'Production',
+    questionVi: 'Làm sao thực hiện ALTER TABLE trên bảng MySQL 50 triệu dòng mà không làm treo API production?',
+    questionEn: 'How do you run ALTER TABLE on a 50M-row MySQL table without blocking production traffic?',
+    topicRef: { trackId: 'backend', slug: 'mysql-innodb-internals-tuning' },
+    keyPoints: [
+      'Dùng ALGORITHM=INSTANT (MySQL 8.0+) cho các thao tác chỉ sửa metadata như thêm cột cuối bảng.',
+      'Với thay đổi nặng, dùng gh-ost hoặc pt-online-schema-change tạo bảng shadow, copy ngầm và đồng bộ binlog rồi swap atomic.'
+    ],
+    redFlags: ['Chạy ALTER TABLE mặc định trực tiếp trên bảng 50M dòng giờ cao điểm.'],
+    followUps: ['Buffer Pool và Change Buffer ảnh hưởng thế nào đến hiệu năng ghi?'],
+    sampleFramework: '1. ALGORITHM=INSTANT -> 2. gh-ost shadow table -> 3. Metadata lock check.'
+  },
+  {
+    id: 'be-w4-16',
+    role: 'Backend Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Thiết kế hệ thống Notification đa kênh đảm bảo Marketing không làm chậm OTP và chống gửi trùng.',
+    questionEn: 'Design a multi-channel Notification System ensuring Marketing blasts do not delay OTPs and preventing duplicates.',
+    topicRef: { trackId: 'backend', slug: 'notification-system-design' },
+    keyPoints: [
+      'Cô lập hoàn toàn Priority Queues và Worker Pools: P0 (OTP/Security) tách khỏi P1..P3 (Marketing).',
+      'Dùng notification_id làm Deduplication key trên Redis/DB trước khi gọi vendor để chống gửi trùng khi retry.'
+    ],
+    redFlags: ['Dùng chung 1 queue và 1 worker pool cho cả OTP lẫn email quảng cáo.'],
+    followUps: ['Làm sao xử lý Quiet Hours và Per-User Frequency Cap?'],
+    sampleFramework: '1. Priority Bulkhead -> 2. Dedup Guard -> 3. Preferences & Frequency Cap.'
+  },
+  {
+    id: 'be-w4-17',
+    role: 'Backend Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Làm sao xử lý Multi-Vendor Failover và bảo vệ Sender Reputation trong hệ thống Notification?',
+    questionEn: 'How do you handle Multi-Vendor Failover and protect Sender Reputation in a Notification System?',
+    topicRef: { trackId: 'backend', slug: 'notification-system-design' },
+    keyPoints: [
+      'Tích hợp >= 2 vendor mỗi kênh (SES/SendGrid, Twilio/Vonage) bọc qua Circuit Breaker để tự failover khi tỷ lệ lỗi tăng.',
+      'Lắng nghe Webhook Hard-Bounce và Invalid Token để ngừng gửi vào địa chỉ chết, bảo vệ IP/Domain reputation.'
+    ],
+    redFlags: ['Phụ thuộc 1 vendor duy nhất và bỏ qua webhook bounce/unsubscribe.'],
+    followUps: ['Template Versioning và i18n nên đặt ở tầng API hay Worker?'],
+    sampleFramework: '1. Multi-Vendor + Circuit Breaker -> 2. Delivery Webhooks -> 3. Bounce Cleanup.'
+  },
+  {
+    id: 'be-w4-18',
+    role: 'Backend Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Nếu phải gửi 5 triệu Push Notification trong 5 phút (ví dụ Flash Sale), kiến trúc cần chú ý gì?',
+    questionEn: 'What architectural considerations are needed to send 5M push notifications within 5 minutes?',
+    topicRef: { trackId: 'backend', slug: 'notification-system-design' },
+    keyPoints: [
+      'Dùng batching API của FCM/APNs, horizontal auto-scaling cho P3 workers và rate-limit/shaping để không bị vendor throttle.',
+      'Cache template đã compile và user device tokens, đẩy tracking/analytics bất đồng bộ.'
+    ],
+    redFlags: ['Gọi từng HTTP request tuần tự 5 triệu lần từ 1 service.'],
+    followUps: ['Cách xử lý khi FCM trả về lỗi 429 Too Many Requests?'],
+    sampleFramework: '1. Batching & Worker Scaling -> 2. Vendor Rate Shaping -> 3. Async Analytics.'
   }
 ];

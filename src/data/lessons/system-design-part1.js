@@ -69,7 +69,23 @@ export default {
         reality:
           'Dữ liệu ánh xạ key-value gần như không cần JOIN. NoSQL hoặc SQL sharded đơn giản theo khóa short_code sẽ cho khả năng mở rộng ngang tốt hơn nhiều.'
       }
-    ]
+    ],
+    diagram: {
+      title: 'Kiến trúc URL Shortener (1000:1 Read-Heavy)',
+      nodes: [
+        { id: 'cli', label: 'Client / Browser', desc: 'GET /:code hoặc POST /shorten', layer: 'client' },
+        { id: 'api', label: 'Redirect API + KGS', desc: 'Sinh ID Base62 & trả 302', layer: 'app' },
+        { id: 'redis', label: 'Redis Cache (LRU)', desc: 'Hit >95% link hot', layer: 'cache' },
+        { id: 'db', label: 'NoSQL / Sharded DB', desc: 'Lưu (short_code, long_url)', layer: 'data' },
+        { id: 'kafka', label: 'Kafka Analytics', desc: 'Đếm click bất đồng bộ', layer: 'async' },
+      ],
+      flows: [
+        ['cli', 'api', 'GET /aB3x'],
+        ['api', 'redis', 'Cache Lookup'],
+        ['redis', 'db', 'Cache Miss'],
+        ['api', 'kafka', 'Async Click Event'],
+      ],
+    },
   },
 
   'backend:chat-system': {
@@ -142,7 +158,23 @@ export default {
         reality:
           'Mạng di động rất dễ rớt đột ngột mà không kịp gửi gói tin đóng kết nối. Hệ thống phải dùng cơ chế Heartbeat (ping/pong định kỳ) để phát hiện user thực sự mất kết nối.'
       }
-    ]
+    ],
+    diagram: {
+      title: 'Kiến trúc Chat Realtime (WebSocket + Presence)',
+      nodes: [
+        { id: 'ua', label: 'User A (WebSocket)', desc: 'Kết nối persistent TCP', layer: 'client' },
+        { id: 'gw', label: 'Chat Gateway', desc: 'Giữ hàng trăm nghìn WS', layer: 'edge' },
+        { id: 'svc', label: 'Message Router + Redis', desc: 'Pub/Sub & Presence Heartbeat', layer: 'core' },
+        { id: 'db', label: 'Cassandra / ScyllaDB', desc: 'Lưu lịch sử theo (chat_id, msg_id)', layer: 'data' },
+        { id: 'push', label: 'Push Worker (APNs/FCM)', desc: 'Gửi khi User B offline', layer: 'async' },
+      ],
+      flows: [
+        ['ua', 'gw', 'Send Message'],
+        ['gw', 'svc', 'Route & Check Online'],
+        ['svc', 'db', 'Persist Message'],
+        ['svc', 'push', 'If Offline'],
+      ],
+    },
   },
 
   'backend:news-feed': {
@@ -215,7 +247,24 @@ export default {
         reality:
           'Sắp xếp thuần theo thời gian dễ khiến user bỏ lỡ nội dung hay khi theo dõi quá nhiều người; các hệ thống hiện đại đều dùng tầng Ranking để chấm điểm tương tác.'
       }
-    ]
+    ],
+    diagram: {
+      title: 'Hybrid Fan-out News Feed (Push + Pull)',
+      nodes: [
+        { id: 'post', label: 'Post Service', desc: 'Tạo bài viết mới', layer: 'write' },
+        { id: 'fan', label: 'Fan-out Worker', desc: 'Push cho user thường', layer: 'async' },
+        { id: 'cache', label: 'Redis Feed Cache', desc: 'Danh sách post_id của follower', layer: 'cache' },
+        { id: 'celeb', label: 'Celebrity Store', desc: 'Pull lúc đọc cho >100K followers', layer: 'cache' },
+        { id: 'rank', label: 'Feed Aggregator & Rank', desc: 'Gộp Push + Pull & Hydrate', layer: 'read' },
+      ],
+      flows: [
+        ['post', 'fan', 'Publish Post'],
+        ['fan', 'cache', 'Push <100K Followers'],
+        ['post', 'celeb', 'Celebrity Post'],
+        ['cache', 'rank', 'Merge Feeds'],
+        ['celeb', 'rank', 'Pull On Read'],
+      ],
+    },
   },
 
   'backend:video-streaming': {
@@ -288,7 +337,21 @@ export default {
         reality:
           'Transcoding rất tốn CPU và mất nhiều phút đến hàng giờ với video dài. Quá trình này bắt buộc phải chạy bất đồng bộ qua hàng đợi công việc (Job Queue).'
       }
-    ]
+    ],
+    diagram: {
+      title: 'Pipeline Upload, Transcode & HLS/DASH Streaming',
+      nodes: [
+        { id: 'up', label: 'Creator Upload (S3)', desc: 'Multipart Upload trực tiếp', layer: 'ingest' },
+        { id: 'dag', label: 'Transcode Workers', desc: 'Tách chunk 4K/1080p/720p/360p', layer: 'process' },
+        { id: 'cdn', label: 'Edge CDN', desc: 'Cache các segment .ts/.m4s', layer: 'delivery' },
+        { id: 'ply', label: 'ABR Video Player', desc: 'Tự đổi bitrate theo băng thông', layer: 'client' },
+      ],
+      flows: [
+        ['up', 'dag', 'S3 Event -> Queue'],
+        ['dag', 'cdn', 'HLS Manifest + Segments'],
+        ['cdn', 'ply', 'Adaptive Bitrate'],
+      ],
+    },
   },
 
   'backend:ride-hailing': {
@@ -361,6 +424,20 @@ export default {
         reality:
           'Cách làm (broadcast) này gây trải nghiệm tệ vì nhiều tài xế bấm nhận nhưng bị báo "đã có người khác nhận". Hệ thống chuẩn sẽ gửi tuần tự từng người hoặc khóa độc quyền trong vài giây.'
       }
-    ]
+    ],
+    diagram: {
+      title: 'Ride-Hailing: Geohash/H3 Matching & Trip State',
+      nodes: [
+        { id: 'drv', label: 'Driver App (GPS 4s)', desc: 'Cập nhật tọa độ liên tục', layer: 'ingest' },
+        { id: 'geo', label: 'Location Index (H3/Redis)', desc: 'Tìm tài xế gần nhất O(1)', layer: 'geo' },
+        { id: 'match', label: 'Dispatch & Lock', desc: 'Khóa tài xế tuần tự tránh race', layer: 'core' },
+        { id: 'trip', label: 'Trip DB + Kafka', desc: 'Lưu trạng thái chuyến & thanh toán', layer: 'data' },
+      ],
+      flows: [
+        ['drv', 'geo', 'Update Geo'],
+        ['geo', 'match', 'Nearby Drivers'],
+        ['match', 'trip', 'Confirm & Persist'],
+      ],
+    },
   }
 };

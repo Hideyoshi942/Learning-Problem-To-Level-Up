@@ -1,6 +1,9 @@
 import { useParams, Navigate, Link } from 'react-router-dom'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { getTrack, getTopicsInTrack, loadInterviewSummary, loadTopic } from '../data/registry'
+import { getSimulatorType } from '../components/Simulators/simulatorMap'
+
+const TopicSimulator = lazy(() => import('../components/Simulators/TopicSimulator'))
 import CodeRunner from '../components/CodeRunner/CodeRunner'
 import InteractiveBox from '../components/TopicContent/InteractiveBox'
 import DiagramViewer from '../components/TopicContent/DiagramViewer'
@@ -76,6 +79,7 @@ export default function TopicPage() {
 
   const topicKey = `${trackId}:${topicSlug}`
   const done = isTopicDone(trackId, topicSlug)
+  const simType = getSimulatorType(topicKey)
 
   return (
     <div className={`${styles.page} animate-fade-in`}>
@@ -104,6 +108,7 @@ export default function TopicPage() {
           {topic.lesson && <a href="#sec-lesson" className={styles.jumpLink}>📘 Bản chất &amp; Cơ chế</a>}
           {topic.concepts?.length > 0 && <a href="#sec-concepts" className={styles.jumpLink}>📖 Kiến thức ({topic.concepts.length})</a>}
           {topic.diagram && <a href="#sec-diagram" className={styles.jumpLink}>🗺️ Sơ đồ</a>}
+          {simType && <a href="#sec-simulator" className={styles.jumpLink}>🕹️ Mô phỏng</a>}
           {topic.problems?.length > 0 && <a href="#sec-problems" className={styles.jumpLink}>⚠️ Vấn đề thực tế</a>}
           {topic.demos?.length > 0 && <a href="#sec-demos" className={styles.jumpLink}>💻 Code</a>}
           {(topic.codingChallenges?.length > 0 || topic.exercises?.length > 0 || topic.caseStudy || topic.challenge) && (
@@ -139,6 +144,15 @@ export default function TopicPage() {
         <section id="sec-diagram" className={styles.anchorSection}>
           <SectionTitle>🗺️ Sơ đồ Kiến trúc &amp; Luồng xử lý</SectionTitle>
           <DiagramViewer diagram={topic.diagram} levelColor={track.color} />
+        </section>
+      )}
+
+      {simType && (
+        <section id="sec-simulator" className={styles.anchorSection}>
+          <SectionTitle>🕹️ Mô Phỏng Trực Quan Tương Tác</SectionTitle>
+          <Suspense fallback={<div style={{ padding: 16, color: 'var(--text-secondary)' }}>⏳ Đang tải mô phỏng...</div>}>
+            <TopicSimulator key={`sim:${topicKey}`} type={simType} />
+          </Suspense>
         </section>
       )}
 

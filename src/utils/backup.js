@@ -15,6 +15,7 @@ const ALLOWED_DATA_KEYS = [
   'activeGoal',
   'topicNotes',
   'customFlashcards',
+  'studyActivityLog',
 ]
 
 function sanitizePlainObject(obj) {
@@ -99,6 +100,14 @@ export function parseAndValidateBackup(jsonString) {
         }))
     : []
 
+  const rawActivity = sanitizePlainObject(parsed.data.studyActivityLog)
+  const studyActivityLog = {}
+  for (const [d, count] of Object.entries(rawActivity)) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d) && typeof count === 'number' && count > 0) {
+      studyActivityLog[d] = Math.floor(count)
+    }
+  }
+
   const clean = {
     completedTopics: Array.isArray(parsed.data.completedTopics)
       ? parsed.data.completedTopics.filter((x) => typeof x === 'string')
@@ -120,6 +129,7 @@ export function parseAndValidateBackup(jsonString) {
     activeGoal: typeof parsed.data.activeGoal === 'string' ? parsed.data.activeGoal : 'backend',
     topicNotes,
     customFlashcards,
+    studyActivityLog,
   }
 
   return { ok: true, data: clean }
@@ -210,6 +220,13 @@ export function mergeLearningData(current, incoming) {
     (a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0)
   )
 
+  const studyActivityLog = { ...(current.studyActivityLog || {}) }
+  for (const [d, count] of Object.entries(incoming.studyActivityLog || {})) {
+    if (typeof count === 'number' && count > 0) {
+      studyActivityLog[d] = Math.max(studyActivityLog[d] || 0, Math.floor(count))
+    }
+  }
+
   return {
     completedTopics,
     solvedExercises,
@@ -223,6 +240,7 @@ export function mergeLearningData(current, incoming) {
     activeGoal: incoming.activeGoal || current.activeGoal || 'backend',
     topicNotes,
     customFlashcards,
+    studyActivityLog,
   }
 }
 

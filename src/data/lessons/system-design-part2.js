@@ -74,6 +74,22 @@ export default {
         reality: 'Một đơn hàng có thể có nhiều lần thử thanh toán (thất bại rồi thử lại, hoặc thanh toán một phần, hoàn tiền một phần). Cần tách bảng `orders` và `payment_transactions` độc lập.',
       },
     ],
+    diagram: {
+      title: 'Payment Gateway: Idempotency, Double-Entry Ledger & Webhook',
+      nodes: [
+        { id: 'cli', label: 'Client + PSP SDK', desc: 'Tokenize thẻ (PCI-DSS scope)', layer: 'client' },
+        { id: 'pay', label: 'Payment Service', desc: 'Kiểm tra Idempotency Key', layer: 'core' },
+        { id: 'psp', label: 'PSP (Stripe / VNPay)', desc: 'Authorize & Capture', layer: 'external' },
+        { id: 'led', label: 'Double-Entry Ledger', desc: 'Ghi Nợ / Có bất biến', layer: 'data' },
+        { id: 'rec', label: 'Webhook & Reconciliation', desc: 'Đối soát T+1 với ngân hàng', layer: 'async' },
+      ],
+      flows: [
+        ['cli', 'pay', 'Pay + Idempotency Key'],
+        ['pay', 'psp', 'Charge Token'],
+        ['psp', 'rec', 'Async Webhook'],
+        ['pay', 'led', 'ACID Debit/Credit'],
+      ],
+    },
   },
 
   'backend:ticket-booking': {
@@ -150,6 +166,20 @@ export default {
         reality: 'Read replica chỉ giúp đọc, còn mọi lệnh giữ ghế đều là lệnh ghi (write) đổ dồn về một Primary DB và khóa trên cùng một vài dòng dữ liệu.',
       },
     ],
+    diagram: {
+      title: 'Ticket Booking: Virtual Queue + Redis Seat Lock',
+      nodes: [
+        { id: 'vq', label: 'Virtual Waiting Room', desc: 'Điều tiết spike traffic lúc mở bán', layer: 'edge' },
+        { id: 'api', label: 'Booking API', desc: 'Nhận yêu cầu chọn ghế', layer: 'app' },
+        { id: 'lock', label: 'Redis Seat Lock (TTL 10m)', desc: 'SETNX giữ ghế tạm thời', layer: 'cache' },
+        { id: 'db', label: 'Primary DB (Optimistic Lock)', desc: 'Chốt vé + Payment thành công', layer: 'data' },
+      ],
+      flows: [
+        ['vq', 'api', 'Rate-Limited Token'],
+        ['api', 'lock', 'Hold Seat 10m'],
+        ['lock', 'db', 'Confirm & Issue Ticket'],
+      ],
+    },
   },
 
   'backend:search-engine': {

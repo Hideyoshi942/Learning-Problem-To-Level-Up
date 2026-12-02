@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { TRACKS, CATALOG, TOTAL_TOPICS, TOTAL_INTERVIEWS, TOTAL_PRACTICE } from '../data/registry'
 import useLearningStore from '../store/useLearningStore'
 import { isDue } from '../utils/sm2'
+import StudyAnalyticsPanel from '../components/Analytics/StudyAnalyticsPanel'
 import styles from './Home.module.css'
 
 const STUDY_GOALS = [
@@ -215,6 +216,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <StudyAnalyticsPanel />
 
       {/* 6 Career Tracks */}
       <div className={styles.sectionHead}>

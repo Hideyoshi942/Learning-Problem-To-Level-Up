@@ -68,6 +68,27 @@ export function normalizeTopic(raw, meta = {}) {
 
   const description = raw.description || raw.overview || raw.summary || raw.subtitle || ''
 
+  const project =
+    typeof raw.project === 'string'
+      ? raw.project
+      : raw.project && typeof raw.project === 'object'
+        ? [raw.project.name || raw.project.title, raw.project.desc || raw.project.description]
+            .filter(Boolean)
+            .join(' — ')
+        : ''
+
+  const problems = Array.isArray(raw.problems)
+    ? raw.problems.map((p, i) =>
+        typeof p === 'string'
+          ? { icon: '⚠️', title: `Vấn đề thực tế #${i + 1}`, desc: p }
+          : {
+              icon: p?.icon || '⚠️',
+              title: p?.title || p?.name || `Vấn đề thực tế #${i + 1}`,
+              desc: p?.desc || p?.description || '',
+            }
+      )
+    : []
+
   const concepts = Array.isArray(raw.concepts)
     ? raw.concepts.map((c) => {
         if (typeof c === 'string') {
@@ -209,6 +230,8 @@ export function normalizeTopic(raw, meta = {}) {
     legacyLevelId: meta.legacyLevelId ?? raw.legacyLevelId ?? null,
     order: meta.order ?? raw.order,
     description,
+    project,
+    problems,
     concepts,
     demos,
     quiz,

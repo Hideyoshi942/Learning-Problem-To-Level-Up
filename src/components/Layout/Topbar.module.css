@@ -1,6 +1,6 @@
 .topbar {
   height: var(--topbar-h);
-  background: rgba(19, 22, 42, 0.85);
+  background: var(--bg-topbar, rgba(19, 22, 42, 0.88));
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
   display: flex;
@@ -106,6 +106,34 @@
   .topbar { padding: 0 14px; }
   .searchLabel,
   .kbd {
+    display: none;
+  }
+}
+
+.iconBtn {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+.iconBtn:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+@media (max-width: 900px) {
+  .focusBtn {
     display: none;
   }
 }

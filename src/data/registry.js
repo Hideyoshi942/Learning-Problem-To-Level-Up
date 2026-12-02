@@ -30,7 +30,13 @@ export async function loadInterviewSummary() {
 }
 
 const DECK_LOADERS = {
-  backend: () => import('./generated/decks/backend.json'),
+  backend: async () => {
+    const [p1, p2] = await Promise.all([
+      import('./generated/decks/backend-part1.json'),
+      import('./generated/decks/backend-part2.json'),
+    ])
+    return { default: [...(p1.default || []), ...(p2.default || [])] }
+  },
   'software-engineering': () => import('./generated/decks/software-engineering.json'),
   'solution-architect': () => import('./generated/decks/solution-architect.json'),
   'product-management': () => import('./generated/decks/product-management.json'),
