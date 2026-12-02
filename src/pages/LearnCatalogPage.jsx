@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { TRACKS, CATALOG, TRACK_MAP, stripAccents } from '../data/registry'
+import { TRACKS, CATALOG, TRACK_MAP, hasDeepLesson, stripAccents } from '../data/registry'
 import useLearningStore from '../store/useLearningStore'
 import styles from './LearnCatalogPage.module.css'
 
@@ -88,6 +88,7 @@ export default function LearnCatalogPage() {
               <h3 className={styles.title}>{t.title}</h3>
               <p className={styles.desc}>{t.description.slice(0, 95)}…</p>
               <div className={styles.badges}>
+                {hasDeepLesson(t.trackId, t.slug) && <span>📘 Giáo trình sâu</span>}
                 <span>{t.conceptCount ?? t.conceptNames.length} khái niệm</span>
                 {t.demoCount > 0 && <span>{t.demoCount} demo</span>}
                 {(t.codingChallengeCount > 0 || t.exerciseCount > 0) && <span>⚡ Lab</span>}

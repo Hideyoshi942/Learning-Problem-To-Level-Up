@@ -11,6 +11,7 @@ import DebugExercise from '../components/DebugExercise/DebugExercise'
 import CodingChallenge from '../components/CodingChallenge/CodingChallenge'
 import CaseStudyLab from '../components/CaseStudyLab/CaseStudyLab'
 import Flashcard3D from '../components/Flashcard3D/Flashcard3D'
+import DeepLessonReader from '../components/TopicContent/DeepLessonReader'
 import useLearningStore from '../store/useLearningStore'
 import styles from './TopicPage.module.css'
 
@@ -57,8 +58,11 @@ export default function TopicPage() {
   return (
     <div className={`${styles.page} animate-fade-in`}>
       <div className={styles.hero}>
-        <div className={styles.tag} style={{ '--level-color': track.color }}>
-          {topic.emoji} {track.shortTitle} · {topic.levelTag} · Bài {String(topic.order).padStart(2, '0')}
+        <div className={styles.heroTopRow}>
+          <div className={styles.tag} style={{ '--level-color': track.color }}>
+            {topic.emoji} {track.shortTitle} · {topic.levelTag} · Bài {String(topic.order).padStart(2, '0')}
+          </div>
+          {topic.lesson && <span className={styles.lessonBadge}>📘 Giáo trình hiểu sâu</span>}
         </div>
         <h1 className={styles.title}>{topic.title}</h1>
         <p className={styles.desc}>{topic.description}</p>
@@ -68,20 +72,23 @@ export default function TopicPage() {
             <span><strong>Dự án thực hành:</strong> {topic.project}</span>
           </div>
         )}
+        <nav className={styles.jumpNav} aria-label="Mục lục bài học">
+          {topic.lesson && <a href="#sec-lesson" className={styles.jumpLink}>📘 Bản chất &amp; Cơ chế</a>}
+          {topic.concepts?.length > 0 && <a href="#sec-concepts" className={styles.jumpLink}>📖 Kiến thức ({topic.concepts.length})</a>}
+          {topic.diagram && <a href="#sec-diagram" className={styles.jumpLink}>🗺️ Sơ đồ</a>}
+          {topic.problems?.length > 0 && <a href="#sec-problems" className={styles.jumpLink}>⚠️ Vấn đề thực tế</a>}
+          {topic.demos?.length > 0 && <a href="#sec-demos" className={styles.jumpLink}>💻 Code</a>}
+          {(topic.codingChallenges?.length > 0 || topic.exercises?.length > 0 || topic.caseStudy || topic.challenge) && (
+            <a href="#sec-practice" className={styles.jumpLink}>⚡ Thực hành</a>
+          )}
+          {topic.quiz?.length > 0 && <a href="#sec-quiz" className={styles.jumpLink}>🧠 Quiz</a>}
+        </nav>
       </div>
 
-      {topic.problems?.length > 0 && (
-        <section>
-          <SectionTitle>❌ Các vấn đề cần giải quyết</SectionTitle>
-          <div className={styles.problemGrid}>
-            {topic.problems.map((p, i) => (
-              <div key={i} className={styles.problemCard}>
-                <div className={styles.problemIcon}>{p.icon}</div>
-                <h4>{p.title}</h4>
-                <p>{p.desc}</p>
-              </div>
-            ))}
-          </div>
+      {topic.lesson && (
+        <section id="sec-lesson" className={styles.anchorSection}>
+          <SectionTitle>📘 Hiểu Sâu Bản Chất &amp; Cơ Chế Hoạt Động</SectionTitle>
+          <DeepLessonReader lesson={topic.lesson} levelColor={track.color} />
         </section>
       )}
 
@@ -100,14 +107,29 @@ export default function TopicPage() {
       )}
 
       {topic.diagram && (
-        <section>
+        <section id="sec-diagram" className={styles.anchorSection}>
           <SectionTitle>🗺️ Sơ đồ Kiến trúc &amp; Luồng xử lý</SectionTitle>
           <DiagramViewer diagram={topic.diagram} levelColor={track.color} />
         </section>
       )}
 
+      {topic.problems?.length > 0 && (
+        <section id="sec-problems" className={styles.anchorSection}>
+          <SectionTitle>⚠️ Các vấn đề &amp; Bẫy thực tế khi đi làm</SectionTitle>
+          <div className={styles.problemGrid}>
+            {topic.problems.map((p, i) => (
+              <div key={i} className={styles.problemCard}>
+                <div className={styles.problemIcon}>{p.icon}</div>
+                <h4>{p.title}</h4>
+                <p>{p.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {topic.demos?.length > 0 && (
-        <section>
+        <section id="sec-demos" className={styles.anchorSection}>
           <SectionTitle>💻 Code Minh Họa</SectionTitle>
           <CodeRunner key={`demos:${topicKey}`} demos={topic.demos} />
         </section>
@@ -121,7 +143,7 @@ export default function TopicPage() {
       )}
 
       {topic.codingChallenges?.length > 0 && (
-        <section>
+        <section id="sec-practice" className={styles.anchorSection}>
           <SectionTitle>⚡ Bài Tập Lập Trình (Auto-Grader)</SectionTitle>
           <CodingChallenge
             key={`coding:${topicKey}`}
@@ -134,7 +156,7 @@ export default function TopicPage() {
       )}
 
       {topic.exercises?.length > 0 && (
-        <section>
+        <section id={!topic.codingChallenges?.length ? 'sec-practice' : undefined} className={styles.anchorSection}>
           <SectionTitle>🐞 Bài Tập Sửa Lỗi (sửa code cho đúng output)</SectionTitle>
           <DebugExercise key={`debug:${topicKey}`} exercises={topic.exercises} trackId={trackId} slug={topicSlug} levelColor={track.color} />
         </section>
@@ -218,7 +240,7 @@ export default function TopicPage() {
       )}
 
       {topic.quiz?.length > 0 && (
-        <section>
+        <section id="sec-quiz" className={styles.anchorSection}>
           <SectionTitle>🧠 Kiểm tra kiến thức</SectionTitle>
           <Quiz
             key={`quiz:${topicKey}`}
@@ -274,7 +296,7 @@ function ConceptSection({
   levelTag,
 }) {
   const [active, setActive] = useState(null)
-  const [viewMode, setViewMode] = useState('list') // 'list' | 'flashcard'
+  const [viewMode, setViewMode] = useState('article') // 'article' | 'chips' | 'flashcard'
   const [fcIdx, setFcIdx] = useState(0)
   const [fcFlipped, setFcFlipped] = useState(false)
   const [fcDir, setFcDir] = useState('next')
@@ -308,18 +330,27 @@ function ConceptSection({
   }
 
   return (
-    <section>
+    <section id="sec-concepts" className={styles.anchorSection}>
       <div className={styles.conceptHeadRow}>
         <SectionTitle>📖 Kiến thức cần học</SectionTitle>
         <div className={styles.viewToggle} role="tablist" aria-label="Chế độ xem khái niệm">
           <button
             type="button"
             role="tab"
-            aria-selected={viewMode === 'list'}
+            aria-selected={viewMode === 'article'}
             className={styles.viewToggleBtn}
-            onClick={() => setViewMode('list')}
+            onClick={() => setViewMode('article')}
           >
-            📖 Chi tiết
+            📖 Đọc liền mạch
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === 'chips'}
+            className={styles.viewToggleBtn}
+            onClick={() => setViewMode('chips')}
+          >
+            🏷️ Tóm tắt nhanh
           </button>
           <button
             type="button"
@@ -336,7 +367,35 @@ function ConceptSection({
         </div>
       </div>
 
-      {viewMode === 'flashcard' && currentFc ? (
+      {viewMode === 'article' ? (
+        <div className={styles.articleList}>
+          {items.map((c, i) => (
+            <article key={i} className={styles.articleCard} style={{ '--level-color': levelColor }}>
+              <div className={styles.articleHead}>
+                <span className={styles.articleNum}>{String(i + 1).padStart(2, '0')}</span>
+                <span className={styles.conceptDetailIcon}>{c.icon ?? '📚'}</span>
+                <h3 className={styles.conceptDetailName}>{c.name}</h3>
+              </div>
+              <p className={styles.articleExplain}>{c.explain ?? 'Chưa có nội dung giải thích.'}</p>
+              {c.tip && (
+                <div className={styles.conceptDetailTip}>
+                  <span>💡</span>
+                  <span>{c.tip}</span>
+                </div>
+              )}
+              {c.example && (
+                <div className={styles.conceptDetailCode}>
+                  <div className={styles.conceptDetailCodeHeader}>
+                    <span className={styles.conceptDetailCodeDots}><span /><span /><span /></span>
+                    <span className={styles.conceptDetailCodeLabel}>Ví dụ minh họa</span>
+                  </div>
+                  <pre className={styles.conceptDetailPre}><code>{c.example}</code></pre>
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
+      ) : viewMode === 'flashcard' && currentFc ? (
         <div className={styles.inlineFlashcardWrap}>
           <Flashcard3D
             key={`${currentFc.id}:${fcTick}`}

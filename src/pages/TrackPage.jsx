@@ -1,5 +1,5 @@
 import { useParams, Navigate, Link } from 'react-router-dom'
-import { getTrack, getTopicsInTrack, getTopicsInStage } from '../data/registry'
+import { getTrack, getTopicsInTrack, getTopicsInStage, hasDeepLesson } from '../data/registry'
 import useLearningStore from '../store/useLearningStore'
 import styles from './LevelPage.module.css'
 
@@ -99,6 +99,7 @@ export default function TrackPage() {
                     <h3 className={styles.topicTitle}>{topic.title}</h3>
                     <p className={styles.topicDesc}>{topic.description?.slice(0, 96)}…</p>
                     <div className={styles.topicMeta}>
+                      {hasDeepLesson(track.id, topic.slug) && <span className={styles.demoCount}>📘 Giáo trình sâu</span>}
                       <span className={styles.conceptCount}>{topic.conceptCount ?? topic.conceptNames?.length ?? 0} khái niệm</span>
                       {topic.demoCount > 0 && <span className={styles.demoCount}>{topic.demoCount} demo</span>}
                       <span className={styles.goLink}>Học ngay →</span>

@@ -109,6 +109,7 @@ async function main() {
   const { checkJavaCode } = await import(pathToFileURL(resolve(ROOT, 'src', 'utils', 'javaChecker.js')).href)
   const { JAVA_CHALLENGES } = await import(pathToFileURL(resolve(DATA_DIR, 'javaChallenges.js')).href)
   const { JAVA_DEBUG_EXERCISES } = await import(pathToFileURL(resolve(DATA_DIR, 'javaDebugExercises.js')).href)
+  const { DEEP_LESSON_MAP } = await import(pathToFileURL(resolve(DATA_DIR, 'lessons', 'index.js')).href)
 
   const catalogPath = resolve(DATA_DIR, 'generated', 'catalog.json')
   const catalogSizeKb = statSync(catalogPath).size / 1024
@@ -269,6 +270,38 @@ async function main() {
   for (const key of seenKeys) {
     if (!coveredInterviewTopics.has(key)) {
       errors.push(`${key}: missing linked interview question`)
+    }
+    if (!DEEP_LESSON_MAP[key]) {
+      errors.push(`${key}: missing deep textbook lesson in DEEP_LESSON_MAP`)
+    }
+  }
+
+  // Validate deep textbook lessons
+  for (const [lessonKey, loader] of Object.entries(DEEP_LESSON_MAP)) {
+    if (!seenKeys.has(lessonKey)) {
+      errors.push(`Deep lesson key ${lessonKey} not found in TOPIC_MANIFEST`)
+      continue
+    }
+    const mod = await loader()
+    const lesson = mod.default?.[lessonKey]
+    if (!lesson) {
+      errors.push(`Deep lesson ${lessonKey}: missing export`)
+      continue
+    }
+    if (!lesson.mentalModel?.summary || !lesson.mentalModel?.analogy) {
+      errors.push(`Deep lesson ${lessonKey}: missing mentalModel summary/analogy`)
+    }
+    if (!Array.isArray(lesson.howItWorks) || lesson.howItWorks.length < 4) {
+      errors.push(`Deep lesson ${lessonKey}: howItWorks < 4`)
+    }
+    if (!lesson.comparison?.headers?.length || !lesson.comparison?.rows?.length || lesson.comparison.rows.length < 3) {
+      errors.push(`Deep lesson ${lessonKey}: invalid comparison table`)
+    }
+    if (!Array.isArray(lesson.whenToUse) || lesson.whenToUse.length < 2 || !Array.isArray(lesson.whenNotToUse) || lesson.whenNotToUse.length < 2) {
+      errors.push(`Deep lesson ${lessonKey}: whenToUse/whenNotToUse < 2`)
+    }
+    if (!Array.isArray(lesson.misconceptions) || lesson.misconceptions.length < 2) {
+      errors.push(`Deep lesson ${lessonKey}: misconceptions < 2`)
     }
   }
 

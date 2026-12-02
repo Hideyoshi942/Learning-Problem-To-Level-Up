@@ -2,8 +2,9 @@ import catalog from './generated/catalog.json'
 import { TRACKS, TRACK_MAP, getTrack } from './tracks.js'
 import { TOPIC_MANIFEST, INTERVIEW_MANIFEST, LEGACY_TOPIC_LOOKUP } from './manifest.js'
 import { normalizeTopic, normalizeInterviewQuestion } from './normalize.js'
+import { loadDeepLesson, hasDeepLesson } from './lessons/index.js'
 
-export { TRACKS, TRACK_MAP, getTrack, LEGACY_TOPIC_LOOKUP }
+export { TRACKS, TRACK_MAP, getTrack, LEGACY_TOPIC_LOOKUP, hasDeepLesson }
 
 export const CATALOG = catalog
 export const TOTAL_TOPICS = catalog.totalTopics
@@ -58,8 +59,17 @@ export async function loadTopic(trackId, slug) {
   if (_topicCache.has(key)) return _topicCache.get(key)
   const entry = MANIFEST_MAP[key]
   if (!entry) return null
-  const mod = await entry.loader()
+  const [mod, deepLesson] = await Promise.all([
+    entry.loader(),
+    loadDeepLesson(trackId, slug),
+  ])
   const full = normalizeTopic(mod.default, entry)
+  if (deepLesson) {
+    full.lesson = deepLesson
+    if (!full.diagram && deepLesson.diagram) {
+      full.diagram = deepLesson.diagram
+    }
+  }
   _topicCache.set(key, full)
   return full
 }
