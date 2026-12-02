@@ -311,4 +311,115 @@ demo();`,
       explain: 'DNS-based discovery resolve service name thành IP và load balance ở DNS level (nhiều A records). Ưu điểm là đơn giản nhất, không cần client library như Consul hay Eureka.',
     },
   ],
+  codingChallenges: [
+    {
+      id: 'sd-healthy-instance-picker',
+      title: 'Healthy Instance Picker & Round-Robin',
+      task: 'Viết hàm pickHealthyInstance(instances, nowMs, ttlMs, requestIndex) lọc các instance có status === "UP" và nowMs - lastHeartbeatMs <= ttlMs, sau đó chọn instance theo round-robin tại vị trí requestIndex % healthy.length và trả về id của instance đó (trả về null nếu không có instance nào healthy).',
+      fnName: 'pickHealthyInstance',
+      starterCode: `function pickHealthyInstance(instances, nowMs, ttlMs, requestIndex) {
+  // TODO: Lọc các instance UP còn trong TTL và chọn theo round-robin
+  return null;
+}`,
+      solution: `function pickHealthyInstance(instances, nowMs, ttlMs, requestIndex) {
+  const healthy = instances.filter(
+    (inst) => inst.status === 'UP' && nowMs - inst.lastHeartbeatMs <= ttlMs
+  );
+  if (healthy.length === 0) return null;
+  return healthy[requestIndex % healthy.length].id;
+}`,
+      hint: 'Dùng filter giữ lại instance có status === "UP" và nowMs - lastHeartbeatMs <= ttlMs; nếu mảng rỗng trả về null, ngược lại lấy phần tử tại requestIndex % healthy.length.',
+      testCases: [
+        {
+          name: 'Bỏ qua instance DOWN và instance hết hạn TTL, chọn round-robin',
+          args: [
+            [
+              { id: 'svc-1', status: 'DOWN', lastHeartbeatMs: 9900 },
+              { id: 'svc-2', status: 'UP', lastHeartbeatMs: 5000 },
+              { id: 'svc-3', status: 'UP', lastHeartbeatMs: 9500 },
+              { id: 'svc-4', status: 'UP', lastHeartbeatMs: 9800 },
+            ],
+            10000,
+            1000,
+            3,
+          ],
+          expected: 'svc-4',
+        },
+        {
+          name: 'Chọn đúng instance khi requestIndex = 0',
+          args: [
+            [
+              { id: 'svc-1', status: 'UP', lastHeartbeatMs: 9000 },
+              { id: 'svc-2', status: 'UP', lastHeartbeatMs: 9500 },
+            ],
+            10000,
+            1000,
+            0,
+          ],
+          expected: 'svc-1',
+        },
+        {
+          name: 'Không có instance nào healthy -> trả về null',
+          args: [
+            [
+              { id: 'svc-1', status: 'DOWN', lastHeartbeatMs: 9900 },
+              { id: 'svc-2', status: 'UP', lastHeartbeatMs: 1000 },
+            ],
+            10000,
+            1000,
+            0,
+          ],
+          expected: null,
+        },
+      ],
+      java: {
+        starterCode: `import java.util.*;
+
+public class ServiceDiscoveryPicker {
+    public record Instance(String id, String status, long lastHeartbeatMs) {}
+
+    public static String pickHealthyInstance(List<Instance> instances, long nowMs, long ttlMs, int requestIndex) {
+        // TODO: Lọc instance UP còn trong TTL và chọn theo round-robin
+        return null;
+    }
+}`,
+        solution: `import java.util.*;
+
+public class ServiceDiscoveryPicker {
+    public record Instance(String id, String status, long lastHeartbeatMs) {}
+
+    public static String pickHealthyInstance(List<Instance> instances, long nowMs, long ttlMs, int requestIndex) {
+        List<Instance> healthy = instances.stream()
+            .filter(inst -> "UP".equals(inst.status()) && nowMs - inst.lastHeartbeatMs() <= ttlMs)
+            .toList();
+        if (healthy.isEmpty()) return null;
+        return healthy.get(requestIndex % healthy.size()).id();
+    }
+}`,
+        checks: {
+          mustContain: [
+            { pattern: 'pickHealthyInstance', label: 'Định nghĩa method pickHealthyInstance' },
+            { pattern: 'lastHeartbeatMs', label: 'Kiểm tra TTL theo lastHeartbeatMs' },
+          ],
+        },
+        junitTest: `import org.junit.jupiter.api.Test;
+import java.util.List;
+import static org.junit.jupiter.api.Assertions.*;
+
+class ServiceDiscoveryPickerTest {
+    @Test
+    void filtersUnhealthyAndPicksRoundRobin() {
+        var instances = List.of(
+            new ServiceDiscoveryPicker.Instance("svc-1", "DOWN", 9900L),
+            new ServiceDiscoveryPicker.Instance("svc-2", "UP", 5000L),
+            new ServiceDiscoveryPicker.Instance("svc-3", "UP", 9500L),
+            new ServiceDiscoveryPicker.Instance("svc-4", "UP", 9800L)
+        );
+        assertEquals("svc-4", ServiceDiscoveryPicker.pickHealthyInstance(instances, 10000L, 1000L, 3));
+        assertNull(ServiceDiscoveryPicker.pickHealthyInstance(List.of(), 10000L, 1000L, 0));
+    }
+}`,
+      },
+    },
+  ],
 }

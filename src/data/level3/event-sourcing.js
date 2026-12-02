@@ -290,4 +290,128 @@ console.log(\`   Loaded from snapshot: \${result.fromSnapshot}\`);`,
       explain: 'Events là immutable và append-only nên không thể xóa. Để undo phải tạo compensating event mới (ví dụ RefundIssued thay vì xóa PaymentCharged).',
     },
   ],
+  codingChallenges: [
+    {
+      id: 'es-bank-account-replay',
+      title: 'Event Sourcing Snapshot & Replay',
+      task: 'Viết hàm replayAccountEvents(snapshot, events) nhận snapshot { balance, frozen, version } và mảng events [{ version, type, amount }]. Bỏ qua các event có version <= snapshot.version, sau đó replay theo thứ tự: DEPOSITED cộng amount vào balance, WITHDRAWN trừ amount khỏi balance, FROZEN đặt frozen = true, đồng thời cập nhật version = event.version. Trả về { balance, frozen, version }.',
+      fnName: 'replayAccountEvents',
+      starterCode: `function replayAccountEvents(snapshot, events) {
+  // TODO: Replay các event có version > snapshot.version để dựng lại state
+  return { balance: snapshot.balance, frozen: snapshot.frozen, version: snapshot.version };
+}`,
+      solution: `function replayAccountEvents(snapshot, events) {
+  let { balance, frozen, version } = snapshot;
+  for (const event of events) {
+    if (event.version <= snapshot.version) continue;
+    if (event.type === 'DEPOSITED') {
+      balance += event.amount;
+    } else if (event.type === 'WITHDRAWN') {
+      balance -= event.amount;
+    } else if (event.type === 'FROZEN') {
+      frozen = true;
+    }
+    version = event.version;
+  }
+  return { balance, frozen, version };
+}`,
+      hint: 'Khởi tạo balance, frozen, version từ snapshot; lọc các event có event.version > snapshot.version và cập nhật state theo từng event.type.',
+      testCases: [
+        {
+          name: 'Replay từ snapshot version 2 với DEPOSITED và WITHDRAWN',
+          args: [
+            { balance: 100, frozen: false, version: 2 },
+            [
+              { version: 1, type: 'DEPOSITED', amount: 50 },
+              { version: 2, type: 'DEPOSITED', amount: 50 },
+              { version: 3, type: 'DEPOSITED', amount: 40 },
+              { version: 4, type: 'WITHDRAWN', amount: 25 },
+            ],
+          ],
+          expected: { balance: 115, frozen: false, version: 4 },
+        },
+        {
+          name: 'Replay có event FROZEN',
+          args: [
+            { balance: 200, frozen: false, version: 5 },
+            [
+              { version: 6, type: 'FROZEN', amount: 0 },
+            ],
+          ],
+          expected: { balance: 200, frozen: true, version: 6 },
+        },
+        {
+          name: 'Không có event mới hơn snapshot',
+          args: [
+            { balance: 50, frozen: false, version: 3 },
+            [{ version: 3, type: 'DEPOSITED', amount: 100 }],
+          ],
+          expected: { balance: 50, frozen: false, version: 3 },
+        },
+      ],
+      java: {
+        starterCode: `import java.util.*;
+
+public class AccountEventReplay {
+    public record AccountState(int balance, boolean frozen, int version) {}
+    public record AccountEvent(int version, String type, int amount) {}
+
+    public static AccountState replayAccountEvents(AccountState snapshot, List<AccountEvent> events) {
+        // TODO: Replay các event có version > snapshot.version()
+        return snapshot;
+    }
+}`,
+        solution: `import java.util.*;
+
+public class AccountEventReplay {
+    public record AccountState(int balance, boolean frozen, int version) {}
+    public record AccountEvent(int version, String type, int amount) {}
+
+    public static AccountState replayAccountEvents(AccountState snapshot, List<AccountEvent> events) {
+        int balance = snapshot.balance();
+        boolean frozen = snapshot.frozen();
+        int version = snapshot.version();
+        for (AccountEvent event : events) {
+            if (event.version() <= snapshot.version()) continue;
+            if ("DEPOSITED".equals(event.type())) {
+                balance += event.amount();
+            } else if ("WITHDRAWN".equals(event.type())) {
+                balance -= event.amount();
+            } else if ("FROZEN".equals(event.type())) {
+                frozen = true;
+            }
+            version = event.version();
+        }
+        return new AccountState(balance, frozen, version);
+    }
+}`,
+        checks: {
+          mustContain: [
+            { pattern: 'replayAccountEvents', label: 'Định nghĩa method replayAccountEvents' },
+            { pattern: 'DEPOSITED', label: 'Xử lý event DEPOSITED' },
+            { pattern: 'FROZEN', label: 'Xử lý event FROZEN' },
+          ],
+        },
+        junitTest: `import org.junit.jupiter.api.Test;
+import java.util.List;
+import static org.junit.jupiter.api.Assertions.*;
+
+class AccountEventReplayTest {
+    @Test
+    void replaysOnlyEventsAfterSnapshotVersion() {
+        var snapshot = new AccountEventReplay.AccountState(100, false, 2);
+        var res = AccountEventReplay.replayAccountEvents(snapshot, List.of(
+            new AccountEventReplay.AccountEvent(2, "DEPOSITED", 50),
+            new AccountEventReplay.AccountEvent(3, "DEPOSITED", 40),
+            new AccountEventReplay.AccountEvent(4, "WITHDRAWN", 25),
+            new AccountEventReplay.AccountEvent(5, "FROZEN", 0)
+        ));
+        assertEquals(115, res.balance());
+        assertTrue(res.frozen());
+        assertEquals(5, res.version());
+    }
+}`,
+      },
+    },
+  ],
 }

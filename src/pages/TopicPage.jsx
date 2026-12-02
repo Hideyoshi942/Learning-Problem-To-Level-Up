@@ -1,6 +1,6 @@
 import { useParams, Navigate, Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { getTrack, getTopicsInTrack, loadTopic, CATALOG } from '../data/registry'
+import { getTrack, getTopicsInTrack, loadInterviewSummary, loadTopic } from '../data/registry'
 import CodeRunner from '../components/CodeRunner/CodeRunner'
 import InteractiveBox from '../components/TopicContent/InteractiveBox'
 import DiagramViewer from '../components/TopicContent/DiagramViewer'
@@ -19,13 +19,19 @@ export default function TopicPage() {
   const track = getTrack(trackId)
   const { recordQuizResult, markTopicDone, isTopicDone } = useLearningStore()
   const [topic, setTopic] = useState(null)
+  const [relatedInterviews, setRelatedInterviews] = useState([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let active = true
-    loadTopic(trackId, topicSlug).then((data) => {
+    Promise.all([loadTopic(trackId, topicSlug), loadInterviewSummary()]).then(([data, summary]) => {
       if (!active) return
       setTopic(data)
+      setRelatedInterviews(
+        summary
+          .filter((q) => q.topicRef?.trackId === trackId && q.topicRef?.slug === topicSlug)
+          .slice(0, 3)
+      )
       setLoading(false)
     })
     return () => { active = false }
@@ -45,10 +51,6 @@ export default function TopicPage() {
   const idx = topics.findIndex((t) => t.slug === topicSlug)
   const prev = idx > 0 ? topics[idx - 1] : null
   const next = idx < topics.length - 1 ? topics[idx + 1] : null
-
-  const relatedInterviews = CATALOG.interviewSummary
-    .filter((q) => q.topicRef?.trackId === trackId && q.topicRef?.slug === topicSlug)
-    .slice(0, 3)
 
   const topicKey = `${trackId}:${topicSlug}`
 

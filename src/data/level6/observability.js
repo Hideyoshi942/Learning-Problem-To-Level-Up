@@ -225,4 +225,98 @@ console.log("=> Correlate qua trace_id giup gop log tu " + services.size + " ser
       explain: "Một trace id duy nhất sinh ra ở đầu request và được truyền qua header tới mọi service. Mỗi bước là một span nhưng cùng chung trace id nên gộp lại thành một trace hoàn chỉnh.",
     },
   ],
+  codingChallenges: [
+    {
+      id: "obs-red-metrics-summary",
+      title: "RED Metrics Summary (Rate, Errors, Duration p95)",
+      task: "Viết hàm summarizeRedMetrics(requests) nhận mảng { status, durationMs } và trả về { total, errorRatePct, p95Ms } (lỗi tính từ status >= 500, errorRatePct làm tròn 2 chữ số thập phân).",
+      fnName: "summarizeRedMetrics",
+      starterCode: `function summarizeRedMetrics(requests) {
+  // TODO: tính total, errorRatePct (status >= 500), và p95Ms
+  return { total: 0, errorRatePct: 0, p95Ms: 0 };
+}`,
+      solution: `function summarizeRedMetrics(requests) {
+  if (!requests || requests.length === 0) {
+    return { total: 0, errorRatePct: 0, p95Ms: 0 };
+  }
+  const total = requests.length;
+  const errors = requests.filter((r) => r.status >= 500).length;
+  const errorRatePct = Math.round((errors / total) * 10000) / 100;
+  const sorted = requests.map((r) => r.durationMs).sort((a, b) => a - b);
+  const idx = Math.max(0, Math.ceil(0.95 * total) - 1);
+  return { total, errorRatePct, p95Ms: sorted[idx] };
+}`,
+      hint: "Sắp xếp durationMs tăng dần rồi lấy phần tử tại Math.ceil(0.95 * total) - 1; errorRatePct = Math.round((errors / total) * 10000) / 100.",
+      testCases: [
+        { name: "Empty requests", args: [[]], expected: { total: 0, errorRatePct: 0, p95Ms: 0 } },
+        {
+          name: "All 200 OK",
+          args: [[{ status: 200, durationMs: 10 }, { status: 200, durationMs: 50 }, { status: 200, durationMs: 30 }]],
+          expected: { total: 3, errorRatePct: 0, p95Ms: 50 },
+        },
+        {
+          name: "Mixed 2xx, 4xx, 5xx",
+          args: [[
+            { status: 200, durationMs: 20 },
+            { status: 404, durationMs: 15 },
+            { status: 500, durationMs: 120 },
+            { status: 503, durationMs: 250 },
+          ]],
+          expected: { total: 4, errorRatePct: 50, p95Ms: 250 },
+        },
+      ],
+      java: {
+        starterCode: `import java.util.*;
+
+public class RedMetrics {
+  public static Map<String, Object> summarizeRedMetrics(List<int[]> requests) {
+    // Each int[] is { status, durationMs }
+    return Map.of("total", 0, "errorRatePct", 0.0, "p95Ms", 0);
+  }
+}`,
+        solution: `import java.util.*;
+
+public class RedMetrics {
+  public static Map<String, Object> summarizeRedMetrics(List<int[]> requests) {
+    if (requests == null || requests.isEmpty()) {
+      return Map.of("total", 0, "errorRatePct", 0.0, "p95Ms", 0);
+    }
+    int total = requests.size();
+    int errors = 0;
+    int[] durations = new int[total];
+    for (int i = 0; i < total; i++) {
+      int[] r = requests.get(i);
+      if (r[0] >= 500) errors++;
+      durations[i] = r[1];
+    }
+    Arrays.sort(durations);
+    int idx = Math.max(0, (int) Math.ceil(0.95 * total) - 1);
+    double errorRatePct = Math.round(((double) errors / total) * 10000.0) / 100.0;
+    return Map.of("total", total, "errorRatePct", errorRatePct, "p95Ms", durations[idx]);
+  }
+}`,
+        checks: {
+          mustContain: [
+            { pattern: "summarizeRedMetrics", label: "Định nghĩa hàm summarizeRedMetrics" },
+            { pattern: "500", label: "Đếm lỗi 5xx (status >= 500)" },
+            { pattern: "sort", label: "Sắp xếp durationMs để tính p95Ms" },
+          ],
+        },
+        junitTest: `import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+import java.util.*;
+
+class RedMetricsTest {
+  @Test
+  void computesRedSummary() {
+    List<int[]> reqs = List.of(new int[]{200, 20}, new int[]{500, 120});
+    Map<String, Object> res = RedMetrics.summarizeRedMetrics(reqs);
+    assertEquals(2, res.get("total"));
+    assertEquals(50.0, res.get("errorRatePct"));
+    assertEquals(120, res.get("p95Ms"));
+  }
+}`,
+      },
+    },
+  ],
 }

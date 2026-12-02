@@ -215,4 +215,119 @@ console.log("Xử lý: cô lập nguyên nhân (thời gian, thứ tự, network
       explain: "TDD bắt đầu bằng Red: viết test mô tả hành vi mong muốn và để nó FAIL. Sau đó viết code tối thiểu để PASS (Green), rồi Refactor mà test vẫn xanh.",
     },
   ],
+  codingChallenges: [
+    {
+      id: "test-flaky-classifier",
+      title: "Flaky Test Classifier Across Multiple Runs",
+      task: "Viết hàm classifyTestRuns(runs) nhận mảng { name, passed } từ nhiều lần chạy CI và phân loại thành { passed, flaky, failed } (mỗi danh sách sắp xếp theo thứ tự bảng chữ cái).",
+      fnName: "classifyTestRuns",
+      starterCode: `function classifyTestRuns(runs) {
+  // TODO: phân loại test thành passed, flaky (vừa pass vừa fail), và failed
+  return { passed: [], flaky: [], failed: [] };
+}`,
+      solution: `function classifyTestRuns(runs) {
+  const stats = new Map();
+  for (const r of runs || []) {
+    if (!stats.has(r.name)) stats.set(r.name, { pass: false, fail: false });
+    const s = stats.get(r.name);
+    if (r.passed) s.pass = true;
+    else s.fail = true;
+  }
+  const passed = [], flaky = [], failed = [];
+  for (const [name, s] of stats.entries()) {
+    if (s.pass && s.fail) flaky.push(name);
+    else if (s.pass) passed.push(name);
+    else failed.push(name);
+  }
+  passed.sort();
+  flaky.sort();
+  failed.sort();
+  return { passed, flaky, failed };
+}`,
+      hint: "Gom theo tên test với 2 cờ hasPass và hasFail: cả hai true là flaky, chỉ hasPass là passed, còn lại là failed.",
+      testCases: [
+        {
+          name: "Classifies passed, flaky, and failed",
+          args: [[
+            { name: "auth.login", passed: true },
+            { name: "auth.login", passed: true },
+            { name: "cart.checkout", passed: true },
+            { name: "cart.checkout", passed: false },
+            { name: "db.migrate", passed: false },
+          ]],
+          expected: { passed: ["auth.login"], flaky: ["cart.checkout"], failed: ["db.migrate"] },
+        },
+        {
+          name: "Empty runs",
+          args: [[]],
+          expected: { passed: [], flaky: [], failed: [] },
+        },
+        {
+          name: "Sorts each list alphabetically",
+          args: [[
+            { name: "z.test", passed: true },
+            { name: "a.test", passed: true },
+          ]],
+          expected: { passed: ["a.test", "z.test"], flaky: [], failed: [] },
+        },
+      ],
+      java: {
+        starterCode: `import java.util.*;
+
+public class FlakyClassifier {
+  public static Map<String, List<String>> classifyTestRuns(List<String[]> runs) {
+    // Each String[] is { name, "true"|"false" }
+    return Map.of("passed", List.of(), "flaky", List.of(), "failed", List.of());
+  }
+}`,
+        solution: `import java.util.*;
+
+public class FlakyClassifier {
+  public static Map<String, List<String>> classifyTestRuns(List<String[]> runs) {
+    Map<String, boolean[]> stats = new HashMap<>();
+    for (String[] r : runs) {
+      stats.putIfAbsent(r[0], new boolean[2]);
+      if ("true".equals(r[1])) stats.get(r[0])[0] = true;
+      else stats.get(r[0])[1] = true;
+    }
+    List<String> passed = new ArrayList<>();
+    List<String> flaky = new ArrayList<>();
+    List<String> failed = new ArrayList<>();
+    for (Map.Entry<String, boolean[]> e : stats.entrySet()) {
+      boolean p = e.getValue()[0], f = e.getValue()[1];
+      if (p && f) flaky.add(e.getKey());
+      else if (p) passed.add(e.getKey());
+      else failed.add(e.getKey());
+    }
+    Collections.sort(passed);
+    Collections.sort(flaky);
+    Collections.sort(failed);
+    return Map.of("passed", passed, "flaky", flaky, "failed", failed);
+  }
+}`,
+        checks: {
+          mustContain: [
+            { pattern: "classifyTestRuns", label: "Định nghĩa hàm classifyTestRuns" },
+            { pattern: "flaky", label: "Phân loại test flaky (vừa pass vừa fail)" },
+            { pattern: "passed", label: "Trả về danh sách passed" },
+          ],
+        },
+        junitTest: `import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+import java.util.*;
+
+class FlakyClassifierTest {
+  @Test
+  void classifiesRuns() {
+    List<String[]> runs = List.of(
+      new String[]{"t1", "true"}, new String[]{"t1", "false"}, new String[]{"t2", "true"}
+    );
+    Map<String, List<String>> res = FlakyClassifier.classifyTestRuns(runs);
+    assertEquals(List.of("t1"), res.get("flaky"));
+    assertEquals(List.of("t2"), res.get("passed"));
+  }
+}`,
+      },
+    },
+  ],
 }

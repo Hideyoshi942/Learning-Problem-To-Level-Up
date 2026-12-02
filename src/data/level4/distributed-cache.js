@@ -201,4 +201,67 @@ class DatabaseAndCache {
       explain: 'Gossip Protocol để các node định kỳ ping nhau và lan truyền cluster state (liveness, ai phụ trách slot nào) một cách decentralized và fault-tolerant.',
     },
   ],
+  codingChallenges: [
+    {
+      id: 'dcache-stampede-coalesce',
+      title: 'Singleflight Cache Stampede Coalescer',
+      task: 'Simulate singleflight request collapsing for a list of concurrent cache-miss keys. Each unique key triggers only 1 DB call; duplicate concurrent requests for the same key are coalesced. Return { dbCalls, coalescedRequests, uniqueKeys } where uniqueKeys is sorted.',
+      fnName: 'coalesceCacheMisses',
+      starterCode: `function coalesceCacheMisses(missKeys) {
+  // TODO: collapse duplicate concurrent cache misses
+  return { dbCalls: missKeys.length, coalescedRequests: 0, uniqueKeys: [] };
+}`,
+      solution: `function coalesceCacheMisses(missKeys) {
+  const seen = new Set();
+  for (const key of missKeys) {
+    seen.add(key);
+  }
+  const uniqueKeys = Array.from(seen).sort();
+  const dbCalls = uniqueKeys.length;
+  const coalescedRequests = missKeys.length - dbCalls;
+  return { dbCalls, coalescedRequests, uniqueKeys };
+}`,
+      hint: 'Use a Set to deduplicate concurrent missKeys; coalescedRequests = missKeys.length - uniqueKeys.length.',
+      testCases: [
+        { name: 'Collapses hot-key stampede', args: [['hot:1', 'hot:1', 'hot:1', 'user:2', 'hot:1']], expected: { dbCalls: 2, coalescedRequests: 3, uniqueKeys: ['hot:1', 'user:2'] } },
+        { name: 'All unique keys', args: [['k3', 'k1', 'k2']], expected: { dbCalls: 3, coalescedRequests: 0, uniqueKeys: ['k1', 'k2', 'k3'] } },
+        { name: 'Empty batch', args: [[]], expected: { dbCalls: 0, coalescedRequests: 0, uniqueKeys: [] } },
+      ],
+      java: {
+        starterCode: `import java.util.*;
+
+public class SingleflightCoalescer {
+    public static int countDbCalls(List<String> missKeys) {
+        // TODO: return number of unique DB calls after singleflight collapsing
+        return missKeys.size();
+    }
+}`,
+        solution: `import java.util.*;
+
+public class SingleflightCoalescer {
+    public static int countDbCalls(List<String> missKeys) {
+        Set<String> inFlight = new HashSet<>(missKeys);
+        return inFlight.size();
+    }
+}`,
+        checks: {
+          mustContain: [
+            { pattern: 'countDbCalls', label: 'Defines countDbCalls method' },
+            { pattern: 'HashSet', label: 'Uses HashSet to coalesce keys' },
+          ],
+        },
+        junitTest: `import org.junit.jupiter.api.Test;
+import java.util.List;
+import static org.junit.jupiter.api.Assertions.*;
+
+public class SingleflightCoalescerTest {
+    @Test
+    void testCoalesce() {
+        assertEquals(2, SingleflightCoalescer.countDbCalls(List.of("hot:1", "hot:1", "user:2", "hot:1")));
+        assertEquals(0, SingleflightCoalescer.countDbCalls(List.of()));
+    }
+}`,
+      },
+    },
+  ],
 }

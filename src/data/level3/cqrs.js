@@ -306,4 +306,118 @@ demo();`,
       explain: 'Vì Event Store là source of truth, Read Model bị corrupt có thể được xóa và rebuild lại bằng cách replay toàn bộ events, đây là advantage lớn của CQRS cộng Event Sourcing.',
     },
   ],
+  codingChallenges: [
+    {
+      id: 'cqrs-projection-builder',
+      title: 'CQRS Read-Model Projection Builder',
+      task: 'Viết hàm projectCustomerTotals(events) nhận mảng write-side events [{ type, customerId, amount }]. Fold các event ORDER_PLACED (tăng orderCount thêm 1, cộng amount vào totalAmount) và ORDER_CANCELLED (giảm orderCount đi 1, trừ amount khỏi totalAmount) thành read-model map theo customerId: { [customerId]: { orderCount, totalAmount } }.',
+      fnName: 'projectCustomerTotals',
+      starterCode: `function projectCustomerTotals(events) {
+  // TODO: Fold ORDER_PLACED và ORDER_CANCELLED thành map { [customerId]: { orderCount, totalAmount } }
+  return {};
+}`,
+      solution: `function projectCustomerTotals(events) {
+  const totals = {};
+  for (const event of events) {
+    if (!totals[event.customerId]) {
+      totals[event.customerId] = { orderCount: 0, totalAmount: 0 };
+    }
+    if (event.type === 'ORDER_PLACED') {
+      totals[event.customerId].orderCount += 1;
+      totals[event.customerId].totalAmount += event.amount;
+    } else if (event.type === 'ORDER_CANCELLED') {
+      totals[event.customerId].orderCount -= 1;
+      totals[event.customerId].totalAmount -= event.amount;
+    }
+  }
+  return totals;
+}`,
+      hint: 'Khởi tạo { orderCount: 0, totalAmount: 0 } nếu customerId chưa có trong map, sau đó cộng/trừ tương ứng với ORDER_PLACED và ORDER_CANCELLED.',
+      testCases: [
+        {
+          name: 'Tổng hợp nhiều khách hàng với đặt và hủy đơn',
+          args: [[
+            { type: 'ORDER_PLACED', customerId: 'c1', amount: 100 },
+            { type: 'ORDER_PLACED', customerId: 'c1', amount: 50 },
+            { type: 'ORDER_CANCELLED', customerId: 'c1', amount: 50 },
+            { type: 'ORDER_PLACED', customerId: 'c2', amount: 200 },
+          ]],
+          expected: {
+            c1: { orderCount: 1, totalAmount: 100 },
+            c2: { orderCount: 1, totalAmount: 200 },
+          },
+        },
+        {
+          name: 'Đặt rồi hủy hết đơn hàng',
+          args: [[
+            { type: 'ORDER_PLACED', customerId: 'c1', amount: 75 },
+            { type: 'ORDER_CANCELLED', customerId: 'c1', amount: 75 },
+          ]],
+          expected: {
+            c1: { orderCount: 0, totalAmount: 0 },
+          },
+        },
+        {
+          name: 'Không có event nào -> map rỗng',
+          args: [[]],
+          expected: {},
+        },
+      ],
+      java: {
+        starterCode: `import java.util.*;
+
+public class CustomerProjection {
+    public record OrderEvent(String type, String customerId, int amount) {}
+    public record CustomerTotal(int orderCount, int totalAmount) {}
+
+    public static Map<String, CustomerTotal> projectCustomerTotals(List<OrderEvent> events) {
+        // TODO: Fold ORDER_PLACED và ORDER_CANCELLED thành Map<String, CustomerTotal>
+        return Map.of();
+    }
+}`,
+        solution: `import java.util.*;
+
+public class CustomerProjection {
+    public record OrderEvent(String type, String customerId, int amount) {}
+    public record CustomerTotal(int orderCount, int totalAmount) {}
+
+    public static Map<String, CustomerTotal> projectCustomerTotals(List<OrderEvent> events) {
+        Map<String, CustomerTotal> totals = new HashMap<>();
+        for (OrderEvent event : events) {
+            CustomerTotal current = totals.getOrDefault(event.customerId(), new CustomerTotal(0, 0));
+            if ("ORDER_PLACED".equals(event.type())) {
+                totals.put(event.customerId(), new CustomerTotal(current.orderCount() + 1, current.totalAmount() + event.amount()));
+            } else if ("ORDER_CANCELLED".equals(event.type())) {
+                totals.put(event.customerId(), new CustomerTotal(current.orderCount() - 1, current.totalAmount() - event.amount()));
+            }
+        }
+        return totals;
+    }
+}`,
+        checks: {
+          mustContain: [
+            { pattern: 'projectCustomerTotals', label: 'Định nghĩa method projectCustomerTotals' },
+            { pattern: 'ORDER_PLACED', label: 'Xử lý event ORDER_PLACED' },
+            { pattern: 'ORDER_CANCELLED', label: 'Xử lý event ORDER_CANCELLED' },
+          ],
+        },
+        junitTest: `import org.junit.jupiter.api.Test;
+import java.util.List;
+import static org.junit.jupiter.api.Assertions.*;
+
+class CustomerProjectionTest {
+    @Test
+    void foldsPlacedAndCancelledOrdersPerCustomer() {
+        var res = CustomerProjection.projectCustomerTotals(List.of(
+            new CustomerProjection.OrderEvent("ORDER_PLACED", "c1", 100),
+            new CustomerProjection.OrderEvent("ORDER_CANCELLED", "c1", 40),
+            new CustomerProjection.OrderEvent("ORDER_PLACED", "c2", 200)
+        ));
+        assertEquals(new CustomerProjection.CustomerTotal(0, 60), res.get("c1"));
+        assertEquals(new CustomerProjection.CustomerTotal(1, 200), res.get("c2"));
+    }
+}`,
+      },
+    },
+  ],
 }

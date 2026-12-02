@@ -180,4 +180,84 @@ console.log('✅ Hiệu năng cache được duy trì ổn định!');`
       explain: 'Hinted Handoff cho phép các node khác tạm giữ dữ liệu thay cho node đang down, sau đó forward lại khi node recover, kết hợp anti-entropy để sync sau này.',
     },
   ],
+  codingChallenges: [
+    {
+      id: 'chash-ring-lookup',
+      title: 'Consistent Hashing Ring Lookup',
+      task: 'Given sorted ring points [{ hash, node }] and a keyHash, find the first clockwise node with point.hash >= keyHash. If keyHash is greater than all ring hashes, wrap around to index 0. Return null if ring is empty.',
+      fnName: 'findRingNode',
+      starterCode: `function findRingNode(ring, keyHash) {
+  // TODO: binary search or scan clockwise with wrap-around
+  return null;
+}`,
+      solution: `function findRingNode(ring, keyHash) {
+  if (!ring || ring.length === 0) return null;
+  let lo = 0;
+  let hi = ring.length - 1;
+  let ans = 0;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (ring[mid].hash >= keyHash) {
+      ans = mid;
+      hi = mid - 1;
+    } else {
+      lo = mid + 1;
+    }
+  }
+  return ring[ans].node;
+}`,
+      hint: 'Use binary search for the smallest index with ring[mid].hash >= keyHash, defaulting ans to 0 for wrap-around.',
+      testCases: [
+        { name: 'Exact hash match', args: [[{ hash: 10, node: 'A' }, { hash: 50, node: 'B' }, { hash: 90, node: 'C' }], 50], expected: 'B' },
+        { name: 'Clockwise next node', args: [[{ hash: 10, node: 'A' }, { hash: 50, node: 'B' }, { hash: 90, node: 'C' }], 55], expected: 'C' },
+        { name: 'Wrap-around to index 0', args: [[{ hash: 10, node: 'A' }, { hash: 50, node: 'B' }, { hash: 90, node: 'C' }], 95], expected: 'A' },
+        { name: 'Empty ring returns null', args: [[], 25], expected: null },
+      ],
+      java: {
+        starterCode: `import java.util.*;
+
+public class ConsistentHashRing {
+    public static String findRingNode(TreeMap<Integer, String> ring, int keyHash) {
+        // TODO: use ceilingEntry with wrap-around to firstEntry
+        return null;
+    }
+}`,
+        solution: `import java.util.*;
+
+public class ConsistentHashRing {
+    public static String findRingNode(TreeMap<Integer, String> ring, int keyHash) {
+        if (ring == null || ring.isEmpty()) return null;
+        Map.Entry<Integer, String> entry = ring.ceilingEntry(keyHash);
+        if (entry == null) {
+            entry = ring.firstEntry();
+        }
+        return entry.getValue();
+    }
+}`,
+        checks: {
+          mustContain: [
+            { pattern: 'TreeMap', label: 'Uses TreeMap for ring' },
+            { pattern: 'ceilingEntry', label: 'Uses ceilingEntry for clockwise lookup' },
+            { pattern: 'firstEntry', label: 'Wraps around with firstEntry' },
+          ],
+        },
+        junitTest: `import org.junit.jupiter.api.Test;
+import java.util.TreeMap;
+import static org.junit.jupiter.api.Assertions.*;
+
+public class ConsistentHashRingTest {
+    @Test
+    void testFindRingNode() {
+        TreeMap<Integer, String> ring = new TreeMap<>();
+        ring.put(10, "A");
+        ring.put(50, "B");
+        ring.put(90, "C");
+        assertEquals("B", ConsistentHashRing.findRingNode(ring, 50));
+        assertEquals("C", ConsistentHashRing.findRingNode(ring, 55));
+        assertEquals("A", ConsistentHashRing.findRingNode(ring, 95));
+    }
+}`,
+      },
+    },
+  ],
 }

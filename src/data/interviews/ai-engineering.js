@@ -787,4 +787,148 @@ export default [
     ],
     sampleFramework: 'Convert `completedIds` thành Set -> Filter `steps` giữ nguyên thứ tự -> Handle null/empty inputs.',
   },
+  {
+    id: 'ai-35',
+    role: 'ai-engineering',
+    level: 'mid',
+    round: 'System Design',
+    questionVi: 'Phân biệt Short-term Memory, Episodic Memory và Semantic Memory trong kiến trúc AI Agent. Làm sao tránh việc bộ nhớ dài hạn làm nhiễu câu trả lời hiện tại?',
+    questionEn: 'Distinguish between Short-term Memory, Episodic Memory, and Semantic Memory in an AI Agent architecture. How do you prevent long-term memory from polluting the current response?',
+    topicRef: { trackId: 'ai-engineering', slug: 'agent-memory-graphrag' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Short-term Memory là context window của phiên hội thoại hiện tại; Episodic Memory lưu lại các sự kiện/trải nghiệm quá khứ theo thời gian; Semantic Memory lưu tri thức tổng quát hoặc sở thích người dùng.',
+      'Để tránh nhiễu: áp dụng Relevance Threshold (chỉ inject memory có điểm tương đồng cao), Time-decay (ưu tiên thông tin mới), và cơ chế ghi đè/cập nhật khi thông tin cũ bị mâu thuẫn.',
+      'Tách biệt rõ namespace theo `user_id` và `tenant_id` khi truy vấn Vector DB.'
+    ],
+    redFlags: [
+      'Nhồi nhét toàn bộ lịch sử chat từ đầu đến cuối vào prompt cho đến khi tràn context window.',
+      'Lưu thông tin mâu thuẫn (ví dụ user đổi sở thích) mà không có bước hợp nhất (memory consolidation).'
+    ],
+    followUps: [
+      'Khi nào nên chạy tiến trình tóm tắt/nén bộ nhớ (Memory Consolidation) ở background?',
+      'Làm sao cho phép người dùng xem và xóa những gì Agent đã nhớ về họ (Privacy/GDPR)?'
+    ],
+    sampleFramework: '1. Memory Tiers (Short/Episodic/Semantic) -> 2. Retrieval Filtering & Time-Decay -> 3. Consolidation & Isolation.'
+  },
+  {
+    id: 'ai-36',
+    role: 'ai-engineering',
+    level: 'senior',
+    round: 'System Design',
+    questionVi: 'Khi nào Vector RAG truyền thống thất bại và bạn cần chuyển sang GraphRAG? Chi phí và độ phức tạp của GraphRAG là gì?',
+    questionEn: 'When does traditional Vector RAG fail and require switching to GraphRAG? What are the cost and complexity trade-offs of GraphRAG?',
+    topicRef: { trackId: 'ai-engineering', slug: 'agent-memory-graphrag' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Vector RAG chỉ tìm được các đoạn văn bản gần nhau về mặt ngữ nghĩa cục bộ, nên thất bại với câu hỏi suy luận nhiều bước (multi-hop reasoning) hoặc câu hỏi tổng hợp toàn cục (global sensemaking như "Xu hướng chính xuyên suốt 1000 tài liệu là gì?").',
+      'GraphRAG trích xuất Entities & Relationships thành Knowledge Graph, cho phép duyệt đồ thị (graph traversal) và tóm tắt theo cộng đồng (community summaries).',
+      'Trade-off: chi phí LLM rất cao ở khâu Indexing để trích xuất đồ thị, độ trễ truy vấn tăng nếu duyệt sâu, và cần công sức bảo trì schema/entity resolution.'
+    ],
+    redFlags: [
+      'Áp dụng GraphRAG cho mọi bài toán Hỏi-Đáp tài liệu đơn giản dù Vector RAG + Reranker đã đạt độ chính xác 95%.',
+      'Không giải quyết bài toán Entity Resolution (cùng 1 thực thể nhưng bị tách thành nhiều node khác nhau).'
+    ],
+    followUps: [
+      'Kiến trúc Hybrid (kết hợp Vector Search + Knowledge Graph) hoạt động như thế nào?',
+      'Làm sao cập nhật Knowledge Graph khi tài liệu gốc bị sửa hoặc xóa (Incremental Indexing)?'
+    ],
+    sampleFramework: '1. Multi-Hop & Global Queries -> 2. Entity/Relation Graph + Community Summaries -> 3. Indexing Cost & Maintenance.'
+  },
+  {
+    id: 'ai-37',
+    role: 'ai-engineering',
+    level: 'mid',
+    round: 'Coding',
+    questionVi: 'Viết hàm `mergeMemories(existing, incoming)` hợp nhất danh sách memory theo `key`: nếu trùng `key` thì giữ bản ghi có `updatedAt` mới hơn, sau đó sắp xếp theo `updatedAt` giảm dần.',
+    questionEn: 'Implement `mergeMemories(existing, incoming)` to merge memory items by `key`: on duplicate `key`, keep the item with the newer `updatedAt`, then sort descending by `updatedAt`.',
+    topicRef: { trackId: 'ai-engineering', slug: 'agent-memory-graphrag' },
+    timeLimitSec: 180,
+    keyPoints: [
+      'Dùng `Map` keyed by `item.key` để đạt độ phức tạp O(N + M) khi gộp hai danh sách.',
+      'So sánh `updatedAt` (timestamp hoặc ISO string) để quyết định ghi đè.',
+      'Sắp xếp kết quả cuối cùng theo `updatedAt` giảm dần và xử lý an toàn mảng rỗng/null.'
+    ],
+    redFlags: [
+      'Dùng vòng lặp lồng nhau O(N*M) để kiểm tra trùng lặp.',
+      'Làm biến đổi (mutate) trực tiếp mảng đầu vào.'
+    ],
+    followUps: [
+      'Nếu hai bản ghi có `updatedAt` bằng nhau, bạn xử lý tie-breaking thế nào?',
+      'Làm sao giới hạn chỉ giữ lại top K memories quan trọng nhất?'
+    ],
+    sampleFramework: 'Map by Key (Keep Newer updatedAt) -> Convert to Array -> Sort Descending.'
+  },
+  {
+    id: 'ai-38',
+    role: 'ai-engineering',
+    level: 'senior',
+    round: 'Technical',
+    questionVi: 'Reasoning Models (như o1/o3, DeepSeek-R1, Claude Extended Thinking) khác gì với các LLM thông thường? Khi nào KHÔNG nên dùng Reasoning Model?',
+    questionEn: 'How do Reasoning Models (e.g., o1/o3, DeepSeek-R1, Claude Extended Thinking) differ from standard LLMs? When should you NOT use a Reasoning Model?',
+    topicRef: { trackId: 'ai-engineering', slug: 'reasoning-models-prompt-caching' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Reasoning Models sử dụng Test-time Compute: sinh ra chuỗi suy nghĩ nội bộ (Chain-of-Thought ẩn/tường minh) để tự kiểm chứng và lập kế hoạch trước khi trả lời.',
+      'Rất mạnh ở bài toán toán học, code phức tạp, phân tích logic nhiều ràng buộc hoặc lập kế hoạch.',
+      'KHÔNG nên dùng cho các tác vụ cần latency thấp (realtime voice/autocomplete), phân loại đơn giản, hoặc trích xuất dữ liệu cấu trúc thuần túy vì tốn thời gian (TTFT chậm) và chi phí output token cao.'
+    ],
+    redFlags: [
+      'Dùng Reasoning Model cho mọi endpoint trong app, làm latency tăng từ 500ms lên 15 giây.',
+      'Vẫn viết prompt ép "Think step by step" dài dòng cho Reasoning Model (thường không cần thiết và đôi khi làm giảm hiệu quả).'
+    ],
+    followUps: [
+      'Làm sao thiết kế kiến trúc Router để điều phối request đơn giản sang model nhỏ và request khó sang Reasoning Model?',
+      'Kiểm soát ngân sách token suy nghĩ (`reasoning_effort` / `thinking_budget`) như thế nào?'
+    ],
+    sampleFramework: '1. Test-Time Compute -> 2. High-Complexity Fit -> 3. Latency/Cost Trade-offs & Model Routing.'
+  },
+  {
+    id: 'ai-39',
+    role: 'ai-engineering',
+    level: 'mid',
+    round: 'Technical',
+    questionVi: 'Prompt Caching hoạt động dựa trên nguyên lý nào? Bạn phải sắp xếp cấu trúc Prompt ra sao để tối đa hóa Cache Hit Rate?',
+    questionEn: 'How does Prompt Caching work? How must you structure your Prompt to maximize the Cache Hit Rate?',
+    topicRef: { trackId: 'ai-engineering', slug: 'reasoning-models-prompt-caching' },
+    timeLimitSec: 210,
+    keyPoints: [
+      'Prompt Caching lưu lại KV-cache của phần tiền tố (prefix) tĩnh giống hệt nhau giữa các request, giúp giảm mạnh chi phí input token (thường giảm 50-90%) và giảm Time-To-First-Token (TTFT).',
+      'Nguyên tắc vàng: đặt toàn bộ nội dung tĩnh ở ĐẦU prompt (System Instructions -> Tool Definitions -> Tài liệu/Few-shot cố định), và đẩy phần động (User Query, Timestamp, Session Context) xuống CUỐI cùng.',
+      'Chỉ cần thay đổi 1 ký tự ở đầu prompt (ví dụ chèn `current_time` vào System Prompt) sẽ làm mất hiệu lực cache toàn bộ phần phía sau.'
+    ],
+    redFlags: [
+      'Chèn `Date.now()` hoặc `user_name` lên dòng đầu tiên của System Prompt.',
+      'Thay đổi thứ tự danh sách Tools ngẫu nhiên giữa các lần gọi API.'
+    ],
+    followUps: [
+      'Trong vòng lặp Multi-turn Agent (gọi tool nhiều bước), bạn đặt breakpoint cache ở đâu để tiết kiệm nhất?',
+      'TTL của Prompt Cache thường kéo dài bao lâu và khi nào cache bị evict?'
+    ],
+    sampleFramework: '1. Prefix KV-Cache Mechanism -> 2. Static-First, Dynamic-Last Ordering -> 3. Deterministic Tool & Context Placement.'
+  },
+  {
+    id: 'ai-40',
+    role: 'ai-engineering',
+    level: 'mid',
+    round: 'Technical',
+    questionVi: 'Làm sao thiết kế hệ thống Model Routing & Fallback để vừa tối ưu chi phí vừa đảm bảo độ sẵn sàng khi một nhà cung cấp LLM gặp sự cố?',
+    questionEn: 'How do you design a Model Routing & Fallback system to optimize both cost and availability when an LLM provider experiences an outage?',
+    topicRef: { trackId: 'ai-engineering', slug: 'reasoning-models-prompt-caching' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Dùng AI Gateway thống nhất interface giữa các provider (OpenAI, Anthropic, Gemini) để dễ dàng chuyển đổi khi gặp lỗi 429/5xx hoặc timeout.',
+      'Routing theo độ phức tạp: classifier nhẹ hoặc rule-based đẩy tác vụ dễ sang model nhỏ/rẻ, tác vụ khó sang flagship/reasoning model.',
+      'Fallback cần có Circuit Breaker (tránh gọi liên tục vào provider đang chết) và giữ tương thích định dạng Structured Output giữa model chính và model dự phòng.'
+    ],
+    redFlags: [
+      'Hardcode SDK của duy nhất 1 nhà cung cấp vào khắp nơi trong business logic.',
+      'Fallback sang model yếu hơn cho tác vụ đòi hỏi JSON schema phức tạp mà không test lại độ tương thích.'
+    ],
+    followUps: [
+      'Làm sao đánh giá chất lượng (Eval) khi chuyển đổi qua lại giữa các model khác nhau?',
+      'Chiến lược Retry với Exponential Backoff + Jitter khác gì với việc chuyển ngay sang Fallback Provider?'
+    ],
+    sampleFramework: '1. Unified Gateway -> 2. Complexity-Based Routing -> 3. Circuit Breaker & Schema-Safe Fallback.'
+  }
 ];

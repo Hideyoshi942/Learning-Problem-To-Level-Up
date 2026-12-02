@@ -99,7 +99,7 @@ export default function TrackPage() {
                     <h3 className={styles.topicTitle}>{topic.title}</h3>
                     <p className={styles.topicDesc}>{topic.description?.slice(0, 96)}…</p>
                     <div className={styles.topicMeta}>
-                      <span className={styles.conceptCount}>{topic.conceptNames?.length ?? 0} khái niệm</span>
+                      <span className={styles.conceptCount}>{topic.conceptCount ?? topic.conceptNames?.length ?? 0} khái niệm</span>
                       {topic.demoCount > 0 && <span className={styles.demoCount}>{topic.demoCount} demo</span>}
                       <span className={styles.goLink}>Học ngay →</span>
                     </div>

@@ -217,4 +217,79 @@ const client = new ClientWithCache(dir);
       explain: 'Cross-shard query cần dữ liệu từ nhiều shard nên phải query tất cả shard song song rồi merge, chi phí tăng theo số lượng shard.',
     },
   ],
+  codingChallenges: [
+    {
+      id: 'shard-router-balance',
+      title: 'Deterministic Shard Router & Skew Analyzer',
+      task: 'Deterministically assign each key in keys to one of shardCount shards using a polynomial char-code hash (h = (h * 31 + charCode) >>> 0, shard = h % shardCount). Return { counts, skewRatio } where counts is an array of length shardCount and skewRatio is maxCount / minCount (or 0 if minCount is 0, rounded to 2 decimals).',
+      fnName: 'assignShardsAndSkew',
+      starterCode: `function assignShardsAndSkew(keys, shardCount) {
+  // TODO: hash each key to a shard and compute counts & skewRatio
+  return { counts: new Array(shardCount).fill(0), skewRatio: 0 };
+}`,
+      solution: `function assignShardsAndSkew(keys, shardCount) {
+  const counts = new Array(shardCount).fill(0);
+  for (const key of keys) {
+    let h = 0;
+    for (let i = 0; i < key.length; i++) {
+      h = (Math.imul(h, 31) + key.charCodeAt(i)) >>> 0;
+    }
+    counts[h % shardCount]++;
+  }
+  const max = Math.max(...counts);
+  const min = Math.min(...counts);
+  const skewRatio = min === 0 ? 0 : Math.round((max / min) * 100) / 100;
+  return { counts, skewRatio };
+}`,
+      hint: 'Use a 31-multiplier polynomial hash with unsigned 32-bit shift (>>> 0) so shard indices are non-negative.',
+      testCases: [
+        { name: 'Balanced 3 shards', args: [['u1', 'u2', 'u3', 'u4', 'u5', 'u6'], 3], expected: { counts: [2, 2, 2], skewRatio: 1 } },
+        { name: 'Empty shard yields skewRatio 0', args: [['a', 'd'], 3], expected: { counts: [0, 2, 0], skewRatio: 0 } },
+        { name: 'Uneven distribution computes max/min', args: [['k1', 'k2', 'k3', 'k4', 'k5'], 2], expected: { counts: [3, 2], skewRatio: 1.5 } },
+      ],
+      java: {
+        starterCode: `import java.util.*;
+
+public class ShardRouter {
+    public static int[] assignShards(List<String> keys, int shardCount) {
+        // TODO: return counts per shard
+        return new int[shardCount];
+    }
+}`,
+        solution: `import java.util.*;
+
+public class ShardRouter {
+    public static int[] assignShards(List<String> keys, int shardCount) {
+        int[] counts = new int[shardCount];
+        for (String key : keys) {
+            long h = 0;
+            for (int i = 0; i < key.length(); i++) {
+                h = (h * 31 + key.charAt(i)) & 0xFFFFFFFFL;
+            }
+            counts[(int) (h % shardCount)]++;
+        }
+        return counts;
+    }
+}`,
+        checks: {
+          mustContain: [
+            { pattern: 'assignShards', label: 'Defines assignShards method' },
+            { pattern: 'shardCount', label: 'Uses shardCount modulo' },
+            { pattern: 'charAt', label: 'Hashes key characters' },
+          ],
+        },
+        junitTest: `import org.junit.jupiter.api.Test;
+import java.util.List;
+import static org.junit.jupiter.api.Assertions.*;
+
+public class ShardRouterTest {
+    @Test
+    void testAssignShards() {
+        assertArrayEquals(new int[]{2, 2, 2}, ShardRouter.assignShards(List.of("u1", "u2", "u3", "u4", "u5", "u6"), 3));
+        assertArrayEquals(new int[]{0, 2, 0}, ShardRouter.assignShards(List.of("a", "d"), 3));
+    }
+}`,
+      },
+    },
+  ],
 }

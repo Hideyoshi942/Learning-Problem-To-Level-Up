@@ -206,4 +206,77 @@ replicate("SET y=20", [1, 0, 0, 0]);`,
       explain: "Vì bầu leader và commit đều cần majority, phe thiểu số không đủ quorum nên không thể có leader hợp lệ và không ghi được, do đó không bao giờ tồn tại 2 leader mâu thuẫn.",
     },
   ],
+  codingChallenges: [
+    {
+      id: "quorum-rw-overlap",
+      title: "Quorum R/W Overlap Validator",
+      task: "Viết hàm evaluateQuorum(n, r, w, healthyNodes) kiểm tra cấu hình quorum: strictOverlap = (r + w > n), canRead = (healthyNodes >= r), canWrite = (healthyNodes >= w), và valid = strictOverlap && canRead && canWrite. Trả về object { strictOverlap, canRead, canWrite, valid }.",
+      fnName: "evaluateQuorum",
+      starterCode: `function evaluateQuorum(n, r, w, healthyNodes) {
+  return { strictOverlap: false, canRead: false, canWrite: false, valid: false };
+}`,
+      solution: `function evaluateQuorum(n, r, w, healthyNodes) {
+  const strictOverlap = r + w > n;
+  const canRead = healthyNodes >= r;
+  const canWrite = healthyNodes >= w;
+  return {
+    strictOverlap,
+    canRead,
+    canWrite,
+    valid: strictOverlap && canRead && canWrite,
+  };
+}`,
+      hint: "Điều kiện giao nhau chặt của quorum là r + w > n. Ngoài ra số node khỏe mạnh (healthyNodes) phải đủ cho cả r và w.",
+      testCases: [
+        {
+          name: "Valid quorum with healthy majority",
+          args: [5, 3, 3, 4],
+          expected: { strictOverlap: true, canRead: true, canWrite: true, valid: true },
+        },
+        {
+          name: "Invalid when r + w <= n",
+          args: [5, 2, 3, 5],
+          expected: { strictOverlap: false, canRead: true, canWrite: true, valid: false },
+        },
+        {
+          name: "Invalid when healthyNodes < w",
+          args: [5, 2, 4, 3],
+          expected: { strictOverlap: true, canRead: true, canWrite: false, valid: false },
+        },
+      ],
+      java: {
+        starterCode: `public class QuorumEvaluator {
+  public static boolean evaluateQuorum(int n, int r, int w, int healthyNodes) {
+    return false;
+  }
+}`,
+        solution: `public class QuorumEvaluator {
+  public static boolean evaluateQuorum(int n, int r, int w, int healthyNodes) {
+    boolean strictOverlap = r + w > n;
+    boolean canRead = healthyNodes >= r;
+    boolean canWrite = healthyNodes >= w;
+    return strictOverlap && canRead && canWrite;
+  }
+}`,
+        checks: {
+          mustContain: [
+            { pattern: "evaluateQuorum", label: "Khai báo phương thức evaluateQuorum" },
+            { pattern: "strictOverlap", label: "Kiểm tra điều kiện r + w > n" },
+            { pattern: "healthyNodes", label: "Kiểm tra số node khỏe mạnh" },
+          ],
+        },
+        junitTest: `import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class QuorumEvaluatorTest {
+  @Test
+  void testQuorumOverlap() {
+    assertTrue(QuorumEvaluator.evaluateQuorum(5, 3, 3, 4));
+    assertFalse(QuorumEvaluator.evaluateQuorum(5, 2, 3, 5));
+    assertFalse(QuorumEvaluator.evaluateQuorum(5, 2, 4, 3));
+  }
+}`,
+      },
+    },
+  ],
 }

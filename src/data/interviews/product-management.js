@@ -668,4 +668,148 @@ export default [
     ],
     sampleFramework: 'Discoverability vs Value -> Segment 4% Users -> Iterate or Sunset',
   },
+  {
+    id: 'pm-31',
+    role: 'product-management',
+    level: 'mid',
+    round: 'Product Strategy',
+    questionVi: 'Khi thiết kế bảng giá (Pricing & Packaging) cho một sản phẩm B2B SaaS, bạn chọn Value Metric như thế nào (ví dụ: theo số ghế/seat, theo dung lượng sử dụng, hay theo tính năng)?',
+    questionEn: 'When designing Pricing & Packaging for a B2B SaaS product, how do you choose the right Value Metric (e.g., per-seat, usage-based, or feature-tiered)?',
+    topicRef: { trackId: 'product-management', slug: 'gtm-pricing-packaging' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Value Metric tốt phải gắn trực tiếp với giá trị khách hàng nhận được, dễ hiểu, và tăng trưởng tự nhiên theo quy mô sử dụng của khách hàng (Net Dollar Retention).',
+      'Per-seat phù hợp khi giá trị tăng theo số người cộng tác (Slack, Figma), nhưng có thể cản trở việc lan tỏa nếu khách hàng ngại mua thêm tài khoản.',
+      'Usage-based phù hợp cho hạ tầng/API/AI, giúp giảm rào cản gia nhập ban đầu nhưng cần cơ chế dự báo/giới hạn chi phí để khách hàng không bị sốc hóa đơn.'
+    ],
+    redFlags: [
+      'Copy y nguyên bảng giá của đối thủ mà không kiểm chứng willingness-to-pay của phân khúc khách hàng mình.',
+      'Tạo ra quá nhiều gói (5-6 tiers) gây rối cho người mua (Paradox of Choice).'
+    ],
+    followUps: [
+      'Làm sao áp dụng phương pháp Van Westendorp Price Sensitivity Meter để khảo sát mức giá hợp lý?',
+      'Khi tăng giá sản phẩm, bạn xử lý với nhóm khách hàng cũ (Grandfathering) như thế nào?'
+    ],
+    sampleFramework: '1. Align with Customer Value -> 2. Seat vs Usage Trade-offs -> 3. Clear 3-Tier Packaging & Expansion.'
+  },
+  {
+    id: 'pm-32',
+    role: 'product-management',
+    level: 'senior',
+    round: 'Case',
+    questionVi: 'Sản phẩm của bạn đang có gói Freemium nhưng tỷ lệ chuyển đổi sang trả phí (Free-to-Paid) chỉ đạt 0.8%. Bạn sẽ chẩn đoán và cải thiện như thế nào?',
+    questionEn: 'Your product has a Freemium tier, but the Free-to-Paid conversion rate is only 0.8%. How would you diagnose and improve it?',
+    topicRef: { trackId: 'product-management', slug: 'gtm-pricing-packaging' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Kiểm tra xem gói Free có đang "quá hào phóng" không (giải quyết hết mọi nhu cầu khiến user không có động lực nâng cấp) hay sản phẩm chưa tạo được "Aha! moment" trước khi chạm paywall.',
+      'Phân tích hành vi nhóm đã trả phí: họ chạm giới hạn nào trước khi nâng cấp? Đặt paywall đúng vào thời điểm user đã thấy giá trị (Usage limit hoặc Team collaboration).',
+      'Thử nghiệm A/B testing Reverse Trial (cho dùng thử Pro 14 ngày rồi hạ xuống Free) để tăng nhận thức về giá trị gói trả phí.'
+    ],
+    redFlags: [
+      'Khóa hết các tính năng cốt lõi ngay từ ngày đầu khiến user bỏ đi trước khi kịp hiểu sản phẩm.',
+      'Chỉ tập trung gửi email spam giảm giá mà không sửa lại cấu trúc giá trị giữa các gói.'
+    ],
+    followUps: [
+      'Khi nào nên bỏ hẳn Freemium để chuyển sang Free Trial (có hoặc không cần thẻ tín dụng)?',
+      'Chỉ số CAC Payback Period ảnh hưởng thế nào đến quyết định giữ hay bỏ gói Free?'
+    ],
+    sampleFramework: '1. Diagnose Paywall Placement vs Value -> 2. Reverse Trial / Usage Gates -> 3. Measure Conversion & Retention.'
+  },
+  {
+    id: 'pm-33',
+    role: 'product-management',
+    level: 'mid',
+    round: 'Product Strategy',
+    questionVi: 'Bạn chuẩn bị ra mắt một tính năng AI mới cho khách hàng doanh nghiệp. Kế hoạch Go-To-Market (GTM) của bạn gồm những bước nào?',
+    questionEn: 'You are about to launch a new AI feature for enterprise customers. What are the key steps in your Go-To-Market (GTM) plan?',
+    topicRef: { trackId: 'product-management', slug: 'gtm-pricing-packaging' },
+    timeLimitSec: 270,
+    keyPoints: [
+      'Xác định ICP (Ideal Customer Profile) và thông điệp định vị (Positioning): tập trung vào ROI/bài toán giải quyết được thay vì chỉ quảng cáo công nghệ AI.',
+      'Triển khai theo từng giai đoạn: Design Partners / Closed Beta (thu thập feedback, đo độ chính xác) -> General Availability (GA).',
+      'Chuẩn bị Enablement cho Sales/CS (battlecards, demo script, FAQ về bảo mật dữ liệu/AI) và thiết lập chỉ số đo lường sau launch (Adoption, Retention, Support tickets).'
+    ],
+    redFlags: [
+      'Ra mắt ồ ạt cho toàn bộ khách hàng Enterprise cùng lúc khi chưa kiểm chứng độ ổn định và chi phí token.',
+      'Quên đào tạo đội Sales và Customer Success trước ngày công bố.'
+    ],
+    followUps: [
+      'Làm sao xử lý lo ngại của khách hàng Enterprise về việc dữ liệu của họ bị dùng để train lại model?',
+      'Nếu sau 2 tuần launch, Sales không bán được tính năng này, bạn kiểm tra khâu nào đầu tiên?'
+    ],
+    sampleFramework: '1. ICP & Value Positioning -> 2. Phased Rollout (Beta -> GA) -> 3. Sales Enablement & Success Metrics.'
+  },
+  {
+    id: 'pm-34',
+    role: 'product-management',
+    level: 'senior',
+    round: 'Product Strategy',
+    questionVi: 'Làm sao xây dựng lợi thế cạnh tranh bền vững (Product Moat) cho một sản phẩm phần mềm trong kỷ nguyên AI khi mà tính năng dễ dàng bị đối thủ sao chép?',
+    questionEn: 'How do you build a sustainable Product Moat for a software product in the AI era when features can be easily copied by competitors?',
+    topicRef: { trackId: 'product-management', slug: 'product-strategy-moats-okrs' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Không dựa vào việc gọi LLM API đơn thuần; tập trung vào Proprietary Data Flywheel (dữ liệu độc quyền từ hành vi người dùng giúp sản phẩm ngày càng thông minh hơn).',
+      'Deep Workflow Integration & Switching Costs: tích hợp sâu vào hệ thống dữ liệu và quy trình vận hành hàng ngày của doanh nghiệp.',
+      'Network Effects (hiệu ứng mạng lưới) hoặc Distribution advantage (tệp khách hàng sẵn có).'
+    ],
+    redFlags: [
+      'Cho rằng "UI đẹp hơn" hoặc "Prompt hay hơn" là một lợi thế cạnh tranh dài hạn.',
+      'Không phân biệt được tính năng (feature) và nền tảng/hệ sinh thái (moat).'
+    ],
+    followUps: [
+      'Lấy ví dụ một sản phẩm bạn biết có Data Flywheel thực sự hiệu quả?',
+      'Khi đối thủ lớn (incumbent) tích hợp tính năng tương tự miễn phí vào bộ sản phẩm của họ, startup nên phản ứng thế nào?'
+    ],
+    sampleFramework: '1. Proprietary Data Flywheel -> 2. Workflow Embedding (Switching Costs) -> 3. Network Effects & Distribution.'
+  },
+  {
+    id: 'pm-35',
+    role: 'product-management',
+    level: 'mid',
+    round: 'Product Strategy',
+    questionVi: 'Làm sao viết OKRs cho team Product sao cho tập trung vào Outcome (kết quả tạo ra giá trị) thay vì Output (số lượng tính năng làm xong)?',
+    questionEn: 'How do you write Product OKRs that focus on Outcomes (value created) rather than Outputs (number of features shipped)?',
+    topicRef: { trackId: 'product-management', slug: 'product-strategy-moats-okrs' },
+    timeLimitSec: 210,
+    keyPoints: [
+      'Objective mang tính định hướng truyền cảm hứng (ví dụ: "Giúp người dùng mới đạt giá trị ngay trong ngày đầu tiên").',
+      'Key Results phải là chỉ số đo lường sự thay đổi hành vi người dùng hoặc kết quả kinh doanh (ví dụ: "Tăng tỷ lệ kích hoạt Day-1 từ 25% lên 40%"), KHÔNG phải "Ra mắt tính năng Onboarding mới".',
+      'Kết hợp thêm Health/Guardrail Metrics (ví dụ: không làm tăng tỷ lệ hủy gói hoặc thời gian tải trang) để tránh tối ưu lệch lạc.'
+    ],
+    redFlags: [
+      'Key Results chỉ là danh sách to-do list các tính năng cần code xong trong quý.',
+      'Đặt quá nhiều Objectives (5-7 cái) khiến team bị phân tán nguồn lực.'
+    ],
+    followUps: [
+      'Nếu cuối quý team đã ship tính năng đúng hạn nhưng Key Result không đạt, bạn đánh giá và rút kinh nghiệm thế nào?',
+      'Làm sao căn chỉnh (align) OKR giữa team Product, Engineering và Marketing?'
+    ],
+    sampleFramework: '1. Inspiring Objective -> 2. Behavior/Business Outcome KRs -> 3. Guardrail Metrics.'
+  },
+  {
+    id: 'pm-36',
+    role: 'product-management',
+    level: 'senior',
+    round: 'Product Strategy',
+    questionVi: 'Khi đối mặt với áp lực từ Sales muốn làm một tính năng riêng cho 1 khách hàng lớn, trong khi Roadmap chiến lược đang đi hướng khác, bạn xử lý thế nào?',
+    questionEn: 'When Sales pressures you to build a custom feature for one large enterprise prospect while your strategic Roadmap points elsewhere, how do you handle it?',
+    topicRef: { trackId: 'product-management', slug: 'product-strategy-moats-okrs' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Đào sâu vào vấn đề gốc rễ (underlying problem) của khách hàng đó thay vì nhận nguyên yêu cầu giải pháp từ Sales.',
+      'Đánh giá tính phổ quát: tính năng này có phục vụ được cho nhiều khách hàng khác trong phân khúc mục tiêu không, hay chỉ là one-off?',
+      'Đưa ra quyết định minh bạch dựa trên dữ liệu (Opportunity Cost): có thể giải quyết tạm bằng workaround/API, hoặc đưa vào roadmap nếu khách hàng đồng ý đồng tài trợ/cam kết hợp đồng dài hạn.'
+    ],
+    redFlags: [
+      'Từ chối thẳng thừng Sales mà không giải thích chi phí cơ hội, gây xung đột nội bộ.',
+      'Chiều theo mọi yêu cầu custom của khách hàng lớn, biến sản phẩm SaaS thành phần mềm gia công (agency).'
+    ],
+    followUps: [
+      'Bạn dùng khung đánh giá nào để so sánh giá trị của hợp đồng lớn đó với chi phí bảo trì dài hạn?',
+      'Làm sao giữ mối quan hệ tốt với đội Sales khi phải nói "Không"?'
+    ],
+    sampleFramework: '1. Uncover Root Problem -> 2. Assess Market Generalizability -> 3. Communicate Opportunity Cost & Alternatives.'
+  }
 ];

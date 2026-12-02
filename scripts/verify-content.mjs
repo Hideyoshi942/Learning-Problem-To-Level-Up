@@ -44,6 +44,7 @@ function runSyncVm(code) {
     Boolean,
     RegExp,
     Error,
+    URL,
     parseInt,
     parseFloat,
     isNaN,
@@ -73,6 +74,7 @@ function runCodingSuiteVm(code, fnName, testCases) {
     Boolean,
     RegExp,
     Error,
+    URL,
     parseInt,
     parseFloat,
   }
@@ -110,11 +112,11 @@ async function main() {
 
   const catalogPath = resolve(DATA_DIR, 'generated', 'catalog.json')
   const catalogSizeKb = statSync(catalogPath).size / 1024
-  if (catalogSizeKb >= 150) errors.push(`catalog.json too large: ${catalogSizeKb.toFixed(1)} KB (>= 150 KB)`)
+  if (catalogSizeKb >= 160) errors.push(`catalog.json too large: ${catalogSizeKb.toFixed(1)} KB (>= 160 KB)`)
   const catalog = JSON.parse(readFileSync(catalogPath, 'utf8'))
 
   if (TRACKS.length !== 6) errors.push(`Expected 6 tracks, got ${TRACKS.length}`)
-  if (TOPIC_MANIFEST.length !== 94) errors.push(`Expected 94 topics in manifest, got ${TOPIC_MANIFEST.length}`)
+  if (TOPIC_MANIFEST.length !== 120) errors.push(`Expected 120 topics in manifest, got ${TOPIC_MANIFEST.length}`)
 
   for (const tr of TRACKS) {
     const deckPath = resolve(DATA_DIR, 'generated', 'decks', `${tr.id}.json`)
@@ -229,9 +231,19 @@ async function main() {
         }
       }
     }
+
+    const practiceCount =
+      (t.codingChallenges?.length || 0) +
+      (t.exercises?.length || 0) +
+      (t.challenge ? 1 : 0) +
+      (t.caseStudy ? 1 : 0)
+    if (practiceCount < 1) {
+      errors.push(`${key}: missing practice item (coding/debug/design/caseStudy)`)
+    }
   }
 
   const seenQIds = new Set()
+  const coveredInterviewTopics = new Set()
   let totalInterviewQs = 0
   for (const [trackId, loader] of Object.entries(INTERVIEW_MANIFEST)) {
     const mod = await loader()
@@ -248,13 +260,25 @@ async function main() {
       if (q.topicRef) {
         const refKey = `${q.topicRef.trackId}:${q.topicRef.slug}`
         if (!seenKeys.has(refKey)) errors.push(`Interview ${q.id}: invalid topicRef ${refKey}`)
+        else coveredInterviewTopics.add(refKey)
       }
     }
     if (list.length === 0) errors.push(`Interview bank ${trackId} is empty`)
   }
 
-  if (catalog.totalTopics !== 94) errors.push(`catalog.totalTopics=${catalog.totalTopics} !== 94`)
-  if (totalInterviewQs < 215) errors.push(`totalInterviewQs=${totalInterviewQs} < 215`)
+  for (const key of seenKeys) {
+    if (!coveredInterviewTopics.has(key)) {
+      errors.push(`${key}: missing linked interview question`)
+    }
+  }
+
+  if (catalog.totalTopics !== 120) errors.push(`catalog.totalTopics=${catalog.totalTopics} !== 120`)
+  if (totalInterviewQs < 310) errors.push(`totalInterviewQs=${totalInterviewQs} < 310`)
+  const interviewSummaryPath = resolve(DATA_DIR, 'generated', 'interview-summary.json')
+  const interviewSummaryList = JSON.parse(readFileSync(interviewSummaryPath, 'utf8'))
+  if (interviewSummaryList.length !== totalInterviewQs) {
+    errors.push(`interview-summary.json length=${interviewSummaryList.length} !== ${totalInterviewQs}`)
+  }
 
   if (errors.length > 0) {
     console.error(`[verify-content] FAILED with ${errors.length} error(s):`)

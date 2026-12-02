@@ -99,8 +99,9 @@ async function main() {
       order: entry.order,
       title: t.title,
       emoji: t.emoji || '📘',
-      description: t.description.slice(0, 75),
-      conceptNames: conceptNames.slice(0, 3),
+      description: t.description.slice(0, 95),
+      conceptCount: concepts.length,
+      conceptNames,
       quizCount: quiz.length,
       demoCount: demos.length,
       exerciseCount: exercises.length,
@@ -174,7 +175,8 @@ async function main() {
         role: q.role,
         level: q.level,
         round: q.round,
-        questionVi: q.questionVi,
+        questionVi: q.questionVi.slice(0, 115),
+        questionEn: q.questionEn.slice(0, 115),
         topicRef: q.topicRef || null,
       })
     }
@@ -195,10 +197,10 @@ async function main() {
     trackSummaries,
     topics,
     practiceItems,
-    interviewSummary,
   }
 
   writeFileSync(resolve(OUT_DIR, 'catalog.json'), JSON.stringify(catalog))
+  writeFileSync(resolve(OUT_DIR, 'interview-summary.json'), JSON.stringify(interviewSummary))
   for (const [trackId, deck] of Object.entries(decksByTrack)) {
     writeFileSync(resolve(DECKS_DIR, `${trackId}.json`), JSON.stringify(deck))
   }

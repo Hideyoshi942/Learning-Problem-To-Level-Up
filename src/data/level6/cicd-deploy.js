@@ -236,4 +236,86 @@ jobs:
       explain: "Feature flag cho phép release hoặc kill tính năng lúc runtime qua config (kill switch, gradual rollout, A/B test) mà không phải deploy lại code.",
     },
   ],
+  codingChallenges: [
+    {
+      id: "cicd-canary-gate",
+      title: "Canary Deployment SLO Gate",
+      task: "Viết hàm evaluateCanaryGate(metrics, thresholds) đánh giá { errorRatePct, p99Ms, sampleCount } so với { maxErrorRatePct, maxP99Ms, minSamples } để trả về 'ROLLBACK' | 'HOLD' | 'PROMOTE'.",
+      fnName: "evaluateCanaryGate",
+      starterCode: `function evaluateCanaryGate(metrics, thresholds) {
+  // TODO: trả về 'HOLD' nếu chưa đủ sampleCount, 'ROLLBACK' nếu vượt ngưỡng SLO, ngược lại 'PROMOTE'
+  return "HOLD";
+}`,
+      solution: `function evaluateCanaryGate(metrics, thresholds) {
+  if (metrics.sampleCount < thresholds.minSamples) {
+    return "HOLD";
+  }
+  if (metrics.errorRatePct > thresholds.maxErrorRatePct || metrics.p99Ms > thresholds.maxP99Ms) {
+    return "ROLLBACK";
+  }
+  return "PROMOTE";
+}`,
+      hint: "Kiểm tra sampleCount < minSamples trước để trả về 'HOLD'; sau đó kiểm tra vượt maxErrorRatePct hoặc maxP99Ms để 'ROLLBACK'; đạt cả hai thì 'PROMOTE'.",
+      testCases: [
+        {
+          name: "Insufficient samples returns HOLD",
+          args: [{ errorRatePct: 0.1, p99Ms: 120, sampleCount: 50 }, { maxErrorRatePct: 1.0, maxP99Ms: 300, minSamples: 100 }],
+          expected: "HOLD",
+        },
+        {
+          name: "Error rate breach returns ROLLBACK",
+          args: [{ errorRatePct: 2.5, p99Ms: 120, sampleCount: 200 }, { maxErrorRatePct: 1.0, maxP99Ms: 300, minSamples: 100 }],
+          expected: "ROLLBACK",
+        },
+        {
+          name: "Latency breach returns ROLLBACK",
+          args: [{ errorRatePct: 0.2, p99Ms: 450, sampleCount: 200 }, { maxErrorRatePct: 1.0, maxP99Ms: 300, minSamples: 100 }],
+          expected: "ROLLBACK",
+        },
+        {
+          name: "Healthy canary returns PROMOTE",
+          args: [{ errorRatePct: 0.5, p99Ms: 250, sampleCount: 200 }, { maxErrorRatePct: 1.0, maxP99Ms: 300, minSamples: 100 }],
+          expected: "PROMOTE",
+        },
+      ],
+      java: {
+        starterCode: `public class CanaryGate {
+  public static String evaluateCanaryGate(double errorRatePct, int p99Ms, int sampleCount, double maxErrorRatePct, int maxP99Ms, int minSamples) {
+    // TODO: return ROLLBACK, HOLD, or PROMOTE
+    return "HOLD";
+  }
+}`,
+        solution: `public class CanaryGate {
+  public static String evaluateCanaryGate(double errorRatePct, int p99Ms, int sampleCount, double maxErrorRatePct, int maxP99Ms, int minSamples) {
+    if (sampleCount < minSamples) {
+      return "HOLD";
+    }
+    if (errorRatePct > maxErrorRatePct || p99Ms > maxP99Ms) {
+      return "ROLLBACK";
+    }
+    return "PROMOTE";
+  }
+}`,
+        checks: {
+          mustContain: [
+            { pattern: "evaluateCanaryGate", label: "Định nghĩa hàm evaluateCanaryGate" },
+            { pattern: "ROLLBACK", label: "Trả về ROLLBACK khi vượt ngưỡng SLO" },
+            { pattern: "HOLD", label: "Trả về HOLD khi chưa đủ mẫu" },
+            { pattern: "PROMOTE", label: "Trả về PROMOTE khi đạt chuẩn" },
+          ],
+        },
+        junitTest: `import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class CanaryGateTest {
+  @Test
+  void evaluatesCanaryMetrics() {
+    assertEquals("HOLD", CanaryGate.evaluateCanaryGate(0.1, 100, 50, 1.0, 300, 100));
+    assertEquals("ROLLBACK", CanaryGate.evaluateCanaryGate(2.0, 100, 200, 1.0, 300, 100));
+    assertEquals("PROMOTE", CanaryGate.evaluateCanaryGate(0.5, 250, 200, 1.0, 300, 100));
+  }
+}`,
+      },
+    },
+  ],
 }

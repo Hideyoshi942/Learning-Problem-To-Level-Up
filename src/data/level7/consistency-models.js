@@ -214,4 +214,100 @@ console.log("Sau khi replica sync xong  -> doc replica: " + readReplica()
       explain: "Linearizability bảo đảm recency (real-time order) trên một object; Serializability bảo đảm isolation cho nhiều transaction tương đương chạy tuần tự theo một thứ tự nào đó.",
     },
   ],
+  codingChallenges: [
+    {
+      id: "vector-clock-compare",
+      title: "Vector Clock Comparator",
+      task: "Viết hàm compareVectorClocks(a, b) so sánh hai vector clock dạng mảng số nguyên cùng độ dài. Trả về 'EQUAL' nếu mọi phần tử bằng nhau, 'BEFORE' nếu a <= b ở mọi vị trí và nhỏ hơn ít nhất 1 vị trí, 'AFTER' nếu a >= b ở mọi vị trí và lớn hơn ít nhất 1 vị trí, hoặc 'CONCURRENT' nếu không bên nào áp đảo bên kia.",
+      fnName: "compareVectorClocks",
+      starterCode: `function compareVectorClocks(a, b) {
+  return "CONCURRENT";
+}`,
+      solution: `function compareVectorClocks(a, b) {
+  let aLess = false;
+  let bLess = false;
+
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] < b[i]) {
+      aLess = true;
+    } else if (a[i] > b[i]) {
+      bLess = true;
+    }
+  }
+
+  if (!aLess && !bLess) return "EQUAL";
+  if (aLess && !bLess) return "BEFORE";
+  if (!aLess && bLess) return "AFTER";
+  return "CONCURRENT";
+}`,
+      hint: "Duyệt qua từng vị trí i: theo dõi 2 cờ aLess (có a[i] < b[i]) và bLess (có a[i] > b[i]).",
+      testCases: [
+        {
+          name: "Equal vector clocks",
+          args: [[2, 1, 0], [2, 1, 0]],
+          expected: "EQUAL",
+        },
+        {
+          name: "a happens-before b",
+          args: [[1, 1, 0], [2, 1, 0]],
+          expected: "BEFORE",
+        },
+        {
+          name: "a happens-after b",
+          args: [[2, 2, 1], [2, 1, 1]],
+          expected: "AFTER",
+        },
+        {
+          name: "Concurrent vector clocks",
+          args: [[2, 1], [1, 2]],
+          expected: "CONCURRENT",
+        },
+      ],
+      java: {
+        starterCode: `public class VectorClock {
+  public static String compareVectorClocks(int[] a, int[] b) {
+    return "CONCURRENT";
+  }
+}`,
+        solution: `public class VectorClock {
+  public static String compareVectorClocks(int[] a, int[] b) {
+    boolean aLess = false;
+    boolean bLess = false;
+
+    for (int i = 0; i < a.length; i++) {
+      if (a[i] < b[i]) {
+        aLess = true;
+      } else if (a[i] > b[i]) {
+        bLess = true;
+      }
+    }
+
+    if (!aLess && !bLess) return "EQUAL";
+    if (aLess && !bLess) return "BEFORE";
+    if (!aLess && bLess) return "AFTER";
+    return "CONCURRENT";
+  }
+}`,
+        checks: {
+          mustContain: [
+            { pattern: "compareVectorClocks", label: "Khai báo phương thức compareVectorClocks" },
+            { pattern: "BEFORE", label: "Trả về BEFORE khi a happens-before b" },
+            { pattern: "CONCURRENT", label: "Trả về CONCURRENT khi xung đột" },
+          ],
+        },
+        junitTest: `import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class VectorClockTest {
+  @Test
+  void testCompare() {
+    assertEquals("EQUAL", VectorClock.compareVectorClocks(new int[]{2, 1}, new int[]{2, 1}));
+    assertEquals("BEFORE", VectorClock.compareVectorClocks(new int[]{1, 1}, new int[]{2, 1}));
+    assertEquals("AFTER", VectorClock.compareVectorClocks(new int[]{2, 2}, new int[]{2, 1}));
+    assertEquals("CONCURRENT", VectorClock.compareVectorClocks(new int[]{2, 1}, new int[]{1, 2}));
+  }
+}`,
+      },
+    },
+  ],
 }

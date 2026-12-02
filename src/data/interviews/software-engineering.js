@@ -737,5 +737,389 @@ export default [
     redFlags: ['Dùng quá nhiều jargon kỹ thuật khiến PM không hiểu để ra quyết định.'],
     followUps: ['Cho một ví dụ cụ thể bạn từng giải thích thành công.'],
     sampleFramework: 'Tác động kinh doanh -> Ẩn dụ đơn giản -> Các phương án lựa chọn.'
+  },
+  {
+    id: 'se-37',
+    role: 'Staff / Senior Software Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Khi triển khai ứng dụng trên Kubernetes ở production, bạn thiết kế Probes (liveness, readiness, startup), Resource requests/limits và PodDisruptionBudget (PDB) như thế nào để tránh downtime khi scale hoặc nâng cấp node?',
+    questionEn: 'When running production workloads on Kubernetes, how do you configure Probes (liveness, readiness, startup), resource requests/limits, and PodDisruptionBudget (PDB) to prevent downtime during scaling or node upgrades?',
+    topicRef: { trackId: 'software-engineering', slug: 'kubernetes-orchestration-production' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Startup probe bảo vệ app khởi động chậm; Readiness probe kiểm soát việc nhận traffic từ Service; Liveness probe chỉ restart khi app bị deadlock thực sự (tránh check dependency ngoài trong liveness).',
+      'Đặt CPU/Memory requests sát mức sử dụng thực tế để scheduler phân bổ đúng; cẩn trọng với CPU limits (tránh CPU throttling) và đặt Memory limits bằng Memory requests (Guaranteed QoS) hoặc có biên an toàn chống OOMKill.',
+      'Cấu hình PodDisruptionBudget (minAvailable hoặc maxUnavailable) kết hợp với preStop hook + terminationGracePeriodSeconds để drain connection êm đẹp.'
+    ],
+    redFlags: [
+      'Đưa kiểm tra kết nối Database/Redis vào Liveness probe gây cascading restart toàn bộ pod khi DB chập chờn.',
+      'Không cấu hình PDB hoặc preStop hook khiến rolling update/node drain làm rớt request đang xử lý.'
+    ],
+    followUps: [
+      'Tại sao CPU limit quá thấp lại gây latency spike dù CPU usage trung bình thấp?',
+      'Sự khác biệt giữa HPA dựa trên CPU/Memory và KEDA dựa trên queue depth/custom metrics là gì?'
+    ],
+    sampleFramework: '1. Probes Separation -> 2. QoS & Resource Sizing -> 3. Graceful Shutdown (preStop + PDB).'
+  },
+  {
+    id: 'se-38',
+    role: 'Senior Software Engineer',
+    level: 'Senior',
+    round: 'Debugging',
+    questionVi: 'Một Pod trên Kubernetes liên tục bị `OOMKilled` (Exit Code 137) hoặc `CrashLoopBackOff` chỉ sau vài giờ chạy production. Bạn điều tra và xử lý theo quy trình nào?',
+    questionEn: 'A Kubernetes Pod repeatedly hits `OOMKilled` (Exit Code 137) or `CrashLoopBackOff` after running for a few hours in production. How do you investigate and resolve it?',
+    topicRef: { trackId: 'software-engineering', slug: 'kubernetes-orchestration-production' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Kiểm tra `kubectl describe pod` và `kubectl logs --previous` để xác nhận Exit Code 137 (OOMKilled bởi cgroup) hay lỗi ứng dụng.',
+      'Phân tích memory profile/heap dump của runtime (JVM `-XX:+HeapDumpOnOutOfMemoryError`, Node `--max-old-space-size`, Go `pprof`) để phân biệt memory leak với spike tải hợp lệ.',
+      'Điều chỉnh memory limit/request phù hợp hoặc sửa leak (unbounded cache, goroutine/listener leak), đồng thời cấu hình alert theo tỷ lệ working set memory.'
+    ],
+    redFlags: [
+      'Chỉ tăng Memory limit lên gấp đôi mà không kiểm tra heap dump hay nguyên nhân leak.',
+      'Không phân biệt được JVM/Node heap limit với container cgroup memory limit.'
+    ],
+    followUps: [
+      'Làm sao lấy heap dump từ một pod sắp bị OOMKilled trước khi container bị xóa?',
+      'Container memory working set khác gì với RSS/cache trong cgroup metrics?'
+    ],
+    sampleFramework: '1. Verify Exit Code & Events -> 2. Capture Heap/Memory Profile -> 3. Fix Leak or Align Runtime vs Cgroup Limits.'
+  },
+  {
+    id: 'se-39',
+    role: 'Senior Software Engineer',
+    level: 'Senior',
+    round: 'Architecture',
+    questionVi: 'Làm thế nào để triển khai Zero-Downtime Deployment và Canary Rollout an toàn trên Kubernetes cho một service có lưu lượng lớn?',
+    questionEn: 'How do you implement safe Zero-Downtime Deployment and Canary Rollout on Kubernetes for a high-traffic service?',
+    topicRef: { trackId: 'software-engineering', slug: 'kubernetes-orchestration-production' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'RollingUpdate với `maxUnavailable: 0`, `maxSurge: 1` (hoặc tỷ lệ phù hợp), kết hợp `preStop: sleep 5-10s` để chờ kube-proxy/Ingress cập nhật endpoints.',
+      'Canary Rollout (Argo Rollouts hoặc Istio/Envoy): chia 5% -> 25% -> 50% -> 100% traffic, tự động rollback nếu error rate hoặc p99 latency vượt ngưỡng.',
+      'Đảm bảo backward compatibility cho DB schema và API contract giữa phiên bản cũ và mới đang chạy song song.'
+    ],
+    redFlags: [
+      'Bỏ qua thời gian trễ đồng bộ endpoints của kube-proxy khiến pod nhận SIGTERM vẫn bị gửi request mới.',
+      'Chạy DB migration phá vỡ schema cũ (drop column) trước khi pod cũ tắt hết.'
+    ],
+    followUps: [
+      'Khi nào nên dùng Blue-Green thay vì Canary?',
+      'Nếu canary pod bị lỗi chỉ với một nhóm user cụ thể, bạn định tuyến traffic thế nào để test?'
+    ],
+    sampleFramework: '1. Endpoint Drain (preStop) -> 2. Progressive Traffic Split (Canary) -> 3. Automated Metric-based Rollback.'
+  },
+  {
+    id: 'se-40',
+    role: 'Senior Software Engineer',
+    level: 'Senior',
+    round: 'Performance',
+    questionVi: 'Bạn thiết kế một bài Load Test (k6 / Gatling / JMeter) như thế nào để phản ánh đúng hành vi production, tránh hiện tượng "coordinated omission" và đo đúng p95/p99 latency?',
+    questionEn: 'How do you design a Load Test (k6 / Gatling / JMeter) that accurately reflects production traffic, avoids coordinated omission, and measures true p95/p99 latency?',
+    topicRef: { trackId: 'software-engineering', slug: 'performance-testing-profiling' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Dùng mô hình arrival-rate (constant-arrival-rate / open workload model) thay vì chỉ dùng fixed virtual users (closed model) để tránh coordinated omission khi server chậm lại.',
+      'Phân tích traffic production thực tế: tỷ lệ read/write, think time, phân bố dữ liệu (Zipfian/hot keys thay vì uniform random), và warm-up cache/JIT trước khi đo.',
+      'Theo dõi cả client-side metrics (p95, p99, error rate) lẫn server-side metrics (CPU, GC pause, DB connection pool, thread pool saturation).'
+    ],
+    redFlags: [
+      'Chỉ test một endpoint tĩnh với dữ liệu giả giống hệt nhau (100% cache hit).',
+      'Chỉ nhìn vào Average Latency thay vì p95/p99 và throughput.'
+    ],
+    followUps: [
+      'Sự khác nhau giữa Load Test, Stress Test và Soak/Endurance Test là gì?',
+      'Nếu load generator tự bị nghẽn CPU/network thì kết quả đo bị sai lệch thế nào?'
+    ],
+    sampleFramework: '1. Open Workload Model -> 2. Realistic Data & Mix -> 3. Full-stack Observability (p99 + Saturation).'
+  },
+  {
+    id: 'se-41',
+    role: 'Senior Software Engineer',
+    level: 'Senior',
+    round: 'Debugging',
+    questionVi: 'Ứng dụng production bị tăng p99 latency đột biến mỗi vài phút dù CPU trung bình chỉ 40%. Bạn dùng profiling tools (Flamegraph, CPU/Memory/Lock profiling) như thế nào để tìm nguyên nhân gốc?',
+    questionEn: 'A production application experiences periodic p99 latency spikes even though average CPU is only 40%. How do you use profiling tools (Flamegraphs, CPU/Memory/Lock profiling) to find the root cause?',
+    topicRef: { trackId: 'software-engineering', slug: 'performance-testing-profiling' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Thu thập Continuous Profiling (pprof, async-profiler, Pyroscope) trong lúc spike xảy ra để dựng CPU Flamegraph và Off-CPU/Wall-clock Flamegraph.',
+      'Kiểm tra Stop-The-World GC pauses, Lock/Mutex contention (thread bị block chờ lock), hoặc Thread Pool starvation (CPU thấp nhưng tất cả worker đang chờ I/O).',
+      'Đối chiếu với trace/metrics (DB query plan, external API timeout, noisy neighbor) để xác định điểm nghẽn nằm trong code hay downstream.'
+    ],
+    redFlags: [
+      'Chỉ đọc CPU Flamegraph cho vấn đề I/O blocking hoặc lock contention (nơi thread đang ngủ, không tốn CPU).',
+      'Tắt profiling vì sợ overhead mà không biết modern eBPF/async-profiler có overhead < 1-2%.'
+    ],
+    followUps: [
+      'Cách đọc một Flamegraph: chiều ngang và chiều dọc thể hiện điều gì?',
+      'On-CPU profiling khác gì với Off-CPU profiling?'
+    ],
+    sampleFramework: '1. Capture Continuous Profile -> 2. Check GC / Lock / Off-CPU -> 3. Correlate with Traces -> 4. Verify Fix.'
+  },
+  {
+    id: 'se-42',
+    role: 'Staff Software Engineer',
+    level: 'Staff',
+    round: 'Architecture',
+    questionVi: 'Làm sao bạn phát hiện sớm hiện tượng Performance Regression trong CI/CD trước khi code được merge hoặc deploy lên production?',
+    questionEn: 'How do you catch performance regressions early in CI/CD before code is merged or deployed to production?',
+    topicRef: { trackId: 'software-engineering', slug: 'performance-testing-profiling' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Chạy micro-benchmarks (JMH, Go `testing.B`, Vitest bench) cho các hot-path quan trọng và so sánh với baseline.',
+      'Tích hợp k6 smoke/threshold test trên môi trường staging tách biệt (dedicated runners) để kiểm tra p95 latency và memory allocation per request.',
+      'Kết hợp Canary analysis tự động trên production để so sánh bản mới với bản cũ (Mann-Whitney U test hoặc threshold comparison).'
+    ],
+    redFlags: [
+      'Chạy benchmark hiệu năng trên shared CI runner có noisy neighbor rồi fail build ngẫu nhiên.',
+      'Không có baseline lịch sử nên không biết latency tăng dần qua từng sprint.'
+    ],
+    followUps: [
+      'Làm sao giảm nhiễu (flakiness) khi chạy performance test trong CI?',
+      'Những chỉ số nào ổn định hơn wall-clock time để đo regression (ví dụ: allocations, DB query count)?'
+    ],
+    sampleFramework: '1. Deterministic Micro-benchmarks -> 2. Isolated Staging Load Gate -> 3. Canary Comparison.'
+  },
+  {
+    id: 'se-43',
+    role: 'software-engineering',
+    level: 'mid',
+    round: 'Coding',
+    questionVi: 'Cho một Linked List có thể chứa chu trình (cycle). Làm sao phát hiện chu trình và tìm đúng node bắt đầu của chu trình với độ phức tạp bộ nhớ O(1)?',
+    questionEn: 'Given a Linked List that may contain a cycle, how do you detect the cycle and find the exact starting node of the cycle in O(1) space complexity?',
+    topicRef: { trackId: 'software-engineering', slug: 'dsa-linkedlist-trie-backtracking-uf' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Dùng thuật toán Floyd’s Tortoise and Hare (2 con trỏ `slow` đi 1 bước, `fast` đi 2 bước). Nếu chúng gặp nhau thì chắc chắn có cycle.',
+      'Để tìm điểm bắt đầu cycle: đặt lại `slow` về `head`, giữ nguyên `fast` tại điểm gặp nhau, sau đó cho cả hai cùng đi 1 bước mỗi lần. Điểm chúng gặp lại chính là node bắt đầu cycle.',
+      'Chứng minh ngắn gọn: khoảng cách từ `head` đến điểm bắt đầu cycle bằng khoảng cách từ điểm gặp nhau đi tiếp tới điểm bắt đầu cycle (modulo độ dài cycle).'
+    ],
+    redFlags: [
+      'Dùng `HashSet` để lưu các node đã đi qua (tốn O(N) bộ nhớ thay vì O(1)).',
+      'Quên kiểm tra `fast !== null && fast.next !== null` gây NullPointerException.'
+    ],
+    followUps: [
+      'Độ phức tạp thời gian của thuật toán Floyd là bao nhiêu?',
+      'Làm sao áp dụng tư duy tương tự để giải bài toán "Find the Duplicate Number" trong mảng?'
+    ],
+    sampleFramework: '1. Fast & Slow Pointers (Detect) -> 2. Reset One Pointer to Head -> 3. Meet at Cycle Start (O(1) Space).'
+  },
+  {
+    id: 'se-44',
+    role: 'software-engineering',
+    level: 'mid',
+    round: 'Coding',
+    questionVi: 'Thiết kế cấu trúc dữ liệu Trie (Prefix Tree) hỗ trợ `insert(word)`, `search(word)`, và `startsWith(prefix)`. Khi nào Trie tốt hơn HashMap?',
+    questionEn: 'Design a Trie (Prefix Tree) supporting `insert(word)`, `search(word)`, and `startsWith(prefix)`. When is a Trie better than a HashMap?',
+    topicRef: { trackId: 'software-engineering', slug: 'dsa-linkedlist-trie-backtracking-uf' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Mỗi `TrieNode` chứa mảng/map các node con (26 chữ cái hoặc Unicode map) và cờ `isEndOfWord`.',
+      'Độ phức tạp tìm kiếm/thêm là O(L) với L là độ dài từ, không phụ thuộc vào tổng số từ N trong từ điển.',
+      'Trie vượt trội hơn HashMap khi cần Autocomplete (tìm tất cả từ theo prefix), kiểm tra tiền tố nhanh, hoặc tiết kiệm bộ nhớ khi nhiều từ có chung prefix dài.'
+    ],
+    redFlags: [
+      'Quên đánh dấu `isEndOfWord` khiến `search("app")` trả về `true` khi chỉ mới insert `"apple"`.',
+      'Không tối ưu bộ nhớ khi bảng chữ cái lớn (ví dụ dùng mảng cố định quá lớn cho Unicode).'
+    ],
+    followUps: [
+      'Làm sao mở rộng Trie để hỗ trợ ký tự wildcard `.` (ví dụ `b.d` khớp `bad`, `bed`)?',
+      'Nếu hệ thống có hàng triệu từ, làm sao nén Trie (Radix Tree / Compressed Trie) để giảm RAM?'
+    ],
+    sampleFramework: '1. TrieNode Structure -> 2. O(L) Operations -> 3. Prefix Search & Memory Trade-offs vs HashMap.'
+  },
+  {
+    id: 'se-45',
+    role: 'software-engineering',
+    level: 'senior',
+    round: 'Coding',
+    questionVi: 'So sánh Backtracking và Union-Find (Disjoint Set Union). Trong bài toán đếm số thành phần liên thông hoặc phát hiện chu trình trên đồ thị vô hướng, tại sao Union-Find thường được ưu tiên?',
+    questionEn: 'Compare Backtracking and Union-Find (Disjoint Set Union). For counting connected components or detecting cycles in an undirected graph, why is Union-Find often preferred?',
+    topicRef: { trackId: 'software-engineering', slug: 'dsa-linkedlist-trie-backtracking-uf' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Backtracking (DFS có quay lui) dùng để liệt kê tất cả cấu hình hợp lệ (hoán vị, tổ hợp, N-Queens); Union-Find quản lý các tập hợp rời nhau với 2 thao tác `find` và `union`.',
+      'Với Path Compression và Union by Rank/Size, mỗi thao tác trên Union-Find đạt độ phức tạp gần như O(1) — chính xác là O(α(N)) (Inverse Ackermann).',
+      'Union-Find xử lý cực tốt các cạnh đến theo luồng (dynamic connectivity / Kruskal MST) mà không cần duyệt lại toàn bộ đồ thị.'
+    ],
+    redFlags: [
+      'Cài đặt Union-Find mà thiếu cả Path Compression lẫn Union by Rank, dẫn đến cây bị suy biến thành O(N).',
+      'Dùng Union-Find để tìm chu trình trên đồ thị CÓ HƯỚNG (Directed Graph) — sai thuật toán.'
+    ],
+    followUps: [
+      'Tại sao Union-Find không dùng được để phát hiện chu trình trên Directed Graph?',
+      'Khi nào nên dùng Backtracking kết hợp Pruning (cắt tỉa) thay vì Dynamic Programming?'
+    ],
+    sampleFramework: '1. Problem Fit (Enumeration vs Connectivity) -> 2. Path Compression + Union by Rank -> 3. O(α(N)) Efficiency.'
+  },
+  {
+    id: 'se-46',
+    role: 'software-engineering',
+    level: 'mid',
+    round: 'Behavioral',
+    questionVi: 'Trong một sự cố Production nghiêm trọng (SEV-1), quy trình ứng phó chuẩn của bạn từ lúc nhận alert đến khi khôi phục dịch vụ là gì?',
+    questionEn: 'During a critical Production incident (SEV-1), what is your standard response process from receiving the alert to restoring service?',
+    topicRef: { trackId: 'software-engineering', slug: 'sre-incident-management-postmortem' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Ưu tiên số 1 là Mitigation (khôi phục dịch vụ nhanh nhất: rollback bản deploy gần nhất, tắt feature flag, scale up), KHÔNG phải tìm root cause ngay lập tức.',
+      'Phân vai rõ ràng: Incident Commander (điều phối), Communications Lead (cập nhật status page/stakeholders), và Ops/Debuggers.',
+      'Ghi lại timeline các hành động đã thực hiện để phục vụ Postmortem sau khi hệ thống ổn định.'
+    ],
+    redFlags: [
+      'Cố gắng viết code fix bug mới và deploy thẳng lên production trong lúc hệ thống đang sập thay vì rollback.',
+      'Mạnh ai nấy sửa mà không có người điều phối hoặc không thông báo cho các bên liên quan.'
+    ],
+    followUps: [
+      'Nếu không thể rollback (ví dụ đã chạy DB migration phá vỡ schema cũ), bạn xử lý thế nào?',
+      'Làm sao tránh tình trạng "Alert Fatigue" khiến team bỏ qua các cảnh báo quan trọng?'
+    ],
+    sampleFramework: '1. Triage & Mitigate First (Rollback/Flag) -> 2. Clear Roles (IC/Comms) -> 3. Timeline & Postmortem.'
+  },
+  {
+    id: 'se-47',
+    role: 'software-engineering',
+    level: 'senior',
+    round: 'Technical',
+    questionVi: 'Blameless Postmortem là gì? Làm sao viết Action Items sau sự cố để lỗi đó thực sự không lặp lại thay vì chỉ thêm quy trình rườm rà?',
+    questionEn: 'What is a Blameless Postmortem? How do you write post-incident Action Items that actually prevent recurrence instead of just adding bureaucratic process?',
+    topicRef: { trackId: 'software-engineering', slug: 'sre-incident-management-postmortem' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Blameless Postmortem tập trung vào lỗ hổng của hệ thống, công cụ và quy trình (tại sao hệ thống lại cho phép một sai sót nhỏ của con người gây sập production?), không đổ lỗi cá nhân.',
+      'Action Items phải cụ thể, có owner, có deadline và ưu tiên các giải pháp kỹ thuật/tự động hóa (guardrails, canary, automated test) thay vì "nhắc nhở dev cẩn thận hơn".',
+      'Theo dõi tỷ lệ hoàn thành Action Items trong các buổi review định kỳ để tránh viết xong rồi bỏ xó.'
+    ],
+    redFlags: [
+      'Kết luận nguyên nhân gốc rễ là "Do lập trình viên A quên kiểm tra" và action item là "Training lại cho nhân viên".',
+      'Tạo ra hàng chục action items chung chung không có người chịu trách nhiệm.'
+    ],
+    followUps: [
+      'Nếu một kỹ sư cố tình bỏ qua quy trình an toàn nhiều lần, Blameless Postmortem có nghĩa là không có trách nhiệm giải trình không?',
+      'Kỹ thuật "5 Whys" nên dùng như thế nào để không dừng lại ở bề nổi?'
+    ],
+    sampleFramework: '1. System-Focused Root Cause -> 2. Automated Guardrails over Manual Checks -> 3. Owned & Tracked Action Items.'
+  },
+  {
+    id: 'se-48',
+    role: 'software-engineering',
+    level: 'mid',
+    round: 'Technical',
+    questionVi: 'Giải thích mối quan hệ giữa SLI, SLO và Error Budget. Khi Error Budget cạn kiệt, team kỹ thuật và team Product nên làm gì?',
+    questionEn: 'Explain the relationship between SLI, SLO, and Error Budget. When the Error Budget is exhausted, what should Engineering and Product teams do?',
+    topicRef: { trackId: 'software-engineering', slug: 'sre-incident-management-postmortem' },
+    timeLimitSec: 210,
+    keyPoints: [
+      'SLI (Service Level Indicator) là chỉ số đo lường thực tế (ví dụ: tỷ lệ request thành công, p99 latency). SLO (Objective) là mục tiêu cam kết (ví dụ: 99.9% thành công trong 30 ngày).',
+      'Error Budget = 100% - SLO (ví dụ 0.1% lỗi cho phép). Đây là ngân sách để team chấp nhận rủi ro khi deploy tính năng mới.',
+      'Khi Error Budget cạn kiệt: tạm dừng phát hành tính năng mới (feature freeze) trừ các bản vá bảo mật/khẩn cấp, tập trung toàn lực vào độ ổn định, observability và giảm nợ kỹ thuật.'
+    ],
+    redFlags: [
+      'Đặt mục tiêu SLO 100% (vừa bất khả thi vừa bóp nghẹt mọi sự đổi mới).',
+      'Nhầm lẫn giữa SLO (mục tiêu nội bộ) và SLA (cam kết hợp đồng có phạt tiền với khách hàng).'
+    ],
+    followUps: [
+      'Tại sao SLO nội bộ thường nên chặt hơn SLA cam kết với khách hàng?',
+      'Làm sao thiết kế Multi-window, Multi-burn-rate alerting dựa trên Error Budget?'
+    ],
+    sampleFramework: '1. SLI (Metric) -> 2. SLO (Target) -> 3. Error Budget (Risk Allowance & Freeze Policy).'
+  },
+  {
+    id: 'se-49',
+    role: 'software-engineering',
+    level: 'mid',
+    round: 'Technical',
+    questionVi: 'Khi nào nên dùng Two Pointers thay vì Hash Map để giải các bài toán trên mảng/chuỗi? Phân tích đánh đổi giữa Time Complexity và Space Complexity.',
+    questionEn: 'When should you use Two Pointers instead of a Hash Map for array/string problems? Analyze the trade-offs between Time and Space Complexity.',
+    topicRef: { trackId: 'software-engineering', slug: 'dsa-arrays-hashing-two-pointers' },
+    timeLimitSec: 180,
+    keyPoints: [
+      'Hash Map cho phép tra cứu O(1) trên mảng chưa sắp xếp (ví dụ Two Sum gốc), đạt Time O(N) nhưng tốn Space O(N).',
+      'Two Pointers yêu cầu mảng đã sắp xếp (hoặc có tính chất đơn điệu), đạt Space O(1) và Time O(N) nếu đã sort sẵn (hoặc O(N log N) nếu phải sort trước).',
+      'Nếu đề bài yêu cầu trả về *chỉ số (index)* ban đầu của mảng chưa sort, Hash Map tiện hơn vì sort sẽ làm mất index gốc.'
+    ],
+    redFlags: [
+      'Áp dụng Two Pointers (left/right) lên mảng chưa sắp xếp cho bài toán Two Sum.',
+      'Quên tính chi phí O(N log N) của bước sắp xếp vào tổng Time Complexity.'
+    ],
+    followUps: [
+      'Làm sao mở rộng từ Two Sum sang 3Sum mà không bị trùng lặp bộ ba (duplicate triplets)?',
+      'Trong bài toán Container With Most Water, tại sao ta luôn di chuyển con trỏ có chiều cao nhỏ hơn?'
+    ],
+    sampleFramework: '1. Unsorted + Index Needed -> Hash Map (O(N) Space) -> 2. Sorted / Monotonic -> Two Pointers (O(1) Space).'
+  },
+  {
+    id: 'se-50',
+    role: 'software-engineering',
+    level: 'mid',
+    round: 'Technical',
+    questionVi: 'Giải thích mẫu thiết kế Monotonic Stack (Ngăn xếp đơn điệu) và Binary Search on Answer (Tìm kiếm nhị phân trên tập kết quả). Cho ví dụ bài toán áp dụng.',
+    questionEn: 'Explain the Monotonic Stack pattern and Binary Search on Answer. Give example problems where each applies.',
+    topicRef: { trackId: 'software-engineering', slug: 'dsa-sliding-window-stack-bsearch' },
+    timeLimitSec: 210,
+    keyPoints: [
+      'Monotonic Stack duy trì các phần tử trong stack luôn tăng hoặc giảm dần; dùng để tìm "Next Greater/Smaller Element" trong O(N) vì mỗi phần tử chỉ vào và ra stack tối đa 1 lần (ví dụ: Daily Temperatures, Largest Rectangle in Histogram).',
+      'Binary Search on Answer áp dụng khi không tìm kiếm trên mảng có sẵn, mà tìm giá trị tối ưu (min/max) trong một khoảng `[low, high]` thỏa mãn tính chất đơn điệu (monotonicity): nếu `x` thỏa mãn thì mọi giá trị `> x` (hoặc `< x`) cũng thỏa mãn.',
+      'Ví dụ Binary Search on Answer: Koko Eating Bananas, Capacity To Ship Packages Within D Days (Time O(N log(Range))).'
+    ],
+    redFlags: [
+      'Dùng vòng lặp lồng nhau O(N^2) cho bài toán Next Greater Element.',
+      'Áp dụng Binary Search khi hàm kiểm tra `canAchieve(mid)` không có tính đơn điệu.'
+    ],
+    followUps: [
+      'Sự khác biệt giữa Fixed-size Sliding Window và Variable-size Sliding Window là gì?',
+      'Làm sao tránh lỗi tràn số (integer overflow) và vòng lặp vô tận (infinite loop) khi viết Binary Search?'
+    ],
+    sampleFramework: '1. Monotonic Stack (Next Greater/Smaller in O(N)) -> 2. Binary Search on Answer (Monotonic Feasibility Check).'
+  },
+  {
+    id: 'se-51',
+    role: 'software-engineering',
+    level: 'mid',
+    round: 'Technical',
+    questionVi: 'So sánh BFS và DFS trên đồ thị/cây. Khi nào bắt buộc phải dùng BFS thay vì DFS, và ngược lại?',
+    questionEn: 'Compare BFS and DFS on graphs/trees. When is BFS mandatory over DFS, and vice versa?',
+    topicRef: { trackId: 'software-engineering', slug: 'dsa-trees-graphs-bfs-dfs' },
+    timeLimitSec: 180,
+    keyPoints: [
+      'BFS duyệt theo từng lớp (level-order) dùng Queue: bắt buộc dùng khi tìm đường đi ngắn nhất trên đồ thị không trọng số (Unweighted Shortest Path) hoặc duyệt theo tầng.',
+      'DFS đi sâu hết mức trước khi quay lui (dùng Recursion/Stack): phù hợp cho bài toán kiểm tra chu trình, Topological Sort, tìm thành phần liên thông, hoặc Backtracking.',
+      'Về bộ nhớ: BFS tốn nhiều RAM hơn trên cây rộng (wide tree) vì phải lưu cả một tầng; DFS tốn bộ nhớ theo chiều sâu (có nguy cơ Stack Overflow nếu cây quá sâu).'
+    ],
+    redFlags: [
+      'Dùng DFS để tìm đường đi ngắn nhất trên đồ thị không trọng số mà không duyệt hết mọi đường.',
+      'Quên đánh dấu `visited` khi duyệt đồ thị có chu trình dẫn đến vòng lặp vô tận.'
+    ],
+    followUps: [
+      'Topological Sort bằng Kahn’s Algorithm (BFS + In-degree) hoạt động như thế nào và phát hiện chu trình ra sao?',
+      'Khi đồ thị có trọng số dương, thuật toán nào thay thế BFS để tìm đường đi ngắn nhất?'
+    ],
+    sampleFramework: '1. BFS (Queue, Shortest Path Unweighted, Level-order) -> 2. DFS (Stack/Recursion, Cycles, Topo Sort) -> 3. Memory Trade-off.'
+  },
+  {
+    id: 'se-52',
+    role: 'software-engineering',
+    level: 'senior',
+    round: 'Technical',
+    questionVi: 'Làm sao nhận diện một bài toán có thể giải bằng Dynamic Programming (DP) thay vì Greedy? Nêu quy trình chuyển từ Memoization (Top-Down) sang Tabulation (Bottom-Up).',
+    questionEn: 'How do you recognize when a problem requires Dynamic Programming (DP) instead of Greedy? Outline the process of converting Memoization (Top-Down) to Tabulation (Bottom-Up).',
+    topicRef: { trackId: 'software-engineering', slug: 'dsa-heap-intervals-dp' },
+    timeLimitSec: 210,
+    keyPoints: [
+      'Dấu hiệu DP: bài toán có Optimal Substructure (tối ưu toàn cục từ tối ưu cục bộ) VÀ Overlapping Subproblems (bài toán con lặp lại), nhưng lựa chọn Greedy tại chỗ không đảm bảo tối ưu toàn cục (ví dụ Coin Change với mệnh giá bất kỳ, 0/1 Knapsack).',
+      'Top-Down (Memoization): viết đệ quy tự nhiên + bảng cache `memo[state]`, chỉ tính các trạng thái thực sự cần thiết.',
+      'Bottom-Up (Tabulation): xác định thứ tự phụ thuộc của các trạng thái, khởi tạo base cases, dùng vòng lặp điền bảng `dp[]` để tránh Stack Overflow và dễ tối ưu không gian (Space Optimization từ 2D xuống 1D).'
+    ],
+    redFlags: [
+      'Cố dùng Greedy cho bài toán 0/1 Knapsack hoặc Coin Change mệnh giá tùy ý.',
+      'Không xác định rõ State (trạng thái) và Base Case trước khi viết công thức chuyển trạng thái (State Transition).'
+    ],
+    followUps: [
+      'Khi nào bài toán Intervals (như Merge Intervals, Meeting Rooms II) dùng Sorting + Greedy/Heap thay vì DP?',
+      'Làm sao tối ưu bộ nhớ của bài toán 0/1 Knapsack từ O(N * W) xuống O(W)?'
+    ],
+    sampleFramework: '1. Greedy Failure -> DP (Overlapping Subproblems) -> 2. State & Transition -> 3. Top-Down to Bottom-Up + Space Opt.'
   }
 ];

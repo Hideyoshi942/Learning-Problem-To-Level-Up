@@ -1,7 +1,10 @@
 export function extractFnName(code, explicit) {
   if (explicit) return explicit
-  const m = String(code || '').match(/function\s+([a-zA-Z_$][a-zA-Z0-9_$]*)\s*\(/)
-  return m ? m[1] : null
+  const src = String(code || '')
+  const m = src.match(/function\s+([a-zA-Z_$][a-zA-Z0-9_$]*)\s*\(/)
+  if (m) return m[1]
+  const arrow = src.match(/(?:const|let|var)\s+([a-zA-Z_$][a-zA-Z0-9_$]*)\s*=\s*(?:\([^)]*\)|[a-zA-Z_$][\w$]*)\s*=>/)
+  return arrow ? arrow[1] : null
 }
 
 function parseMermaidToNodesAndFlows(mermaidText, title = 'Sơ đồ kiến trúc', caption = '') {
@@ -122,25 +125,28 @@ export function normalizeTopic(raw, meta = {}) {
     : []
 
   const codingChallenges = Array.isArray(raw.codingChallenges)
-    ? raw.codingChallenges.map((cc, i) => ({
-        id: cc.id || `code-${i + 1}`,
-        title: cc.title || 'Coding Challenge',
-        task: cc.task || cc.description || '',
-        fnName: extractFnName(cc.starterCode || cc.solution, cc.fnName || cc.functionName),
-        starterCode: cc.starterCode || '',
-        solution: cc.solution || '',
-        hint: cc.hint || '',
-        java: cc.java || null,
-        testCases: Array.isArray(cc.testCases)
-          ? cc.testCases.map((tc, ti) => ({
-              name: tc.name || `Test #${ti + 1}`,
-              args: tc.args ?? (Array.isArray(tc.input) ? tc.input : undefined),
-              run: tc.run,
-              expected: tc.expected,
-              assertExpr: tc.assertExpr,
-            }))
-          : [],
-      }))
+    ? raw.codingChallenges.map((cc, i) => {
+        const js = cc.js || cc.javascript || cc
+        return {
+          id: cc.id || `code-${i + 1}`,
+          title: cc.title || 'Coding Challenge',
+          task: cc.task || cc.description || js.task || '',
+          fnName: extractFnName(js.starterCode || js.solution, js.fnName || js.functionName || cc.fnName || cc.functionName),
+          starterCode: js.starterCode || '',
+          solution: js.solution || '',
+          hint: cc.hint || js.hint || '',
+          java: cc.java || null,
+          testCases: Array.isArray(js.testCases)
+            ? js.testCases.map((tc, ti) => ({
+                name: tc.name || `Test #${ti + 1}`,
+                args: tc.args ?? (Array.isArray(tc.input) ? tc.input : undefined),
+                run: tc.run,
+                expected: tc.expected,
+                assertExpr: tc.assertExpr,
+              }))
+            : [],
+        }
+      })
     : []
 
   const ch = raw.challenge

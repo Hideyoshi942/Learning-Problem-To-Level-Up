@@ -7,7 +7,7 @@ export const TRACKS = [
     color: 'var(--track-backend-color, #6378ff)',
     roleLabel: 'Backend Engineer',
     description:
-      'Lộ trình 38 bài toán kinh điển từ Junior đến Senior: SQL, Caching, Distributed Systems, System Design, Production Readiness & Consensus.',
+      'Lộ trình 50 bài toán kinh điển từ Junior đến Senior: SQL, Caching, Distributed Systems, Messaging, Monitoring, System Design & Java/Spring Boot Production.',
     stages: [
       {
         id: 'junior',
@@ -31,7 +31,13 @@ export const TRACKS = [
         id: 'java-spring',
         title: '☕ Java & Spring Boot Production',
         levelTag: 'Middle',
-        description: 'JVM/GC & Virtual Threads, Spring IoC/AOP & @Transactional, JPA/Hibernate Performance, Spring Security & Spring AI.',
+        description: 'JVM/GC & Virtual Threads, Spring IoC/AOP & @Transactional, JPA/Hibernate Performance, Spring Security & Spring AI, Spring Cloud Resilience4j & Spring Batch/ShedLock.',
+      },
+      {
+        id: 'infra-production',
+        title: '🛠️ Messaging, Monitoring & Production Infra',
+        levelTag: 'Senior',
+        description: 'Kafka & RabbitMQ Production, Monitoring (Prometheus/Grafana/OTel), Redis Internals, PostgreSQL MVCC/Tuning, gRPC/GraphQL/SSE & Elasticsearch.',
       },
     ],
   },

@@ -1341,5 +1341,1229 @@ export default [
       'Sự khác biệt giữa Semaphore Bulkhead và ThreadPool Bulkhead?'
     ],
     sampleFramework: '1. Strict Timeouts -> 2. Circuit Breaker & Fallback -> 3. Bulkhead isolation -> 4. Retry with Exponential Backoff + Jitter.'
+  },
+  {
+    id: 'be-55',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Trong Apache Kafka ở production, bạn cấu hình `acks`, `min.insync.replicas`, `replication.factor` và Idempotent Producer như thế nào để đảm bảo không mất dữ liệu (zero data loss) mà vẫn giữ throughput cao?',
+    questionEn: 'In production Apache Kafka, how do you configure `acks`, `min.insync.replicas`, `replication.factor`, and Idempotent Producer to guarantee zero data loss while maintaining high throughput?',
+    topicRef: { trackId: 'backend', slug: 'kafka-rabbitmq-production' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Đặt `replication.factor=3`, `min.insync.replicas=2` và producer `acks=all` để message chỉ được coi là thành công khi đã ghi vào ít nhất 2 replicas.',
+      'Bật `enable.idempotence=true` (kết hợp `retries` cao) để tránh duplicate message khi producer retry do network blip.',
+      'Tối ưu throughput bằng batching (`linger.ms`, `batch.size`) và compression (`lz4` hoặc `zstd`) thay vì giảm `acks`.'
+    ],
+    redFlags: [
+      'Dùng `acks=1` cho dữ liệu tài chính/đơn hàng quan trọng.',
+      'Tắt `unclean.leader.election.enable=false` không được nhắc tới khi nói về zero data loss.'
+    ],
+    followUps: [
+      'Nếu 2 trong 3 broker bị sập cùng lúc với cấu hình `min.insync.replicas=2` và `acks=all`, điều gì xảy ra với producer?',
+      'Khi nào bạn chọn RabbitMQ thay vì Kafka?'
+    ],
+    sampleFramework: '1. Durability (RF=3, min.ISR=2, acks=all) -> 2. Idempotency -> 3. Batching & Compression.'
+  },
+  {
+    id: 'be-56',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'Debugging',
+    questionVi: 'Consumer Group trên Kafka bị tăng Consumer Lag liên tục và thường xuyên xảy ra Rebalance Storm. Bạn chẩn đoán và xử lý như thế nào?',
+    questionEn: 'A Kafka Consumer Group experiences continuously growing Consumer Lag and frequent Rebalance Storms. How do you diagnose and resolve this?',
+    topicRef: { trackId: 'backend', slug: 'kafka-rabbitmq-production' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Kiểm tra `max.poll.interval.ms` và `max.poll.records`: nếu xử lý một batch lâu hơn `max.poll.interval.ms`, consumer bị coi là chết và trigger rebalance.',
+      'Tách I/O chậm ra khỏi poll loop (hoặc giảm `max.poll.records`), dùng `CooperativeStickyAssignor` để tránh stop-the-world rebalance.',
+      'Kiểm tra xem số lượng partition có đủ để scale số lượng consumer hay không, hoặc có hot partition do chọn sai partition key.'
+    ],
+    redFlags: [
+      'Tăng số lượng consumer vượt quá số lượng partition của topic.',
+      'Tăng `session.timeout.ms` lên quá cao mà không xử lý nguyên nhân poll loop bị block.'
+    ],
+    followUps: [
+      'Làm sao xử lý poison-pill message (message lỗi liên tục khiến consumer crash) mà không làm kẹt cả partition?',
+      'Static Group Membership (`group.instance.id`) giúp ích gì khi restart pod?'
+    ],
+    sampleFramework: '1. Poll Loop vs Processing Time -> 2. Cooperative Rebalancing -> 3. DLQ & Partition Scaling.'
+  },
+  {
+    id: 'be-57',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'Architecture',
+    questionVi: 'Bạn thiết kế chiến lược Retry và Dead Letter Queue (DLQ) cho RabbitMQ hoặc Kafka như thế nào để xử lý lỗi tạm thời (transient) và lỗi vĩnh viễn (poison pill) mà không làm nghẽn luồng chính?',
+    questionEn: 'How do you design a Retry and Dead Letter Queue (DLQ) strategy for RabbitMQ or Kafka to handle transient and permanent failures without blocking the main stream?',
+    topicRef: { trackId: 'backend', slug: 'kafka-rabbitmq-production' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Phân loại lỗi: lỗi transient (network timeout, DB lock) đẩy sang retry topic/queue với exponential backoff; lỗi permanent (schema sai, business rule) đẩy thẳng sang DLQ.',
+      'Trong Kafka, dùng non-blocking retry topics (`topic-retry-1m`, `topic-retry-5m`, `topic-dlq`) để không block các message phía sau trên cùng partition.',
+      'Xây dựng công cụ/dashboard replay DLQ có kiểm soát (idempotent consumer) và alert khi DLQ có message mới.'
+    ],
+    redFlags: [
+      'Sleep/retry đồng bộ ngay trong consumer thread làm đứng toàn bộ partition.',
+      'Đẩy vào DLQ nhưng không có cơ chế cảnh báo hoặc replay.'
+    ],
+    followUps: [
+      'Non-blocking retry có nhược điểm gì về thứ tự (ordering) của message?',
+      'Trong RabbitMQ, làm sao implement delayed retry bằng TTL + Dead Letter Exchange (DLX)?'
+    ],
+    sampleFramework: '1. Classify Error (Transient vs Permanent) -> 2. Non-blocking Delayed Retry -> 3. DLQ Alerting & Safe Replay.'
+  },
+  {
+    id: 'be-58',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Bạn thiết kế hệ thống Observability (Logs, Metrics, Traces) với OpenTelemetry cho kiến trúc microservices như thế nào để tối ưu chi phí lưu trữ mà vẫn debug được sự cố p99 latency?',
+    questionEn: 'How do you design an Observability stack (Logs, Metrics, Traces) using OpenTelemetry for microservices to control storage costs while still debugging p99 latency issues?',
+    topicRef: { trackId: 'backend', slug: 'monitoring-alerting-opentelemetry' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Áp dụng Tail-based Sampling tại OpenTelemetry Collector: giữ 100% traces có lỗi (5xx) hoặc latency cao (> p95), còn traffic bình thường chỉ sample 1-5%.',
+      'Tương quan hóa (Correlation): inject `trace_id` và `span_id` vào structured JSON logs và exemplars trong Prometheus metrics.',
+      'Tuân thủ RED metrics (Rate, Errors, Duration) cho services và USE metrics (Utilization, Saturation, Errors) cho hạ tầng.'
+    ],
+    redFlags: [
+      'Bật 100% trace sampling ở production cho hệ thống traffic lớn gây nổ chi phí.',
+      'Dùng high-cardinality labels (như `user_id`, `request_id`) trong Prometheus metrics.'
+    ],
+    followUps: [
+      'Head-based sampling khác gì với Tail-based sampling?',
+      'Tại sao high-cardinality labels lại làm sập Prometheus/TSDB?'
+    ],
+    sampleFramework: '1. OTel Collector + Tail Sampling -> 2. Trace-Log-Metric Correlation -> 3. Cardinality Control.'
+  },
+  {
+    id: 'be-59',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'Architecture',
+    questionVi: 'Làm thế nào để xây dựng hệ thống Alerting dựa trên SLO/Error Budget (Multi-window, Multi-burn-rate) để giảm Alert Fatigue cho team on-call?',
+    questionEn: 'How do you design SLO/Error Budget-based alerting (Multi-window, Multi-burn-rate) to reduce Alert Fatigue for on-call engineers?',
+    topicRef: { trackId: 'backend', slug: 'monitoring-alerting-opentelemetry' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Định nghĩa SLI rõ ràng (tỷ lệ request thành công, latency < ngưỡng) và SLO (ví dụ 99.9% trong 30 ngày -> Error Budget = 43.2 phút).',
+      'Dùng Multi-window, Multi-burn-rate alert: chỉ page (PagerDuty) khi cả cửa sổ ngắn (5m) và cửa sổ dài (1h) đều có burn rate cao (ví dụ đốt hết 2% budget trong 1h).',
+      'Mọi alert phải actionable (có runbook đi kèm); các cảnh báo không cần xử lý ngay chuyển sang ticket/Slack thay vì gọi điện.'
+    ],
+    redFlags: [
+      'Đặt alert theo CPU > 80% trong 1 phút gây spam on-call.',
+      'Không có runbook hoặc phân biệt mức độ severity.'
+    ],
+    followUps: [
+      'Khi Error Budget của một service đã cạn kiệt (0%), team nên hành động thế nào?',
+      'Tại sao cần kết hợp cả short window và long window trong burn-rate alert?'
+    ],
+    sampleFramework: '1. Define SLI/SLO -> 2. Burn-Rate Alerting -> 3. Actionable Runbooks & Severity Tiers.'
+  },
+  {
+    id: 'be-60',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'Debugging',
+    questionVi: 'Khi một request đi qua 6 microservices bị chậm bất thường ở production, bạn dùng Distributed Tracing và Metrics như thế nào để khoanh vùng đúng service và dòng code gây nghẽn?',
+    questionEn: 'When a request traversing 6 microservices becomes unusually slow in production, how do you use Distributed Tracing and Metrics to pinpoint the exact service and bottleneck?',
+    topicRef: { trackId: 'backend', slug: 'monitoring-alerting-opentelemetry' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Mở trace của request chậm, xem Waterfall/Flamegraph để tìm span chiếm phần lớn critical path (self-time vs total-time).',
+      'Phân biệt thời gian chờ mạng/queue (gap giữa parent span và child span) với thời gian xử lý thực tế trong service.',
+      'Kiểm tra span attributes/events (SQL query, cache miss, retry count) và đối chiếu với RED/USE metrics của pod đó tại thời điểm xảy ra.'
+    ],
+    redFlags: [
+      'Đọc log rời rạc của từng service bằng tay mà không lọc theo `trace_id`.',
+      'Nhầm lẫn tổng thời gian của parent span với lỗi của chính parent service.'
+    ],
+    followUps: [
+      'Nếu `trace_id` bị đứt gãy giữa các service giao tiếp qua Kafka/RabbitMQ, bạn khắc phục thế nào?',
+      'Clock skew giữa các server ảnh hưởng thế nào đến trace waterfall?'
+    ],
+    sampleFramework: '1. Trace Waterfall (Critical Path) -> 2. Identify Gaps vs Self-Time -> 3. Correlate Pod Metrics & Logs.'
+  },
+  {
+    id: 'be-61',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Redis chạy đơn luồng (single-threaded) cho command execution. Những thao tác nào có thể làm block Redis ở production và bạn xử lý Cache Stampede (Thundering Herd) như thế nào?',
+    questionEn: 'Redis executes commands on a single thread. Which operations can block Redis in production, and how do you prevent Cache Stampede (Thundering Herd)?',
+    topicRef: { trackId: 'backend', slug: 'redis-internals-production' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Tránh các lệnh O(N) trên tập dữ liệu lớn như `KEYS *`, `FLUSHALL`, `HGETALL`/`SMEMBERS` trên key hàng trăm nghìn phần tử; thay bằng `SCAN`, `UNLINK` (async delete), hoặc chia nhỏ key.',
+      'Chống Cache Stampede khi hot key hết hạn: dùng Distributed Lock (singleflight) để chỉ 1 request query DB và nạp lại cache, hoặc dùng Logical Expiration / Probabilistic Early Expiration.',
+      'Cấu hình `maxmemory-policy` phù hợp (như `allkeys-lru` hoặc `volatile-lru`) và theo dõi `evicted_keys`.'
+    ],
+    redFlags: [
+      'Dùng `KEYS *` trong code production hoặc dùng `DEL` trên key khổng lồ.',
+      'Để hàng nghìn concurrent requests cùng miss cache và đâm thẳng xuống Database.'
+    ],
+    followUps: [
+      'Redis I/O threads (từ Redis 6+) giúp tăng tốc phần nào và phần nào vẫn single-threaded?',
+      'Cache Penetration (query liên tục vào key không tồn tại) xử lý bằng gì?'
+    ],
+    sampleFramework: '1. Avoid O(N) & Blocking Ops -> 2. Singleflight / Early Expiration -> 3. Eviction & Memory Tuning.'
+  },
+  {
+    id: 'be-62',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'Architecture',
+    questionVi: 'So sánh Redis Sentinel và Redis Cluster. Khi dữ liệu vượt quá RAM của 1 node hoặc cần High Availability, bạn chọn mô hình nào và xử lý Hash Tag / Multi-key operations ra sao?',
+    questionEn: 'Compare Redis Sentinel and Redis Cluster. When data exceeds a single node RAM or requires High Availability, which topology do you choose and how do you handle Hash Tags / Multi-key operations?',
+    topicRef: { trackId: 'backend', slug: 'redis-internals-production' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Redis Sentinel phù hợp khi dữ liệu vừa 1 node RAM nhưng cần HA (auto-failover); Redis Cluster chia 16,384 hash slots qua nhiều master nodes để scale ngang cả RAM lẫn write throughput.',
+      'Trong Redis Cluster, lệnh multi-key (`MGET`, Lua script, transaction) chỉ chạy được nếu các key nằm cùng slot -> dùng Hash Tag `{user:123}:profile`, `{user:123}:cart`.',
+      'Lưu ý split-brain khi network partition: cấu hình `min-replicas-to-write` và `min-replicas-max-lag`.'
+    ],
+    redFlags: [
+      'Dùng `MGET` với các key khác nhau trên Redis Cluster mà không dùng Hash Tag gây lỗi `CROSSSLOT`.',
+      'Nghĩ rằng Redis Sentinel giúp tăng dung lượng RAM lưu trữ.'
+    ],
+    followUps: [
+      'RDB và AOF khác nhau thế nào về durability và hiệu năng khi restart?',
+      'Hiện tượng `fork()` latency spike khi chạy BGSAVE/AOF rewrite xảy ra khi nào?'
+    ],
+    sampleFramework: '1. Sentinel (HA) vs Cluster (Sharding + HA) -> 2. Hash Tags for Multi-key -> 3. Persistence & Split-Brain.'
+  },
+  {
+    id: 'be-63',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Bạn thiết kế Rate Limiter phân tán bằng Redis (Sliding Window hoặc Token Bucket) như thế nào để đảm bảo tính nguyên tử (atomicity) và chịu được tải cao?',
+    questionEn: 'How do you design a distributed Rate Limiter using Redis (Sliding Window or Token Bucket) ensuring atomicity under high concurrency?',
+    topicRef: { trackId: 'backend', slug: 'redis-internals-production' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Dùng Redis Lua Script (hoặc Redis Functions) để gộp toàn bộ logic đọc-kiểm tra-cập nhật thành 1 bước atomic, tránh race condition giữa `GET` và `INCR`.',
+      'Sliding Window Counter hoặc Token Bucket cân bằng giữa độ chính xác và bộ nhớ (so với lưu toàn bộ timestamp trong ZSET).',
+      'Cơ chế Fail-open (cho qua nếu Redis sập) kèm local in-memory fallback để không làm chết toàn bộ API.'
+    ],
+    redFlags: [
+      'Thực hiện `GET` rồi mới `INCR` từ application code gây race condition.',
+      'Không đặt TTL cho key rate limit làm rò rỉ bộ nhớ Redis.'
+    ],
+    followUps: [
+      'So sánh Sliding Window Log (ZSET) và Sliding Window Counter về bộ nhớ.',
+      'Nếu Redis bị chậm, làm sao để rate limiter không trở thành điểm nghẽn?'
+    ],
+    sampleFramework: '1. Atomic Lua Script -> 2. Memory-efficient Algorithm -> 3. Fail-open + Local Fallback.'
+  },
+  {
+    id: 'be-64',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'Debugging',
+    questionVi: 'Trong PostgreSQL, bảng có hàng chục triệu dòng bị chậm dần theo thời gian và kích thước đĩa phình to bất thường dù số dòng không tăng nhiều. Bạn giải thích cơ chế MVCC, Table Bloat và cấu hình Autovacuum như thế nào?',
+    questionEn: 'In PostgreSQL, a table with tens of millions of rows degrades in performance and bloats on disk even though row count stays flat. How do you explain MVCC, Table Bloat, and tune Autovacuum?',
+    topicRef: { trackId: 'backend', slug: 'postgresql-internals-tuning' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'MVCC không xóa/ghi đè trực tiếp dòng cũ khi `UPDATE`/`DELETE` mà tạo tuple mới và đánh dấu tuple cũ là dead tuple.',
+      'Nếu Autovacuum không chạy kịp (do `autovacuum_vacuum_scale_factor` mặc định 20% quá lớn với bảng 50M dòng), dead tuples tích tụ gây Table/Index Bloat và làm Sequential/Index Scan chậm.',
+      'Tune per-table autovacuum (`autovacuum_vacuum_scale_factor = 0.01`, tăng `autovacuum_vacuum_cost_limit`), tránh long-running transactions giữ `xmin` horizon, và dùng `pg_repack` để thu hồi dung lượng không lock bảng.'
+    ],
+    redFlags: [
+      'Chạy `VACUUM FULL` trên bảng production lớn (gây `ACCESS EXCLUSIVE` lock, dừng toàn bộ đọc/ghi).',
+      'Tắt Autovacuum để "tiết kiệm CPU".'
+    ],
+    followUps: [
+      'Transaction ID Wraparound là gì và tại sao nó cực kỳ nguy hiểm trong PostgreSQL?',
+      'HOT (Heap-Only Tuple) update giúp giảm bloat như thế nào?'
+    ],
+    sampleFramework: '1. MVCC Dead Tuples -> 2. Per-table Autovacuum Tuning -> 3. Long-Tx Prevention & pg_repack.'
+  },
+  {
+    id: 'be-65',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'Debugging',
+    questionVi: 'Một câu query trên PostgreSQL chạy nhanh ở staging nhưng chậm đột biến trên production. Bạn đọc `EXPLAIN (ANALYZE, BUFFERS)` như thế nào để tìm nguyên nhân và tối ưu Index?',
+    questionEn: 'A PostgreSQL query runs fast on staging but is extremely slow in production. How do you read `EXPLAIN (ANALYZE, BUFFERS)` to diagnose the issue and optimize indexes?',
+    topicRef: { trackId: 'backend', slug: 'postgresql-internals-tuning' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'So sánh `Estimated Rows` vs `Actual Rows`: nếu lệch lớn, thống kê bảng (`ANALYZE`) bị cũ hoặc dữ liệu bị skew.',
+      'Xem `Buffers: shared hit` vs `read` (disk I/O), `Rows Removed by Filter` (index chưa đủ chọn lọc), và kiểu join (`Nested Loop` trên tập lớn thay vì `Hash Join`).',
+      'Thiết kế Composite Index theo thứ tự `Equality -> Sort -> Range` (ESR), dùng Partial Index hoặc Covering Index (`INCLUDE`) để đạt `Index Only Scan`.'
+    ],
+    redFlags: [
+      'Chỉ chạy `EXPLAIN` mà không có `ANALYZE, BUFFERS` nên không thấy thời gian thực và I/O.',
+      'Tạo index tràn lan trên mọi cột làm chậm `INSERT`/`UPDATE`.'
+    ],
+    followUps: [
+      'Tại sao `OFFSET 100000 LIMIT 20` lại chậm và bạn thay bằng kỹ thuật gì (Keyset/Cursor Pagination)?',
+      'Khi nào `BRIN` index tốt hơn `B-Tree` index?'
+    ],
+    sampleFramework: '1. EXPLAIN (ANALYZE, BUFFERS) -> 2. Check Cardinality & I/O -> 3. Composite/Partial/Covering Index.'
+  },
+  {
+    id: 'be-66',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Khi hệ thống có hàng trăm microservice instances kết nối vào một PostgreSQL primary, bạn thiết kế Connection Pooling (PgBouncer) và Read Replicas như thế nào để tránh cạn kiệt connection và Replication Lag?',
+    questionEn: 'When hundreds of microservice instances connect to a single PostgreSQL primary, how do you design Connection Pooling (PgBouncer) and Read Replicas to avoid connection exhaustion and Replication Lag issues?',
+    topicRef: { trackId: 'backend', slug: 'postgresql-internals-tuning' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Đặt PgBouncer ở chế độ `transaction` pooling giữa app và Postgres để tái sử dụng server connections (lưu ý tắt prepared statements hoặc dùng bản PgBouncer >= 1.21 hỗ trợ protocol-level prepared statements).',
+      'Tách Read/Write: đọc từ Read Replicas nhưng với các luồng Read-Your-Own-Writes (sau khi user vừa tạo/sửa), định tuyến đọc tạm thời về Primary hoặc kiểm tra LSN.',
+      'Theo dõi replication lag (`pg_stat_replication`) và cấu hình circuit breaker fallback về Primary nếu replica lag vượt ngưỡng.'
+    ],
+    redFlags: [
+      'Tăng `max_connections` của Postgres lên 5,000 thay vì dùng PgBouncer.',
+      'Đọc ngay từ Read Replica sau khi ghi mà không xử lý Read-Your-Own-Writes.'
+    ],
+    followUps: [
+      'Sự khác nhau giữa Session pooling và Transaction pooling trong PgBouncer là gì?',
+      'Công thức ước lượng kích thước connection pool tối ưu cho Postgres là gì?'
+    ],
+    sampleFramework: '1. PgBouncer (Transaction Mode) -> 2. Read/Write Splitting -> 3. Replication Lag & Read-Your-Writes.'
+  },
+  {
+    id: 'be-67',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'Architecture',
+    questionVi: 'So sánh REST, gRPC và GraphQL cho hệ thống microservices và BFF (Backend for Frontend). Khi nào bạn chọn gRPC và làm sao xử lý Load Balancing cho gRPC?',
+    questionEn: 'Compare REST, gRPC, and GraphQL for microservices and BFFs. When do you choose gRPC and how do you handle gRPC Load Balancing?',
+    topicRef: { trackId: 'backend', slug: 'grpc-graphql-realtime-apis' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'gRPC (HTTP/2 + Protobuf) tối ưu cho giao tiếp nội bộ service-to-service cần latency thấp, strong typing và streaming; GraphQL phù hợp BFF tổng hợp nhiều nguồn dữ liệu cho client; REST phù hợp public API.',
+      'Vì gRPC dùng HTTP/2 persistent connection, L4 Load Balancer (TCP) sẽ dồn toàn bộ request vào 1 pod mới/cũ -> cần L7 Load Balancing (Envoy, Linkerd, Istio) hoặc client-side LB.',
+      'Quản lý Protobuf schema evolution: không tái sử dụng field number đã xóa, dùng `reserved`, và giữ backward compatibility.'
+    ],
+    redFlags: [
+      'Dùng Kubernetes ClusterIP mặc định (L4 kube-proxy) cho gRPC và thắc mắc tại sao traffic không chia đều.',
+      'Đổi field number trong `.proto` đang chạy production.'
+    ],
+    followUps: [
+      'GraphQL hay gặp lỗi N+1 query ở resolver, bạn giải quyết bằng gì (DataLoader)?',
+      'gRPC-Web hoạt động thế nào khi trình duyệt không hỗ trợ raw HTTP/2 framing?'
+    ],
+    sampleFramework: '1. Protocol Fit (Internal vs BFF vs Public) -> 2. L7 Load Balancing -> 3. Schema Evolution.'
+  },
+  {
+    id: 'be-68',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Thiết kế hệ thống Realtime Notification / Live Updates cho 500,000 kết nối đồng thời. Bạn chọn WebSockets, Server-Sent Events (SSE) hay Long Polling, và scale kiến trúc đó như thế nào?',
+    questionEn: 'Design a Realtime Notification / Live Updates system for 500,000 concurrent connections. How do you choose between WebSockets, SSE, and Long Polling, and how do you scale it?',
+    topicRef: { trackId: 'backend', slug: 'grpc-graphql-realtime-apis' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Nếu chỉ đẩy dữ liệu 1 chiều (Server -> Client), SSE nhẹ hơn, chạy trên HTTP chuẩn, tự reconnect; nếu cần 2 chiều (chat, collaborative editing), dùng WebSockets.',
+      'Tách lớp Connection Gateway (stateless giữ socket) và lớp Business Service; dùng Redis Pub/Sub hoặc NATS/Kafka để fan-out message tới đúng Gateway đang giữ connection của user.',
+      'Xử lý reconnection storm khi server restart bằng jittered exponential backoff và heartbeat/ping-pong.'
+    ],
+    redFlags: [
+      'Lưu WebSocket connections trong bộ nhớ của 1 server duy nhất mà không có Pub/Sub backplane.',
+      'Không có heartbeat khiến firewall/NAT ngắt kết nối ngầm.'
+    ],
+    followUps: [
+      'Giới hạn file descriptors (`ulimit -n`) và ephemeral ports ảnh hưởng thế nào đến 1 node giữ 100k WebSockets?',
+      'Làm sao đảm bảo user không bị mất tin nhắn trong lúc rớt mạng vài giây?'
+    ],
+    sampleFramework: '1. SSE vs WebSockets -> 2. Gateway + Pub/Sub Backplane -> 3. Heartbeat & Jittered Reconnect.'
+  },
+  {
+    id: 'be-69',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Khi triển khai GraphQL ở production, bạn bảo vệ server trước các truy vấn độc hại (deeply nested queries, query complexity attack) và tối ưu caching như thế nào?',
+    questionEn: 'When running GraphQL in production, how do you protect the server against malicious queries (deeply nested or high-complexity attacks) and handle caching?',
+    topicRef: { trackId: 'backend', slug: 'grpc-graphql-realtime-apis' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Giới hạn Query Depth, Query Complexity/Cost Analysis trước khi thực thi, và đặt timeout cho resolver.',
+      'Dùng Persisted Queries (APQ) để client chỉ gửi query hash thay vì raw query string, vừa giảm payload vừa chặn arbitrary queries.',
+      'Dùng DataLoader (batching + per-request caching) để giải quyết N+1 problem và CDN/Redis caching cho persisted GET queries.'
+    ],
+    redFlags: [
+      'Cho phép client gửi query lồng nhau vô hạn (ví dụ `user -> friends -> friends -> ...`).',
+      'Bỏ qua N+1 query trong các nested resolvers.'
+    ],
+    followUps: [
+      'Persisted Queries giúp ích gì cho HTTP caching (CDN) so với GraphQL POST thông thường?',
+      'GraphQL Federation giải quyết bài toán gì khi nhiều team cùng sở hữu schema?'
+    ],
+    sampleFramework: '1. Depth & Complexity Limits -> 2. Persisted Queries -> 3. DataLoader & Caching.'
+  },
+  {
+    id: 'be-70',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Giải thích cơ chế Inverted Index, Sharding và Near Real-Time (NRT) search trong Elasticsearch. Tại sao `deep pagination` (`from + size` lớn) lại gây tốn RAM/CPU và bạn thay thế bằng gì?',
+    questionEn: 'Explain Inverted Index, Sharding, and Near Real-Time (NRT) search in Elasticsearch. Why does deep pagination (`from + size`) hurt RAM/CPU and what do you use instead?',
+    topicRef: { trackId: 'backend', slug: 'elasticsearch-search-internals' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Inverted Index ánh xạ token -> danh sách document IDs; mỗi shard là một Lucene index độc lập gồm các immutable segments được refresh định kỳ (mặc định 1s -> NRT).',
+      '`from + size` lớn (ví dụ `from=10000, size=20`) buộc mỗi shard phải sort và trả về `10020` docs cho coordinating node để merge -> bùng nổ RAM/CPU.',
+      'Thay bằng `search_after` (kết hợp Point-in-Time `PIT` để dữ liệu nhất quán) cho user pagination, hoặc `scroll` chỉ cho batch export.'
+    ],
+    redFlags: [
+      'Tăng `index.max_result_window` lên hàng trăm nghìn để dùng `from + size`.',
+      'Chọn quá nhiều shards nhỏ (oversharding) gây tốn heap cho cluster state và segment metadata.'
+    ],
+    followUps: [
+      'Sự khác nhau giữa `keyword` và `text` field trong Elasticsearch mapping là gì?',
+      'Làm sao chọn số lượng primary shards phù hợp cho một index?'
+    ],
+    sampleFramework: '1. Inverted Index & Segments (NRT) -> 2. Deep Pagination Cost -> 3. search_after + PIT.'
+  },
+  {
+    id: 'be-71',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'Architecture',
+    questionVi: 'Làm thế nào để đồng bộ dữ liệu từ PostgreSQL sang Elasticsearch một cách tin cậy (không mất dữ liệu, xử lý out-of-order) và re-index zero-downtime khi đổi mapping?',
+    questionEn: 'How do you reliably sync data from PostgreSQL to Elasticsearch (zero data loss, handling out-of-order updates) and perform zero-downtime re-indexing when mappings change?',
+    topicRef: { trackId: 'backend', slug: 'elasticsearch-search-internals' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Dùng Change Data Capture (Debezium + Kafka) hoặc Outbox Pattern thay vì dual-write trực tiếp từ application code.',
+      'Dùng `external` version hoặc timestamp/LSN để Elasticsearch từ chối các bản ghi cũ đến muộn (out-of-order).',
+      'Re-index zero-downtime bằng Index Alias: tạo index mới với mapping mới -> `_reindex` từ index cũ + dual-write/CDC -> trỏ alias sang index mới atomic.'
+    ],
+    redFlags: [
+      'Ghi vào Postgres rồi gọi HTTP sang Elasticsearch trong cùng request (dual-write dễ gây lệch dữ liệu khi 1 bên lỗi).',
+      'Xóa index cũ và tạo lại trực tiếp trên production gây downtime search.'
+    ],
+    followUps: [
+      'So sánh Outbox Pattern và Debezium CDC về độ phức tạp vận hành.',
+      'Trong quá trình `_reindex`, làm sao đồng bộ các bản ghi mới vừa phát sinh?'
+    ],
+    sampleFramework: '1. CDC / Outbox Pattern -> 2. Versioned Writes -> 3. Index Alias + Reindex.'
+  },
+  {
+    id: 'be-72',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Bạn thiết kế tính năng Autocomplete và Fuzzy Search (chịu lỗi chính tả, hỗ trợ tiếng Việt có dấu/không dấu) trên Elasticsearch như thế nào?',
+    questionEn: 'How do you design Autocomplete and Fuzzy Search (typo tolerance, Vietnamese diacritics/unaccented support) in Elasticsearch?',
+    topicRef: { trackId: 'backend', slug: 'elasticsearch-search-internals' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Dùng `edge_ngram` tokenizer (hoặc `search_as_you_type` field type) cho autocomplete; tách `index_analyzer` và `search_analyzer` để tránh match thừa.',
+      'Hỗ trợ tiếng Việt không dấu bằng `asciifolding` token filter (lưu multi-fields: 1 field giữ dấu để boost điểm cao hơn, 1 field không dấu).',
+      'Kết hợp `fuzziness: AUTO` cho lỗi chính tả và `Completion Suggester` (FST in-memory) nếu cần latency < 10ms.'
+    ],
+    redFlags: [
+      'Dùng `wildcard` query (`*keyword*`) cho autocomplete trên tập dữ liệu lớn gây full scan.',
+      'Áp dụng `edge_ngram` cho cả `search_analyzer` làm sai lệch kết quả.'
+    ],
+    followUps: [
+      'Tại sao `Completion Suggester` nhanh hơn `match_phrase_prefix` nhưng lại tốn RAM hơn?',
+      'Làm sao boost điểm cho sản phẩm bán chạy hoặc khớp chính xác có dấu lên đầu?'
+    ],
+    sampleFramework: '1. Edge N-gram / search_as_you_type -> 2. Multi-field (Accented + asciifolding) -> 3. Fuzziness & Boosting.'
+  },
+  {
+    id: 'be-73',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'Architecture',
+    questionVi: 'Trong hệ thống Spring Cloud Microservices, bạn kết hợp Resilience4j (Circuit Breaker, Retry, Bulkhead, Rate Limiter) theo thứ tự lồng nhau (aspect order) như thế nào để tránh xung đột?',
+    questionEn: 'In a Spring Cloud Microservices system, how do you order Resilience4j decorators (Circuit Breaker, Retry, Bulkhead, Rate Limiter) to avoid conflicts?',
+    topicRef: { trackId: 'backend', slug: 'spring-cloud-microservices-resilience' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Thứ tự chuẩn từ ngoài vào trong: `Retry ( RateLimiter ( CircuitBreaker ( Bulkhead ( TimeLimiter ( Function ) ) ) ) )` (hoặc CircuitBreaker ngoài Retry tùy nhu cầu đếm failure).',
+      'Nếu đặt `Retry` bên ngoài `CircuitBreaker`, mỗi lần retry thất bại đều tính vào failure rate của CircuitBreaker và khi mạch mở (`CallNotPermittedException`), Retry nên dừng ngay (ignore exception).',
+      'Luôn cấu hình `TimeLimiter` kết hợp `Bulkhead` để giải phóng thread/semaphore khi downstream treo.'
+    ],
+    redFlags: [
+      'Để `Retry` tự động retry cả `CallNotPermittedException` khi Circuit Breaker đã mở.',
+      'Không cấu hình fallback hoặc trả về lỗi 500 nguyên thủy cho client.'
+    ],
+    followUps: [
+      'Khi nào nên dùng `ThreadPoolBulkhead` thay vì `SemaphoreBulkhead` trong Spring Boot?',
+      'Làm sao theo dõi trạng thái CLOSED / OPEN / HALF_OPEN của Circuit Breaker trên Grafana?'
+    ],
+    sampleFramework: '1. Decorator Ordering -> 2. Ignore CallNotPermittedException in Retry -> 3. Fallback & Metrics.'
+  },
+  {
+    id: 'be-74',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Trong Spring Cloud Gateway, bạn thiết kế cơ chế Dynamic Routing, Distributed Rate Limiting và Propagating Context (JWT, Trace ID) xuống các downstream services như thế nào?',
+    questionEn: 'In Spring Cloud Gateway, how do you design Dynamic Routing, Distributed Rate Limiting, and Context Propagation (JWT, Trace ID) to downstream services?',
+    topicRef: { trackId: 'backend', slug: 'spring-cloud-microservices-resilience' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Spring Cloud Gateway chạy trên nền tảng Reactive (Netty/WebFlux) -> tuyệt đối không gọi blocking I/O (JDBC, `Thread.sleep`) trong custom GlobalFilter.',
+      'Dùng `RedisRateLimiter` tích hợp sẵn với `KeyResolver` theo `user_id` hoặc `tenant_id` (lấy từ JWT claims).',
+      'Xác thực JWT tại Gateway, strip các header nhạy cảm từ client gửi lên, và inject internal headers (`X-User-Id`, `traceparent`) trước khi forward.'
+    ],
+    redFlags: [
+      'Viết code blocking (như `RestTemplate` hoặc JPA) bên trong Gateway Filter làm nghẽn Netty event loop.',
+      'Tin tưởng header `X-User-Id` từ client gửi lên mà không strip/verify tại Gateway.'
+    ],
+    followUps: [
+      'Nếu cần gọi Auth Service để kiểm tra token revocation từ Gateway, làm sao không block Netty event loop?',
+      'Circuit Breaker ở Gateway khác gì với Circuit Breaker ở từng microservice?'
+    ],
+    sampleFramework: '1. Non-blocking Reactive Filters -> 2. Redis Rate Limiter -> 3. Header Sanitization & Context Propagation.'
+  },
+  {
+    id: 'be-75',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Khi xử lý giao dịch phân tán qua nhiều Spring Boot microservices, bạn chọn Choreography Saga (Event-driven) hay Orchestration Saga (Temporal/State Machine)? Cần đảm bảo điều kiện gì để Saga không bị kẹt?',
+    questionEn: 'When handling distributed transactions across Spring Boot microservices, how do you choose between Choreography Saga and Orchestration Saga, and what guarantees are needed so a Saga never gets stuck?',
+    topicRef: { trackId: 'backend', slug: 'spring-cloud-microservices-resilience' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Choreography phù hợp luồng đơn giản (2-3 services); Orchestration phù hợp luồng phức tạp cần visibility, timeout và compensating actions rõ ràng.',
+      'Bắt buộc dùng Outbox Pattern để đảm bảo cập nhật DB và phát event là atomic.',
+      'Mọi bước thực thi và compensating action phải Idempotent; có cơ chế timeout/dead-letter để xử lý khi một bước không phản hồi.'
+    ],
+    redFlags: [
+      'Dùng 2PC (Two-Phase Commit) qua HTTP/REST giữa các microservices.',
+      'Viết compensating action không idempotent dẫn đến hoàn tiền 2 lần.'
+    ],
+    followUps: [
+      'Semantic Lock (trạng thái `PENDING`) trong Saga giúp tránh vấn đề gì?',
+      'Nếu bước Compensating Action tự nó bị lỗi (ví dụ hoàn tiền thất bại), hệ thống xử lý thế nào?'
+    ],
+    sampleFramework: '1. Choreography vs Orchestration -> 2. Outbox Pattern -> 3. Idempotent Forward & Compensating Actions.'
+  },
+  {
+    id: 'be-76',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Khi triển khai Cron Job / Scheduled Task trên nhiều replica của ứng dụng (Kubernetes), làm thế nào để đảm bảo job chỉ chạy đúng 1 lần tại một thời điểm và chịu được lỗi nếu pod đang chạy bị crash?',
+    questionEn: 'When running Cron Jobs / Scheduled Tasks across multiple application replicas (Kubernetes), how do you ensure a job runs only once at a time and recovers if the executing pod crashes?',
+    topicRef: { trackId: 'backend', slug: 'batch-scheduling-workflow-engines' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Dùng Distributed Lock có TTL (ShedLock với DB/Redis hoặc Kubernetes CronJob tách riêng khỏi web pods).',
+      'Với tác vụ nặng hoặc chạy lâu, tách khỏi web server thành dedicated worker/K8s Job để không ảnh hưởng latency của API.',
+      'Thiết kế job Idempotent và có checkpointing để nếu pod bị OOM/evict giữa chừng, lần chạy tiếp theo không xử lý trùng hoặc bỏ sót.'
+    ],
+    redFlags: [
+      'Dùng `@Scheduled` mặc định của Spring trên 5 pods mà không có ShedLock/distributed lock.',
+      'Đặt lock không có TTL khiến job bị kẹt vĩnh viễn nếu pod crash.'
+    ],
+    followUps: [
+      'ShedLock xử lý trường hợp clock skew giữa các node như thế nào?',
+      'Khi nào nên nâng cấp từ CronJob + ShedLock lên Workflow Engine như Temporal?'
+    ],
+    sampleFramework: '1. Distributed Lock with TTL / K8s CronJob -> 2. Isolate Worker Resources -> 3. Idempotency & Checkpointing.'
+  },
+  {
+    id: 'be-77',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Thiết kế hệ thống Batch Processing xử lý 10 triệu bản ghi đối soát tài chính mỗi đêm trong vòng 2 giờ. Bạn tối ưu Chunking, Parallelism và Fault Tolerance như thế nào?',
+    questionEn: 'Design a Batch Processing system to reconcile 10 million financial records nightly within a 2-hour window. How do you optimize Chunking, Parallelism, and Fault Tolerance?',
+    topicRef: { trackId: 'backend', slug: 'batch-scheduling-workflow-engines' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Dùng mô hình Chunk-oriented processing (Read -> Process -> Write theo batch 500-2000 dòng) kết hợp Keyset Pagination thay vì `OFFSET` hay load toàn bộ vào RAM.',
+      'Partitioning dữ liệu theo range ID hoặc hash để nhiều worker chạy song song không đụng nhau.',
+      'Lưu Checkpoint sau mỗi chunk commit thành công để restart từ điểm lỗi; tách các bản ghi lỗi (Skip/Retry policy) ra bảng riêng để không làm hỏng cả batch.'
+    ],
+    redFlags: [
+      'Load 10 triệu records vào `List` trong bộ nhớ rồi mới xử lý.',
+      'Commit từng dòng một (10 triệu transactions) hoặc 1 transaction khổng lồ cho cả 10 triệu dòng.'
+    ],
+    followUps: [
+      'Kích thước chunk quá lớn hoặc quá nhỏ ảnh hưởng thế nào đến hiệu năng và rollback?',
+      'Làm sao tránh việc batch job ban đêm làm nghẽn Database đang phục vụ user?'
+    ],
+    sampleFramework: '1. Keyset Chunking -> 2. Partitioned Parallelism -> 3. Checkpointing & Skip/Retry Policy.'
+  },
+  {
+    id: 'be-78',
+    role: 'Senior Backend Engineer',
+    level: 'Senior',
+    round: 'Architecture',
+    questionVi: 'So sánh Workflow Engine (Temporal / Conductor) với Message Queue thuần túy cho các quy trình nghiệp vụ kéo dài nhiều ngày (ví dụ: Onboarding, Payout, Approval). Temporal giải quyết bài toán gì?',
+    questionEn: 'Compare a Workflow Engine (Temporal / Conductor) with raw Message Queues for long-running business processes (e.g., Onboarding, Payout, Approval). What problems does Temporal solve?',
+    topicRef: { trackId: 'backend', slug: 'batch-scheduling-workflow-engines' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Temporal cung cấp Durable Execution: tự động lưu Event History của mọi bước, giúp workflow sống sót qua crash/restart và tiếp tục đúng trạng thái mà không cần tự viết state machine trên DB.',
+      'Hỗ trợ sẵn durable timers (chờ 7 ngày), exponential retry policies, signals (nhận input từ người dùng) và visibility trạng thái từng workflow.',
+      'Lưu ý quan trọng: code Workflow phải Deterministic (không gọi `random()`, `Date.now()`, hoặc I/O trực tiếp trong workflow code mà phải đưa vào Activities).'
+    ],
+    redFlags: [
+      'Gọi HTTP API hoặc DB trực tiếp bên trong Temporal Workflow function thay vì Activity.',
+      'Tự xây dựng lại state machine + cron + retry table trên Postgres cho luồng phức tạp nhiều nhánh.'
+    ],
+    followUps: [
+      'Tại sao code Temporal Workflow bắt buộc phải Deterministic khi Replay?',
+      'Làm sao deploy phiên bản code mới khi vẫn còn hàng nghìn workflow cũ đang chạy dở?'
+    ],
+    sampleFramework: '1. Durable Execution & Event History -> 2. Built-in Timers/Signals -> 3. Determinism & Versioning.'
+  },
+  {
+    id: 'be-79',
+    role: 'backend',
+    level: 'mid',
+    round: 'System Design',
+    questionVi: 'Khi nào bạn chọn NoSQL (MongoDB/DynamoDB) thay vì Relational DB (Postgres), và ngược lại? Làm sao thiết kế Partition Key hiệu quả trong DynamoDB?',
+    questionEn: 'When would you choose NoSQL (MongoDB/DynamoDB) over a Relational DB (Postgres), and vice versa? How do you design an effective Partition Key in DynamoDB?',
+    topicRef: { trackId: 'backend', slug: 'nosql-olap-databases' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Chọn Postgres khi cần ACID transactions phức tạp, nhiều JOINs, hoặc ad-hoc queries linh hoạt; chọn DynamoDB/NoSQL khi cần throughput cực lớn, latency ổn định (single-digit ms) với access patterns cố định.',
+      'Partition Key tốt phải có high cardinality và phân bố đều tải (tránh hot partition như `country` hoặc `status`).',
+      'Có thể dùng Composite Key (PK + SK) và Single-Table Design hoặc write sharding (thêm suffix ngẫu nhiên) cho các key có lưu lượng đột biến.'
+    ],
+    redFlags: [
+      'Chọn NoSQL chỉ vì "nghe nói nó scale tốt hơn" mà vẫn cố query kiểu JOIN trên tầng application.',
+      'Dùng `date` (YYYY-MM-DD) làm Partition Key khiến toàn bộ traffic hôm nay đổ vào đúng 1 partition.'
+    ],
+    followUps: [
+      'Global Secondary Index (GSI) trong DynamoDB có bị throttling ảnh hưởng ngược lại bảng chính không?',
+      'Khi nào nên dùng JSONB trong Postgres thay vì tách sang MongoDB?'
+    ],
+    sampleFramework: '1. Access Patterns & Consistency Needs -> 2. High-Cardinality Partition Key -> 3. Hot Partition Mitigation.'
+  },
+  {
+    id: 'be-80',
+    role: 'backend',
+    level: 'senior',
+    round: 'System Design',
+    questionVi: 'Tại sao không nên chạy các câu lệnh Analytical (OLAP) nặng như `GROUP BY` hàng trăm triệu dòng trực tiếp trên Postgres OLTP? Kiến trúc CDC + ClickHouse giải quyết việc này thế nào?',
+    questionEn: 'Why should you avoid running heavy analytical (OLAP) queries like `GROUP BY` over hundreds of millions of rows on your OLTP Postgres? How does a CDC + ClickHouse architecture solve this?',
+    topicRef: { trackId: 'backend', slug: 'nosql-olap-databases' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'OLTP lưu trữ theo dòng (Row-oriented), tối ưu cho đọc/ghi từng record nhỏ; query OLAP quét toàn bộ cột sẽ làm cạn kiệt IOPS, RAM (shared_buffers) và gây lock/latency spike cho giao dịch người dùng.',
+      'ClickHouse lưu trữ theo cột (Columnar) với nén dữ liệu cao và vectorized execution, đọc chỉ những cột cần thiết nên nhanh hơn gấp nhiều lần cho aggregation.',
+      'Dùng CDC (Debezium -> Kafka -> ClickHouse) để đồng bộ dữ liệu gần thời gian thực (near real-time) mà không tạo tải query lên DB chính.'
+    ],
+    redFlags: [
+      'Chạy báo cáo BI trực tiếp trên Primary DB hoặc dùng Read Replica nhưng vẫn bị replication lag/IOPS bão hòa.',
+      'Insert từng dòng đơn lẻ (single-row INSERT) liên tục vào ClickHouse thay vì batching, gây ra lỗi "Too many parts".'
+    ],
+    followUps: [
+      'Làm sao xử lý các bản ghi bị UPDATE hoặc DELETE từ OLTP khi đồng bộ sang ClickHouse (ReplacingMergeTree)?',
+      'Khi nào chỉ cần Materialized View trong Postgres là đủ thay vì dựng thêm ClickHouse?'
+    ],
+    sampleFramework: '1. Row vs Columnar Storage -> 2. Resource Isolation (OLTP Protection) -> 3. CDC Pipeline & Batch Ingestion.'
+  },
+  {
+    id: 'be-81',
+    role: 'backend',
+    level: 'mid',
+    round: 'Technical',
+    questionVi: 'Trong hệ thống phân tán, Eventual Consistency trên NoSQL hoặc Read Replica gây ra vấn đề "Read-your-own-writes" như thế nào và cách khắc phục?',
+    questionEn: 'In distributed systems, how does Eventual Consistency in NoSQL or Read Replicas cause the "Read-your-own-writes" problem, and how do you mitigate it?',
+    topicRef: { trackId: 'backend', slug: 'nosql-olap-databases' },
+    timeLimitSec: 210,
+    keyPoints: [
+      'Người dùng vừa cập nhật profile hoặc tạo đơn hàng xong, F5 lại trang nhưng request đọc rơi vào replica chưa kịp đồng bộ nên thấy dữ liệu cũ.',
+      'Khắc phục: định tuyến các request đọc của chính user đó về Primary/Leader trong một khoảng thời gian ngắn sau khi ghi (ví dụ: lưu timestamp lần ghi cuối vào session/cookie).',
+      'Hoặc dùng Strong/Consistent Read cho các thao tác quan trọng (như DynamoDB `ConsistentRead=true`), hoặc trả về dữ liệu mới trực tiếp từ response của API ghi để client cập nhật UI.'
+    ],
+    redFlags: [
+      'Ép toàn bộ mọi câu query đọc trong hệ thống đều dùng Strong Consistency, làm mất lợi ích scale của replica.',
+      'Không nhận ra sự khác biệt giữa Read-your-own-writes và Monotonic Reads.'
+    ],
+    followUps: [
+      'Nếu dùng Redis cache kết hợp Read Replica, làm sao tránh việc cache lại dữ liệu cũ từ replica vừa bị lag?',
+      'Causal Consistency khác gì với Eventual Consistency?'
+    ],
+    sampleFramework: '1. Problem Definition -> 2. Leader Routing / Session Stickiness -> 3. Selective Consistent Reads.'
+  },
+  {
+    id: 'be-82',
+    role: 'backend',
+    level: 'mid',
+    round: 'System Design',
+    questionVi: 'Tại sao không nên cho user upload file (ảnh/video 50MB) đi xuyên qua Backend API Server rồi mới đẩy lên S3? Presigned URL hoạt động ra sao và cần lưu ý bảo mật gì?',
+    questionEn: 'Why should you avoid proxying large file uploads (e.g., 50MB images/videos) through your Backend API Server to S3? How do Presigned URLs work and what security controls are needed?',
+    topicRef: { trackId: 'backend', slug: 'object-storage-cdn-media-pipeline' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Proxy qua Backend gây tốn băng thông gấp đôi, chiếm giữ thread/connection pool và memory của API server, dễ gây OOM hoặc timeout khi có nhiều user upload cùng lúc.',
+      'Với Presigned URL: Client xin URL có chữ ký (kèm thời hạn ngắn) từ Backend -> Client upload trực tiếp lên S3 -> S3 bắn event (hoặc client báo lại) để Backend xác nhận.',
+      'Bảo mật: giới hạn `Content-Type`, `Content-Length` (max file size) trong policy của Presigned URL, đặt expiry ngắn (1-5 phút), và quét malware/re-encode ở bước hậu xử lý.'
+    ],
+    redFlags: [
+      'Cấp Presigned URL không giới hạn kích thước file hoặc thời hạn quá dài.',
+      'Tin tưởng hoàn toàn vào tên file hoặc đuôi file client gửi lên mà không kiểm tra magic bytes.'
+    ],
+    followUps: [
+      'Với file video lớn (vài GB), bạn kết hợp Presigned URL với Multipart Upload như thế nào?',
+      'Làm sao biết chắc chắn client đã upload thành công lên S3 nếu client bị rớt mạng ngay sau khi upload xong?'
+    ],
+    sampleFramework: '1. Bottleneck of Backend Proxy -> 2. Direct-to-S3 Presigned Flow -> 3. Policy Constraints & Post-Processing.'
+  },
+  {
+    id: 'be-83',
+    role: 'backend',
+    level: 'senior',
+    round: 'System Design',
+    questionVi: 'Thiết kế Media Pipeline xử lý ảnh/video sau khi upload (tạo thumbnail, transcode HLS nhiều độ phân giải) và phân phối qua CDN sao cho tối ưu chi phí và cache hit rate.',
+    questionEn: 'Design a Media Pipeline for post-upload processing (thumbnails, multi-bitrate HLS transcoding) and CDN delivery to optimize cost and cache hit rate.',
+    topicRef: { trackId: 'backend', slug: 'object-storage-cdn-media-pipeline' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Upload vào Raw Bucket (private) -> kích hoạt S3 Event / SQS -> Worker (FFmpeg / libvips) xử lý bất đồng bộ, tách thành nhiều chunk/resolution -> lưu vào Processed Bucket.',
+      'Dùng Content-Addressed naming (hash hoặc UUID + version) cho file output để đặt `Cache-Control: public, max-age=31536000, immutable` trên CDN.',
+      'Áp dụng S3 Lifecycle Policy để xóa file raw tạm hoặc chuyển sang Glacier/Infrequent Access sau 30 ngày.'
+    ],
+    redFlags: [
+      'Xử lý FFmpeg đồng bộ ngay trong HTTP request upload.',
+      'Dùng cùng một URL cố định (ví dụ `avatar.jpg`) khi user đổi ảnh rồi phải gọi CDN Invalidation liên tục.'
+    ],
+    followUps: [
+      'Khi nào nên dùng On-the-fly image resizing (qua CDN Worker/Imgproxy) thay vì pre-generate mọi kích thước?',
+      'Làm sao bảo vệ nội dung media trả phí (private video) khi phân phối qua CDN (Signed Cookies / Signed URLs)?'
+    ],
+    sampleFramework: '1. Async Event-Driven Processing -> 2. Immutable URLs & Long TTL -> 3. Storage Lifecycle & Cost Control.'
+  },
+  {
+    id: 'be-84',
+    role: 'backend',
+    level: 'junior',
+    round: 'Technical',
+    questionVi: 'Giải thích cơ chế Cache Stampede (Thundering Herd) trên CDN hoặc Redis khi một key phổ biến vừa hết hạn, và cách phòng tránh.',
+    questionEn: 'Explain Cache Stampede (Thundering Herd) on a CDN or Redis when a popular key expires, and how to prevent it.',
+    topicRef: { trackId: 'backend', slug: 'object-storage-cdn-media-pipeline' },
+    timeLimitSec: 180,
+    keyPoints: [
+      'Khi một key có traffic cực lớn hết hạn (TTL=0), hàng nghìn request đồng thời bị cache miss và cùng lao xuống Origin/Database để tính toán lại, gây sập hệ thống.',
+      'Cách tránh: dùng Request Coalescing / Singleflight (chỉ cho 1 request xuống origin, các request khác đợi kết quả), hoặc `stale-while-revalidate` trên CDN.',
+      'Thêm Jitter vào TTL để tránh nhiều key hết hạn cùng một thời điểm.'
+    ],
+    redFlags: [
+      'Chỉ tăng TTL lên vô hạn mà không có cơ chế làm mới dữ liệu.',
+      'Không biết về `stale-while-revalidate` hoặc mutex lock khi rebuild cache.'
+    ],
+    followUps: [
+      'Nếu dùng distributed lock để rebuild cache mà node giữ lock bị crash thì xử lý thế nào?',
+      'Origin Shield trên CDN giúp ích gì cho bài toán này?'
+    ],
+    sampleFramework: '1. Stampede Mechanism -> 2. Request Coalescing / Singleflight -> 3. Stale-While-Revalidate & TTL Jitter.'
+  },
+  {
+    id: 'be-85',
+    role: 'backend',
+    level: 'mid',
+    round: 'Technical',
+    questionVi: 'So sánh Layer 4 (Transport) và Layer 7 (Application) Load Balancer. Khi nào bạn cần L4 thay vì L7?',
+    questionEn: 'Compare Layer 4 (Transport) and Layer 7 (Application) Load Balancers. When do you need L4 instead of L7?',
+    topicRef: { trackId: 'backend', slug: 'load-balancing-reverse-proxy-dns' },
+    timeLimitSec: 210,
+    keyPoints: [
+      'L4 (TCP/UDP) chỉ nhìn vào IP và Port để forward packet (NAT/Direct Server Return), không giải mã TLS hay đọc HTTP header -> cực nhanh, overhead thấp.',
+      'L7 (HTTP/gRPC) terminate TLS, đọc được URL path, headers, cookies để route thông minh (ví dụ `/api` đi service A, `/static` đi service B), hỗ trợ rate limit và sticky session.',
+      'Dùng L4 cho các giao thức non-HTTP (Database, MQTT, Gaming UDP), hoặc làm lớp đầu tiên trước cụm L7 proxy (Envoy/Nginx) để đạt throughput hàng triệu kết nối.'
+    ],
+    redFlags: [
+      'Nghĩ rằng L4 có thể route theo URL path hoặc HTTP header.',
+      'Không biết rằng L7 Load Balancer cần terminate TLS (hoặc giữ TLS cert) để đọc được HTTP.'
+    ],
+    followUps: [
+      'Tại sao khi dùng L4 Load Balancer trước Nginx/API, backend server thường chỉ thấy IP của Load Balancer thay vì IP thật của client? Cách lấy lại IP thật (Proxy Protocol / X-Forwarded-For)?',
+      'Thuật toán Least Connections tốt hơn Round Robin trong trường hợp nào?'
+    ],
+    sampleFramework: '1. L4 (IP/Port, High Throughput) -> 2. L7 (Content-based Routing, TLS Termination) -> 3. Use-Case Selection.'
+  },
+  {
+    id: 'be-86',
+    role: 'backend',
+    level: 'senior',
+    round: 'System Design',
+    questionVi: 'Khi dùng Reverse Proxy (Nginx/Envoy) đứng trước Backend, những cấu hình nào quan trọng nhất để tránh cạn kiệt kết nối và đảm bảo Zero-Downtime khi deploy?',
+    questionEn: 'When placing a Reverse Proxy (Nginx/Envoy) in front of your Backend, what configurations are most critical to prevent connection exhaustion and ensure Zero-Downtime deployments?',
+    topicRef: { trackId: 'backend', slug: 'load-balancing-reverse-proxy-dns' },
+    timeLimitSec: 270,
+    keyPoints: [
+      'Bật HTTP Keep-Alive từ Proxy tới Upstream để tái sử dụng TCP connection, tránh tốn CPU bắt tay TCP/TLS liên tục và cạn kiệt ephemeral ports.',
+      'Cấu hình chặt chẽ `connect_timeout`, `read_timeout`, `send_timeout` và giới hạn kích thước request body để chống Slowloris attack.',
+      'Zero-downtime: cấu hình active/passive Health Checks và Connection Draining (khi backend nhận SIGTERM, ngừng nhận request mới nhưng hoàn thành nốt các request đang chạy).'
+    ],
+    redFlags: [
+      'Để timeout mặc định quá dài hoặc vô hạn khiến 1 slow downstream làm treo toàn bộ worker của proxy.',
+      'Tắt pod/process backend ngay lập tức khi deploy mà không drain connection đang mở.'
+    ],
+    followUps: [
+      'Sự khác biệt giữa Liveness Probe và Readiness Probe trong Kubernetes khi kết hợp với Load Balancer?',
+      'Tại sao cần truyền `Connection: ""` trong Nginx khi bật `proxy_http_version 1.1`?'
+    ],
+    sampleFramework: '1. Upstream Keep-Alive -> 2. Strict Timeouts -> 3. Health Checks & Graceful Connection Draining.'
+  },
+  {
+    id: 'be-87',
+    role: 'backend',
+    level: 'mid',
+    round: 'Technical',
+    questionVi: 'DNS đóng vai trò gì trong kiến trúc Multi-Region? Những hạn chế của DNS-based Load Balancing (như Route53) là gì?',
+    questionEn: 'What role does DNS play in a Multi-Region architecture? What are the limitations of DNS-based Load Balancing (e.g., Route53)?',
+    topicRef: { trackId: 'backend', slug: 'load-balancing-reverse-proxy-dns' },
+    timeLimitSec: 210,
+    keyPoints: [
+      'DNS hỗ trợ Geo-routing (điều hướng user về region gần nhất) và Failover (chuyển sang region dự phòng khi health check báo lỗi).',
+      'Hạn chế lớn nhất là DNS Caching ở nhiều tầng (OS, Browser, ISP resolver) thường bỏ qua TTL thấp, khiến việc failover không thể diễn ra tức thì (có thể mất vài phút).',
+      'Khắc phục: kết hợp Anycast IP (Cloudflare/AWS Global Accelerator) ở tầng mạng để chuyển hướng tức thì khi một region gặp sự cố.'
+    ],
+    redFlags: [
+      'Nghĩ rằng đặt DNS TTL = 5 giây thì 100% client sẽ chuyển sang IP mới sau đúng 5 giây.',
+      'Không có cơ chế Health Check tự động trước khi trả về IP của region.'
+    ],
+    followUps: [
+      'So sánh CNAME record và ALIAS/ANAME record ở root domain (apex domain)?',
+      'Weighted DNS routing thường được dùng cho mục đích gì?'
+    ],
+    sampleFramework: '1. Geo & Failover Routing -> 2. DNS Caching & TTL Limitations -> 3. Anycast / Global Accelerator.'
+  },
+  {
+    id: 'be-88',
+    role: 'backend',
+    level: 'mid',
+    round: 'Technical',
+    questionVi: 'Tại sao nên dùng Testcontainers thay vì H2 in-memory database khi viết Integration Test cho Spring Boot?',
+    questionEn: 'Why should you use Testcontainers instead of an H2 in-memory database when writing Integration Tests for Spring Boot?',
+    topicRef: { trackId: 'backend', slug: 'spring-testing-testcontainers-contract' },
+    timeLimitSec: 210,
+    keyPoints: [
+      'H2 không tương thích 100% với Postgres/MySQL (thiếu JSONB, CTE phức tạp, window functions, hoặc khác biệt về locking/isolation level), dẫn đến test xanh trên H2 nhưng lỗi trên Production.',
+      'Testcontainers chạy Docker container thật của chính DB production, kiểm chứng được cả Flyway/Liquibase migration scripts và native SQL queries.',
+      'Trong Spring Boot 3.1+, `@ServiceConnection` tự động cấu hình datasource URL/username/password từ container mà không cần viết `@DynamicPropertySource` thủ công.'
+    ],
+    redFlags: [
+      'Dùng H2 với `ddl-auto=create-drop` thay cho Flyway migration rồi tự tin rằng DB schema đã được test.',
+      'Khởi tạo một container mới cho mỗi class test mà không tái sử dụng (Singleton container pattern), làm CI chạy cực chậm.'
+    ],
+    followUps: [
+      'Làm sao tăng tốc độ chạy Testcontainers trong CI/CD (reuse, singleton container, tmpfs)?',
+      'Khi nào vẫn nên dùng `@WebMvcTest` với Mockito thay vì `@SpringBootTest` + Testcontainers?'
+    ],
+    sampleFramework: '1. H2 Dialect Mismatch -> 2. Real DB & Migration Verification -> 3. Singleton Container Optimization.'
+  },
+  {
+    id: 'be-89',
+    role: 'backend',
+    level: 'senior',
+    round: 'Technical',
+    questionVi: 'Contract Testing (ví dụ Pact hoặc Spring Cloud Contract) giải quyết vấn đề gì trong kiến trúc Microservices mà End-to-End Test không làm tốt?',
+    questionEn: 'What problem does Contract Testing (e.g., Pact or Spring Cloud Contract) solve in Microservices that End-to-End Tests struggle with?',
+    topicRef: { trackId: 'backend', slug: 'spring-testing-testcontainers-contract' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'E2E test yêu cầu dựng toàn bộ hệ thống các service liên quan, rất chậm, dễ flaky và khó cô lập nguyên nhân khi fail.',
+      'Consumer-Driven Contract Testing (Pact): Consumer định nghĩa kỳ vọng về request/response (Contract), chạy test với Mock Provider -> đẩy Contract lên Broker -> Provider tự chạy verify contract đó trong CI của mình.',
+      'Phát hiện sớm breaking changes (đổi tên field, đổi kiểu dữ liệu, thiếu enum) trước khi merge mà không cần 2 service phải chạy cùng lúc.'
+    ],
+    redFlags: [
+      'Chỉ viết unit test mock tay response của service khác rồi nghĩ rằng integration đã an toàn.',
+      'Nhầm lẫn Contract Testing với Schema Validation (OpenAPI) tĩnh mà không kiểm tra behavior thực tế.'
+    ],
+    followUps: [
+      'Nếu một Provider có 5 Consumers khác nhau, làm sao biết bản deploy mới của Provider không làm gãy bất kỳ Consumer nào (`can-i-deploy`)?',
+      'Contract Testing có áp dụng được cho giao tiếp bất đồng bộ qua Kafka/Message Queue không?'
+    ],
+    sampleFramework: '1. Pain of E2E Suites -> 2. Consumer-Driven Contract Flow -> 3. Fast Feedback & Independent Deployability.'
+  },
+  {
+    id: 'be-90',
+    role: 'backend',
+    level: 'mid',
+    round: 'Technical',
+    questionVi: 'Trong Spring Boot, sự khác nhau giữa `@Mock` và `@MockBean` (hoặc `@MockitoBean` trong Spring Boot 3.4+) là gì? Khi nào dùng cái nào?',
+    questionEn: 'In Spring Boot, what is the difference between `@Mock` and `@MockBean` (or `@MockitoBean` in Spring Boot 3.4+)? When do you use each?',
+    topicRef: { trackId: 'backend', slug: 'spring-testing-testcontainers-contract' },
+    timeLimitSec: 180,
+    keyPoints: [
+      '`@Mock` thuộc Mockito thuần, dùng cho Unit Test không khởi tạo Spring ApplicationContext (chạy cực nhanh, dùng với `@ExtendWith(MockitoExtension.class)`).',
+      '`@MockBean` / `@MockitoBean` thay thế một bean thật bằng mock bên trong Spring ApplicationContext, dùng cho Slice Test (`@WebMvcTest`) hoặc `@SpringBootTest`.',
+      'Lưu ý: lạm dụng `@MockBean` với cấu hình khác nhau ở nhiều class test sẽ làm Spring không tái sử dụng được Context Cache, khiến bộ test chậm đi đáng kể.'
+    ],
+    redFlags: [
+      'Dùng `@SpringBootTest` + `@MockBean` cho mọi unit test đơn giản.',
+      'Không biết về cơ chế Spring TestContext Caching và lý do bộ test bị chậm dần.'
+    ],
+    followUps: [
+      'Làm sao để test một Repository layer (`@DataJpaTest`) mà không load toàn bộ Controller và Service?',
+      'Sự khác biệt giữa `@SpyBean` và `@MockBean` là gì?'
+    ],
+    sampleFramework: '1. Pure Unit Test (@Mock) -> 2. Spring Context Test (@MockitoBean) -> 3. Context Caching Impact.'
+  },
+  {
+    id: 'be-91',
+    role: 'backend',
+    level: 'senior',
+    round: 'Technical',
+    questionVi: 'So sánh Spring WebFlux (Reactive/Netty) và Java 21+ Virtual Threads (Project Loom) trên Spring MVC. Khi nào nên chọn cái nào?',
+    questionEn: 'Compare Spring WebFlux (Reactive/Netty) and Java 21+ Virtual Threads (Project Loom) with Spring MVC. When should you choose one over the other?',
+    topicRef: { trackId: 'backend', slug: 'reactive-webflux-vs-virtual-threads' },
+    timeLimitSec: 270,
+    keyPoints: [
+      'Cả hai đều giải quyết bài toán I/O-bound concurrency cao (không bị giới hạn bởi số lượng OS thread), nhưng WebFlux dùng mô hình bất đồng bộ non-blocking (Event Loop + Mono/Flux), còn Virtual Threads giữ nguyên code đồng bộ (imperative) dễ đọc, dễ debug.',
+      'Virtual Threads là lựa chọn mặc định tốt hơn cho hầu hết REST API mới trên Java 21+ vì giữ được stack trace rõ ràng và tương thích thư viện JDBC truyền thống.',
+      'WebFlux vẫn có lợi thế khi cần Backpressure thực thụ, streaming dữ liệu liên tục, hoặc hệ thống đã đầu tư sâu vào reactive stack (R2DBC, Reactive Kafka).'
+    ],
+    redFlags: [
+      'Gọi blocking I/O (như `RestTemplate`, JDBC, `Thread.sleep`) bên trong Event Loop thread của WebFlux, làm đứng toàn bộ server.',
+      'Nghĩ rằng Virtual Threads giúp code CPU-bound (tính toán nặng) chạy nhanh hơn.'
+    ],
+    followUps: [
+      'Hiện tượng "Thread Pinning" trên Virtual Threads (Java 21) xảy ra khi nào và cách khắc phục (ReentrantLock vs synchronized, hoặc nâng cấp Java 24)?',
+      'Tại sao không nên dùng `ThreadLocal` để lưu dữ liệu lớn trên hàng triệu Virtual Threads?'
+    ],
+    sampleFramework: '1. Concurrency Model (Event Loop vs Virtual Threads) -> 2. Developer Experience & Debugging -> 3. Selection Criteria.'
+  },
+  {
+    id: 'be-92',
+    role: 'backend',
+    level: 'mid',
+    round: 'Technical',
+    questionVi: 'Trong Reactive Programming (Project Reactor), Backpressure là gì và `flatMap` khác gì `concatMap`?',
+    questionEn: 'In Reactive Programming (Project Reactor), what is Backpressure, and how does `flatMap` differ from `concatMap`?',
+    topicRef: { trackId: 'backend', slug: 'reactive-webflux-vs-virtual-threads' },
+    timeLimitSec: 210,
+    keyPoints: [
+      'Backpressure là cơ chế cho phép Consumer (người nhận) báo cho Producer (người gửi) biết mình có thể xử lý tối đa bao nhiêu item (`request(n)`), tránh tràn bộ nhớ (OOM) khi Producer bắn dữ liệu quá nhanh.',
+      '`flatMap` subscribe tất cả inner Publishers song song nên cho throughput cao nhưng không đảm bảo thứ tự kết quả.',
+      '`concatMap` xử lý từng inner Publisher tuần tự theo đúng thứ tự ban đầu, chậm hơn nhưng giữ nguyên order.'
+    ],
+    redFlags: [
+      'Gọi `.block()` bên trong một chuỗi reactive operator trên Netty thread.',
+      'Dùng `flatMap` cho các tác vụ bắt buộc phải đúng thứ tự (như cập nhật trạng thái tuần tự).'
+    ],
+    followUps: [
+      'Nếu một Producer không hỗ trợ Backpressure (như mouse events hoặc Kafka stream tốc độ cao), các chiến lược xử lý (`onBackpressureBuffer`, `onBackpressureDrop`, `onBackpressureLatest`) là gì?',
+      'Sự khác biệt giữa `subscribeOn` và `publishOn` trong Reactor?'
+    ],
+    sampleFramework: '1. Backpressure (Pull-based Demand) -> 2. flatMap (Concurrent) vs concatMap (Sequential) -> 3. Avoiding .block().'
+  },
+  {
+    id: 'be-93',
+    role: 'backend',
+    level: 'mid',
+    round: 'Technical',
+    questionVi: 'Nếu bạn đang dùng Spring MVC + Virtual Threads (`spring.threads.virtual.enabled=true`), cần lưu ý gì về Connection Pool (HikariCP) và Semaphore?',
+    questionEn: 'If you enable Virtual Threads in Spring MVC (`spring.threads.virtual.enabled=true`), what must you watch out for regarding Connection Pools (HikariCP) and Semaphores?',
+    topicRef: { trackId: 'backend', slug: 'reactive-webflux-vs-virtual-threads' },
+    timeLimitSec: 210,
+    keyPoints: [
+      'Virtual Threads không giới hạn số lượng request đồng thời, nhưng Database Connection Pool (HikariCP) vẫn bị giới hạn (ví dụ 20-50 connections). Nếu 10.000 virtual threads cùng chờ DB, chúng sẽ bị nghẽn ở `getConnection()` và timeout.',
+      'Không nên pool Virtual Threads (tránh dùng `Executors.newFixedThreadPool` cho virtual threads); thay vào đó dùng `Semaphore` để giới hạn concurrency vào các tài nguyên downstream yếu.',
+      'Kiểm tra các thư viện cũ xem có dùng `synchronized` bao quanh I/O gây pinning OS thread không.'
+    ],
+    redFlags: [
+      'Tăng `maximum-pool-size` của HikariCP lên 5.000 cho khớp với số Virtual Threads, làm sập Database.',
+      'Dùng `ThreadLocal` để cache các object nặng (như buffer, formatter) trên Virtual Threads gây tốn RAM.'
+    ],
+    followUps: [
+      'Scoped Values (`ScopedValue` trong Java) giải quyết nhược điểm nào của `ThreadLocal` khi dùng Virtual Threads?',
+      'Làm sao phát hiện Thread Pinning trong môi trường staging/production (`-Djdk.tracePinnedThreads=full` hoặc JFR)?'
+    ],
+    sampleFramework: '1. Downstream Bottleneck (DB Pool) -> 2. Rate Limiting via Semaphore -> 3. Memory & Pinning Hygiene.'
+  },
+  {
+    id: 'be-94',
+    role: 'backend',
+    level: 'senior',
+    round: 'System Design',
+    questionVi: 'Trong hệ thống phân tán, làm sao ngăn chặn tình trạng Split-Brain (hai node cùng nghĩ mình là Leader) khi dùng Lease-based Leader Election?',
+    questionEn: 'In a distributed system, how do you prevent Split-Brain (two nodes both believing they are the Leader) when using Lease-based Leader Election?',
+    topicRef: { trackId: 'backend', slug: 'leader-election' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Dùng Fencing Token (một số monotonic tăng dần do Consensus service như ZooKeeper/etcd cấp mỗi lần bầu Leader mới). Downstream storage (DB, S3) phải kiểm tra và từ chối mọi request có token nhỏ hơn token lớn nhất đã thấy.',
+      'Dùng Consensus quorum (Raft/Paxos) với đa số phiếu (N/2 + 1) để bầu Leader, đảm bảo chỉ một partition có đa số mới bầu được Leader.',
+      'Chú ý Clock Drift và GC Pause (Stop-the-World): Leader cũ có thể bị pause lâu hơn thời gian lease, tỉnh dậy và vẫn tưởng mình là Leader nếu không có Fencing Token.'
+    ],
+    redFlags: [
+      'Chỉ dựa vào Heartbeat timeout hoặc đồng hồ vật lý (wall-clock) mà không có Fencing Token ở tầng Storage.',
+      'Cho phép cụm có số node chẵn (ví dụ 2 hoặc 4 node) mà không có tie-breaker.'
+    ],
+    followUps: [
+      'Nếu downstream storage là một hệ thống cũ không hỗ trợ kiểm tra Fencing Token, bạn xử lý thế nào?',
+      'Sự khác biệt giữa Ephemeral Node trong ZooKeeper và Lease trong etcd là gì?'
+    ],
+    sampleFramework: '1. Quorum-based Election (Raft/Paxos) -> 2. Lease & Clock Drift/GC Pause Risk -> 3. Fencing Tokens at Storage Layer.'
+  },
+  {
+    id: 'be-95',
+    role: 'backend',
+    level: 'mid',
+    round: 'Technical',
+    questionVi: 'So sánh Bully Algorithm và Raft trong bài toán Leader Election. Tại sao các hệ thống thực tế như etcd, CockroachDB lại chọn Raft thay vì Bully?',
+    questionEn: 'Compare the Bully Algorithm and Raft for Leader Election. Why do production systems like etcd and CockroachDB choose Raft over Bully?',
+    topicRef: { trackId: 'backend', slug: 'leader-election' },
+    timeLimitSec: 210,
+    keyPoints: [
+      'Bully Algorithm chọn node có ID cao nhất làm Leader, nhưng không đảm bảo an toàn khi mạng bị phân mảnh (network partition) — dễ dẫn đến nhiều Leader cùng lúc.',
+      'Raft kết hợp Leader Election với Log Replication dựa trên Term (nhiệm kỳ tăng dần) và Majority Quorum, đảm bảo tính nhất quán mạnh (Linearizability).',
+      'Raft dùng Randomized Election Timeout để tránh tình trạng Split Vote kéo dài khi nhiều node cùng ứng cử.'
+    ],
+    redFlags: [
+      'Cho rằng Bully Algorithm an toàn trong môi trường mạng bất đồng bộ (asynchronous network).',
+      'Không biết về khái niệm Term hoặc Majority Quorum trong Raft.'
+    ],
+    followUps: [
+      'Pre-Vote phase trong Raft giải quyết vấn đề gì khi một node bị cô lập quay trở lại cluster?',
+      'Khi nào nên dùng Redis Redlock vs etcd/ZooKeeper cho Leader Election?'
+    ],
+    sampleFramework: '1. Bully (ID-based, Partition-unsafe) -> 2. Raft (Term + Quorum + Log Completeness) -> 3. Production Guarantees.'
+  },
+  {
+    id: 'be-96',
+    role: 'backend',
+    level: 'mid',
+    round: 'System Design',
+    questionVi: 'Phân biệt Cache Stampede (Thundering Herd), Cache Penetration và Cache Avalanche. Nêu giải pháp thực tế cho từng hiện tượng.',
+    questionEn: 'Distinguish between Cache Stampede (Thundering Herd), Cache Penetration, and Cache Avalanche. Provide practical solutions for each.',
+    topicRef: { trackId: 'backend', slug: 'distributed-cache' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Cache Stampede: một hot key hết hạn khiến hàng nghìn request cùng lúc đánh thẳng vào DB. Giải pháp: Mutex/Singleflight (chỉ 1 request query DB, các request khác đợi) hoặc Logical Expiration (refresh ngầm).',
+      'Cache Penetration: request liên tục hỏi các key không tồn tại trong cả Cache lẫn DB. Giải pháp: Bloom Filter trước Cache hoặc cache giá trị `null` với TTL ngắn.',
+      'Cache Avalanche: hàng loạt key hết hạn cùng một lúc (ví dụ sau khi restart hoặc set TTL giống nhau). Giải pháp: thêm Random Jitter vào TTL, dùng multi-tier cache.'
+    ],
+    redFlags: [
+      'Trộn lẫn 3 khái niệm này hoặc chỉ đề xuất "tăng RAM Redis" cho mọi vấn đề.',
+      'Dùng distributed lock cho mọi cache miss thông thường gây chậm toàn hệ thống.'
+    ],
+    followUps: [
+      'Làm sao triển khai Singleflight pattern trong Go hoặc Java?',
+      'Bloom Filter có nhược điểm gì khi dữ liệu bị xóa (delete) liên tục?'
+    ],
+    sampleFramework: '1. Stampede (Singleflight / Logical TTL) -> 2. Penetration (Bloom Filter / Null Cache) -> 3. Avalanche (TTL Jitter).'
+  },
+  {
+    id: 'be-97',
+    role: 'backend',
+    level: 'senior',
+    round: 'System Design',
+    questionVi: 'Khi thiết kế Distributed Cache, tại sao dùng Consistent Hashing thay vì Modulo Hashing (`hash(key) % N`)? Virtual Nodes giải quyết vấn đề gì?',
+    questionEn: 'When designing a Distributed Cache, why use Consistent Hashing instead of Modulo Hashing (`hash(key) % N`)? What problem do Virtual Nodes solve?',
+    topicRef: { trackId: 'backend', slug: 'distributed-cache' },
+    timeLimitSec: 210,
+    keyPoints: [
+      'Modulo Hashing làm thay đổi vị trí của hầu hết các key (~(N-1)/N) khi thêm hoặc bớt 1 node, gây ra Cache Avalanche diện rộng.',
+      'Consistent Hashing sắp xếp cả node và key lên một vòng tròn (Hash Ring); khi thêm/bớt node chỉ có khoảng `K/N` key bị di chuyển.',
+      'Virtual Nodes (gán nhiều điểm ảo trên vòng cho mỗi node vật lý) giúp phân bố dữ liệu đều hơn (tránh lệch tải/hot shard) và tận dụng được cấu hình phần cứng khác nhau (weighted nodes).'
+    ],
+    redFlags: [
+      'Không giải thích được tỷ lệ key phải di chuyển khi scale cluster với Modulo Hashing.',
+      'Quên mất vấn đề Hot Key (một key được đọc quá nhiều) mà Consistent Hashing đơn thuần không giải quyết được.'
+    ],
+    followUps: [
+      'Nếu một key duy nhất (ví dụ tin tức nóng) làm quá tải 1 node Redis, bạn xử lý thế nào?',
+      'So sánh Consistent Hashing với Rendezvous Hashing (HRW).'
+    ],
+    sampleFramework: '1. Modulo Remapping Storm -> 2. Hash Ring (K/N Migration) -> 3. Virtual Nodes for Uniformity.'
+  },
+  {
+    id: 'be-98',
+    role: 'backend',
+    level: 'senior',
+    round: 'System Design',
+    questionVi: 'Thiết kế News Feed (như Facebook/X): phân tích trade-off giữa Fan-out on Write (Push) và Fan-out on Read (Pull). Xử lý bài toán Celebrity (người có hàng triệu followers) ra sao?',
+    questionEn: 'Design a News Feed (like Facebook/X): analyze the trade-offs between Fan-out on Write (Push) and Fan-out on Read (Pull). How do you handle Celebrities with millions of followers?',
+    topicRef: { trackId: 'backend', slug: 'news-feed' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Fan-out on Write (Push): khi user đăng bài, đẩy post_id vào feed cache của tất cả followers. Đọc cực nhanh (O(1)), nhưng ghi chậm và tốn băng thông nếu nhiều followers.',
+      'Fan-out on Read (Pull): khi user mở app, query bài mới từ những người họ follow và merge lại. Ghi nhanh, nhưng đọc chậm và tốn CPU/DB.',
+      'Hybrid Model: dùng Push cho user thường (ít followers) và Pull cho Celebrities (tránh đẩy hàng triệu job vào queue), sau đó merge kết quả lúc đọc.'
+    ],
+    redFlags: [
+      'Chọn thuần Push cho cả hệ thống, dẫn đến nghẽn queue hàng giờ khi một ngôi sao đăng bài.',
+      'Lưu toàn bộ nội dung bài viết (text, image URL) vào từng feed cache của follower thay vì chỉ lưu `post_id` (lãng phí RAM và khó sửa/xóa bài).'
+    ],
+    followUps: [
+      'Làm sao sắp xếp News Feed theo thuật toán Ranking (ML) thay vì chỉ theo thời gian (chronological)?',
+      'Xử lý Cursor-based Pagination khi feed liên tục có bài mới được đẩy vào đầu danh sách?'
+    ],
+    sampleFramework: '1. Push vs Pull Trade-offs -> 2. Hybrid Model for Celebrities -> 3. Post-ID Hydration & Cursor Pagination.'
+  },
+  {
+    id: 'be-99',
+    role: 'backend',
+    level: 'senior',
+    round: 'System Design',
+    questionVi: 'Thiết kế hệ thống Video Streaming (như YouTube): giải thích quy trình từ lúc user upload video thô đến khi phát mượt mà trên nhiều thiết bị và tốc độ mạng khác nhau.',
+    questionEn: 'Design a Video Streaming system (like YouTube): explain the pipeline from raw video upload to smooth playback across diverse devices and network speeds.',
+    topicRef: { trackId: 'backend', slug: 'video-streaming' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Upload trực tiếp lên Object Storage (S3) qua Presigned URL để không làm nghẽn API server; hỗ trợ Multipart Upload và Resume khi rớt mạng.',
+      'Transcoding Pipeline (bất đồng bộ qua Queue/DAG): chia video thành các chunk nhỏ (GOP), encode song song sang nhiều độ phân giải (360p, 720p, 1080p, 4K) và codec (H.264, VP9, AV1).',
+      'Adaptive Bitrate Streaming (HLS / MPEG-DASH): tạo file manifest (`.m3u8` / `.mpd`) trỏ tới các segment (`.ts` / `.m4s`) dài 2-6 giây, phân phối qua CDN để client tự chuyển chất lượng theo băng thông.'
+    ],
+    redFlags: [
+      'Stream file MP4 nguyên khối trực tiếp từ server backend.',
+      'Upload video đi qua API Gateway / Application Server trước khi lưu vào S3.'
+    ],
+    followUps: [
+      'Làm sao tối ưu chi phí lưu trữ và băng thông CDN cho các video ít người xem (long-tail) vs video viral?',
+      'DRM (Digital Rights Management) hoạt động ở bước nào trong pipeline này?'
+    ],
+    sampleFramework: '1. Presigned Multipart Upload -> 2. DAG Parallel Transcoding -> 3. HLS/DASH + CDN Adaptive Playback.'
+  },
+  {
+    id: 'be-100',
+    role: 'backend',
+    level: 'senior',
+    round: 'System Design',
+    questionVi: 'Thiết kế hệ thống Ride-Hailing (như Grab/Uber): làm sao lưu trữ và truy vấn vị trí tài xế theo thời gian thực (cập nhật mỗi 3-5 giây) và tìm tài xế gần nhất?',
+    questionEn: 'Design a Ride-Hailing system (like Grab/Uber): how do you store and query real-time driver locations (updated every 3-5 seconds) and find the nearest drivers?',
+    topicRef: { trackId: 'backend', slug: 'ride-hailing' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Không ghi trực tiếp mỗi lần cập nhật vị trí vào Disk-based RDBMS; dùng In-memory store (Redis Geo, hoặc custom QuadTree/S2/H3 in-memory) với TTL ngắn.',
+      'Dùng Spatial Indexing như Geohash, Google S2 hoặc Uber H3 (lục giác) để chia bản đồ thành các cell, giúp tìm kiếm lân cận (k-nearest) nhanh chóng.',
+      'Khi match tài xế, cần cơ chế Distributed Lock (hoặc trạng thái atomic trên Trip/Driver) để đảm bảo 1 tài xế không bị gán cho 2 chuyến xe cùng lúc.'
+    ],
+    redFlags: [
+      'Chạy câu lệnh SQL `SQRT(POW(lat1-lat2, 2) + ...)` quét toàn bảng Drivers mỗi khi khách đặt xe.',
+      'Dùng Geohash mà quên kiểm tra 8 ô lân cận (boundary issue) khiến bỏ sót tài xế ở ngay sát ranh giới.'
+    ],
+    followUps: [
+      'Tại sao Uber chuyển từ Geohash/S2 sang H3 (hình lục giác)?',
+      'Làm sao xử lý việc lưu lịch sử hành trình (Location History) để tính tiền và phục vụ audit mà không làm chậm luồng real-time?'
+    ],
+    sampleFramework: '1. High-Throughput In-Memory Ingestion -> 2. Spatial Index (H3/S2/Geohash) -> 3. Atomic Driver Locking.'
+  },
+  {
+    id: 'be-101',
+    role: 'backend',
+    level: 'mid',
+    round: 'Technical',
+    questionVi: 'Inverted Index (Chỉ mục đảo) trong Search Engine (như Elasticsearch) hoạt động như thế nào? Tại sao nó tìm kiếm full-text nhanh hơn `LIKE %keyword%` trong SQL?',
+    questionEn: 'How does an Inverted Index work in a Search Engine (like Elasticsearch)? Why is it faster for full-text search than SQL `LIKE %keyword%`?',
+    topicRef: { trackId: 'backend', slug: 'search-engine' },
+    timeLimitSec: 210,
+    keyPoints: [
+      'Inverted Index ánh xạ từ Term (từ khóa đã qua Tokenization, Lowercase, Stemming) tới danh sách các Document IDs chứa từ đó (Posting List) kèm vị trí/tần suất.',
+      'SQL `LIKE %keyword%` (có wildcard ở đầu) không thể dùng B-Tree index thông thường mà phải Full Table Scan O(N).',
+      'Inverted Index dùng FST (Finite State Transducer) hoặc Skip List trên Posting List giúp giao/hợp (AND/OR) nhiều từ khóa trong thời gian O(1) hoặc O(log N).'
+    ],
+    redFlags: [
+      'Nghĩ rằng Elasticsearch chỉ là một database NoSQL lưu JSON bình thường.',
+      'Không nhắc đến bước Text Analysis (Tokenizer, Stemmer, Stop words) trước khi đánh index.'
+    ],
+    followUps: [
+      'Thuật toán BM25 tính điểm liên quan (relevance score) dựa trên những yếu tố nào (TF, IDF, Document Length)?',
+      'Tại sao Elasticsearch lại dùng khái niệm Segment bất biến (immutable segments) và Refresh Interval (1s)?'
+    ],
+    sampleFramework: '1. Text Analysis Pipeline -> 2. Term -> Posting List Mapping -> 3. Why SQL LIKE Fails (Full Scan).'
+  },
+  {
+    id: 'be-102',
+    role: 'backend',
+    level: 'senior',
+    round: 'System Design',
+    questionVi: 'Thiết kế tính năng Search Autocomplete (Typeahead) với độ trễ < 50ms cho hàng trăm triệu truy vấn mỗi ngày.',
+    questionEn: 'Design a Search Autocomplete (Typeahead) feature with < 50ms latency for hundreds of millions of daily queries.',
+    topicRef: { trackId: 'backend', slug: 'search-engine' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Dùng cấu trúc dữ liệu Trie (Prefix Tree) lưu trong RAM; tối ưu bằng cách cache sẵn Top-K (ví dụ Top 10) gợi ý phổ biến nhất tại mỗi node của Trie để đọc trong O(len(prefix)).',
+      'Không cập nhật Trie real-time theo từng lượt tìm kiếm; gom log tìm kiếm qua Kafka, dùng MapReduce/Spark/Flink tổng hợp tần suất định kỳ (ví dụ mỗi giờ/ngày) rồi build lại Trie snapshot.',
+      'Phía Client: dùng Debouncing (ví dụ 150-200ms) và cache kết quả cục bộ; phía Server: sharding Trie theo chữ cái đầu (có cân bằng tải cho chữ cái phổ biến) và đặt CDN/Edge cache.'
+    ],
+    redFlags: [
+      'Mỗi ký tự user gõ lại chạy `SELECT ... LIKE prefix% ORDER BY count DESC` thẳng vào SQL Database.',
+      'Cập nhật trực tiếp cây Trie trên RAM theo mỗi request tìm kiếm gây contention/lock.'
+    ],
+    followUps: [
+      'Làm sao xử lý lỗi chính tả (Typo tolerance / Fuzzy matching) trong Autocomplete?',
+      'Làm sao cá nhân hóa (Personalize) kết quả gợi ý theo vị trí hoặc lịch sử của user?'
+    ],
+    sampleFramework: '1. Trie with Precomputed Top-K -> 2. Offline/Batch Trie Rebuilding -> 3. Client Debounce & Edge Caching.'
+  },
+  {
+    id: 'be-103',
+    role: 'backend',
+    level: 'senior',
+    round: 'System Design',
+    questionVi: 'Trong Distributed File System (như GFS/HDFS), tại sao lại tách biệt hoàn toàn luồng Metadata (NameNode/Master) và luồng Data (DataNode/ChunkServer)?',
+    questionEn: 'In a Distributed File System (like GFS/HDFS), why are the Metadata path (NameNode/Master) and Data path (DataNode/ChunkServer) completely separated?',
+    topicRef: { trackId: 'backend', slug: 'distributed-fs' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Tránh biến Master/NameNode thành nút thắt cổ chai (bottleneck): Client chỉ hỏi Master vị trí các Chunk/Block (metadata nhỏ), sau đó đọc/ghi trực tiếp với DataNode.',
+      'Master lưu toàn bộ Metadata trên RAM để đạt tốc độ phản hồi cực nhanh, đồng thời dễ dàng quản lý Replication, Heartbeat và Garbage Collection.',
+      'Cho phép scale băng thông đọc/ghi tuyến tính theo số lượng DataNode.'
+    ],
+    redFlags: [
+      'Cho dữ liệu file đi xuyên qua Master node khi đọc/ghi.',
+      'Không đề cập đến kích thước Chunk lớn (64MB - 128MB) để giảm lượng metadata trên RAM của Master.'
+    ],
+    followUps: [
+      'Master/NameNode có thể trở thành Single Point of Failure (SPOF) không? Giải quyết thế nào?',
+      'HDFS giải quyết vấn đề "Small Files Problem" (hàng triệu file vài KB) như thế nào?'
+    ],
+    sampleFramework: '1. Control Plane (Master in RAM) -> 2. Direct Data Plane (Client <-> ChunkServer) -> 3. Large Chunk Size Trade-off.'
+  },
+  {
+    id: 'be-104',
+    role: 'backend',
+    level: 'senior',
+    round: 'Technical',
+    questionVi: 'So sánh Erasure Coding (ví dụ Reed-Solomon) và Replication (nhân bản 3x) trong Distributed Storage. Khi nào nên dùng cái nào?',
+    questionEn: 'Compare Erasure Coding (e.g., Reed-Solomon) and Replication (3x) in Distributed Storage. When should you use each?',
+    topicRef: { trackId: 'backend', slug: 'distributed-fs' },
+    timeLimitSec: 210,
+    keyPoints: [
+      '3x Replication: tốn 200% overhead lưu trữ (lưu 3 bản), nhưng đọc/ghi cực nhanh, phục hồi node chết đơn giản và ít tốn CPU.',
+      'Erasure Coding (ví dụ RS(10, 4)): chia dữ liệu thành 10 mảnh + 4 mảnh parity (chịu được 4 node chết cùng lúc) chỉ tốn 40% overhead, tiết kiệm chi phí lưu trữ lớn.',
+      'Trade-off: Erasure Coding tốn CPU để tính toán parity và tốn băng thông mạng khi reconstruct dữ liệu bị mất -> Phù hợp cho Cold/Warm data; Replication phù hợp cho Hot data cần độ trễ thấp.'
+    ],
+    redFlags: [
+      'Nghĩ rằng Erasure Coding luôn tốt hơn Replication trong mọi trường hợp.',
+      'Không biết về chi phí CPU và Network amplification khi khôi phục dữ liệu của Erasure Coding.'
+    ],
+    followUps: [
+      'Trong hệ thống thực tế như S3 hay HDFS, làm sao kết hợp cả hai (Tiered Storage)?',
+      'Tại sao Erasure Coding thường không phù hợp cho dữ liệu nhỏ hoặc random write liên tục?'
+    ],
+    sampleFramework: '1. Replication (Low Latency, 200% Overhead) -> 2. Erasure Coding (Low Storage Cost, High CPU/Network) -> 3. Hot vs Cold Tiering.'
+  },
+  {
+    id: 'be-105',
+    role: 'backend',
+    level: 'senior',
+    round: 'System Design',
+    questionVi: 'Thiết kế kiến trúc hệ thống Recommendation (Gợi ý sản phẩm/video) ở quy mô lớn: giải thích mô hình 2 giai đoạn (Candidate Generation & Ranking).',
+    questionEn: 'Design a large-scale Recommendation System (products/videos): explain the two-stage architecture (Candidate Generation & Ranking).',
+    topicRef: { trackId: 'backend', slug: 'recommendation' },
+    timeLimitSec: 270,
+    keyPoints: [
+      'Không thể chạy model Deep Learning phức tạp lên hàng triệu item trong thời gian thực (< 100ms). Cần chia thành phễu nhiều tầng.',
+      'Giai đoạn 1 - Candidate Generation (Retrieval): lọc từ hàng triệu item xuống còn vài trăm item liên quan bằng các kỹ thuật nhanh như Collaborative Filtering, Embedding + Vector Search (ANN/FAISS/Milvus).',
+      'Giai đoạn 2 - Ranking & Re-ranking: dùng model nặng hơn (như Two-Tower, DLRM, XGBoost) chấm điểm chi tiết dựa trên context (thời gian, thiết bị, lịch sử gần nhất), sau đó Re-rank để đảm bảo tính đa dạng (diversity) và quy tắc kinh doanh.'
+    ],
+    redFlags: [
+      'Đề xuất chạy một model ML duy nhất chấm điểm toàn bộ database sản phẩm cho mỗi request.',
+      'Bỏ qua bài toán Cold Start (user mới tinh hoặc sản phẩm mới chưa có tương tác).'
+    ],
+    followUps: [
+      'Làm sao giải quyết vấn đề Cold Start cho cả User mới và Item mới?',
+      'Feature Store (như Feast) đóng vai trò gì để tránh Training-Serving Skew?'
+    ],
+    sampleFramework: '1. Funnel Architecture -> 2. Retrieval (ANN/Embeddings) -> 3. Ranking & Business Re-ranking -> 4. Cold Start.'
   }
 ];

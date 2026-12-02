@@ -17,7 +17,16 @@ const MANIFEST_MAP = Object.fromEntries(
 const _topicCache = new Map()
 const _interviewCache = new Map()
 const _deckCache = new Map()
+let _interviewSummaryCache = null
 let _searchIndexCache = null
+
+export async function loadInterviewSummary() {
+  if (_interviewSummaryCache) return _interviewSummaryCache
+  const mod = await import('./generated/interview-summary.json')
+  _interviewSummaryCache = Array.isArray(mod.default) ? mod.default : []
+  _searchIndexCache = null
+  return _interviewSummaryCache
+}
 
 const DECK_LOADERS = {
   backend: () => import('./generated/decks/backend.json'),
@@ -115,7 +124,7 @@ function getSearchIndex() {
       tokens: stripAccents(`${t.title} ${t.description} ${(t.conceptNames || []).join(' ')} ${t.levelTag}`),
     })
   }
-  for (const q of catalog.interviewSummary) {
+  for (const q of _interviewSummaryCache || []) {
     items.push({
       type: 'interview',
       id: q.id,

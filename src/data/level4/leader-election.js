@@ -216,4 +216,92 @@ zk.checkLeader(pathB, 'Node-B'); // Trở thành Leader mới`
       explain: 'Chỉ nhóm đạt majority (lớn hơn N/2 node) mới được bầu leader và nhận writes; nhóm thiểu số reject writes để tránh hai leader ghi mâu thuẫn.',
     },
   ],
+  codingChallenges: [
+    {
+      id: 'raft-fencing-token-guard',
+      title: 'Fencing Token Guard Against Stale Leaders',
+      task: 'Process a sequence of writes [{ token, value }]. Accept a write only if token > lastToken (strictly increasing). Return { accepted: string[], rejected: number[], lastToken: number } where rejected contains the tokens of rejected stale writes.',
+      fnName: 'applyFencedWrites',
+      starterCode: `function applyFencedWrites(writes) {
+  // TODO: accept only writes with strictly increasing fencing tokens
+  return { accepted: [], rejected: [], lastToken: 0 };
+}`,
+      solution: `function applyFencedWrites(writes) {
+  let lastToken = 0;
+  const accepted = [];
+  const rejected = [];
+  for (const w of writes) {
+    if (w.token > lastToken) {
+      lastToken = w.token;
+      accepted.push(w.value);
+    } else {
+      rejected.push(w.token);
+    }
+  }
+  return { accepted, rejected, lastToken };
+}`,
+      hint: 'Track lastToken initialized to 0. Only update lastToken and push w.value when w.token > lastToken.',
+      testCases: [
+        {
+          name: 'Rejects stale and duplicate tokens',
+          args: [[{ token: 1, value: 'v1' }, { token: 3, value: 'v3' }, { token: 2, value: 'stale' }, { token: 3, value: 'dup' }, { token: 4, value: 'v4' }]],
+          expected: { accepted: ['v1', 'v3', 'v4'], rejected: [2, 3], lastToken: 4 },
+        },
+        {
+          name: 'All increasing tokens accepted',
+          args: [[{ token: 2, value: 'a' }, { token: 5, value: 'b' }]],
+          expected: { accepted: ['a', 'b'], rejected: [], lastToken: 5 },
+        },
+        {
+          name: 'Empty writes',
+          args: [[]],
+          expected: { accepted: [], rejected: [], lastToken: 0 },
+        },
+      ],
+      java: {
+        starterCode: `import java.util.*;
+
+public class FencingGuard {
+    public static List<String> applyFencedWrites(int[] tokens, String[] values) {
+        // TODO: accept only strictly increasing tokens
+        return new ArrayList<>();
+    }
+}`,
+        solution: `import java.util.*;
+
+public class FencingGuard {
+    public static List<String> applyFencedWrites(int[] tokens, String[] values) {
+        int lastToken = 0;
+        List<String> accepted = new ArrayList<>();
+        for (int i = 0; i < tokens.length; i++) {
+            if (tokens[i] > lastToken) {
+                lastToken = tokens[i];
+                accepted.add(values[i]);
+            }
+        }
+        return accepted;
+    }
+}`,
+        checks: {
+          mustContain: [
+            { pattern: 'applyFencedWrites', label: 'Defines applyFencedWrites method' },
+            { pattern: 'lastToken', label: 'Tracks lastToken' },
+            { pattern: 'accepted', label: 'Collects accepted writes' },
+          ],
+        },
+        junitTest: `import org.junit.jupiter.api.Test;
+import java.util.List;
+import static org.junit.jupiter.api.Assertions.*;
+
+public class FencingGuardTest {
+    @Test
+    void testFencing() {
+        int[] tokens = {1, 3, 2, 3, 4};
+        String[] values = {"v1", "v3", "stale", "dup", "v4"};
+        assertEquals(List.of("v1", "v3", "v4"), FencingGuard.applyFencedWrites(tokens, values));
+    }
+}`,
+      },
+    },
+  ],
 }

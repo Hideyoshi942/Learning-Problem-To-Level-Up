@@ -221,4 +221,114 @@ console.log('Bài học: LUÔN dùng prepared statement / ORM binding, KHÔNG n�
       explain: "Salt riêng khiến cùng một mật khẩu ra hash khác nhau → rainbow table (bảng tra hash dựng sẵn) trở nên vô dụng, và lộ một user không kéo theo lộ user khác.",
     },
   ],
+  codingChallenges: [
+    {
+      id: "sec-token-expiry-check",
+      title: "Session Token Validation & Constant-Time Signature",
+      task: "Viết hàm validateSessionToken(token, expectedIssuer, expectedSig, nowSec) kiểm tra cấu trúc token { sub, iss, exp, sig }, issuer, exp > nowSec, và chữ ký constant-time.",
+      fnName: "validateSessionToken",
+      starterCode: `function validateSessionToken(token, expectedIssuer, expectedSig, nowSec) {
+  // TODO: kiểm tra MALFORMED, INVALID_ISSUER, EXPIRED, INVALID_SIGNATURE, OK
+  return { valid: false, reason: "MALFORMED" };
+}`,
+      solution: `function validateSessionToken(token, expectedIssuer, expectedSig, nowSec) {
+  if (!token || !token.sub || !token.iss || typeof token.exp !== "number" || !token.sig) {
+    return { valid: false, reason: "MALFORMED" };
+  }
+  if (token.iss !== expectedIssuer) {
+    return { valid: false, reason: "INVALID_ISSUER" };
+  }
+  if (token.exp <= nowSec) {
+    return { valid: false, reason: "EXPIRED" };
+  }
+  const a = String(token.sig);
+  const b = String(expectedSig || "");
+  if (a.length !== b.length) {
+    return { valid: false, reason: "INVALID_SIGNATURE" };
+  }
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  if (diff !== 0) {
+    return { valid: false, reason: "INVALID_SIGNATURE" };
+  }
+  return { valid: true, reason: "OK" };
+}`,
+      hint: "Kiểm tra theo thứ tự: cấu trúc -> issuer -> exp > nowSec -> so sánh chữ ký constant-time bằng XOR từng ký tự (hoặc MessageDigest.isEqual trong Java).",
+      testCases: [
+        {
+          name: "Valid token passes",
+          args: [{ sub: "u1", iss: "auth.app", exp: 2000, sig: "abc123" }, "auth.app", "abc123", 1000],
+          expected: { valid: true, reason: "OK" },
+        },
+        {
+          name: "Expired token fails",
+          args: [{ sub: "u1", iss: "auth.app", exp: 1000, sig: "abc123" }, "auth.app", "abc123", 1000],
+          expected: { valid: false, reason: "EXPIRED" },
+        },
+        {
+          name: "Wrong signature fails",
+          args: [{ sub: "u1", iss: "auth.app", exp: 2000, sig: "abc124" }, "auth.app", "abc123", 1000],
+          expected: { valid: false, reason: "INVALID_SIGNATURE" },
+        },
+        {
+          name: "Wrong issuer fails",
+          args: [{ sub: "u1", iss: "evil.app", exp: 2000, sig: "abc123" }, "auth.app", "abc123", 1000],
+          expected: { valid: false, reason: "INVALID_ISSUER" },
+        },
+      ],
+      java: {
+        starterCode: `import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+
+public class TokenValidator {
+  public static String validateSessionToken(String sub, String iss, long exp, String sig, String expectedIssuer, String expectedSig, long nowSec) {
+    // TODO: return OK, MALFORMED, INVALID_ISSUER, EXPIRED, or INVALID_SIGNATURE
+    return "MALFORMED";
+  }
+}`,
+        solution: `import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+
+public class TokenValidator {
+  public static String validateSessionToken(String sub, String iss, long exp, String sig, String expectedIssuer, String expectedSig, long nowSec) {
+    if (sub == null || sub.isEmpty() || iss == null || iss.isEmpty() || sig == null || sig.isEmpty()) {
+      return "MALFORMED";
+    }
+    if (!iss.equals(expectedIssuer)) {
+      return "INVALID_ISSUER";
+    }
+    if (exp <= nowSec) {
+      return "EXPIRED";
+    }
+    byte[] actual = sig.getBytes(StandardCharsets.UTF_8);
+    byte[] expected = (expectedSig == null ? "" : expectedSig).getBytes(StandardCharsets.UTF_8);
+    if (!MessageDigest.isEqual(actual, expected)) {
+      return "INVALID_SIGNATURE";
+    }
+    return "OK";
+  }
+}`,
+        checks: {
+          mustContain: [
+            { pattern: "validateSessionToken", label: "Định nghĩa hàm validateSessionToken" },
+            { pattern: "MessageDigest", label: "Dùng MessageDigest so sánh constant-time" },
+            { pattern: "isEqual", label: "Gọi isEqual để tránh timing attack" },
+          ],
+        },
+        junitTest: `import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class TokenValidatorTest {
+  @Test
+  void validatesTokenAndSignature() {
+    assertEquals("OK", TokenValidator.validateSessionToken("u1", "auth.app", 2000L, "sig", "auth.app", "sig", 1000L));
+    assertEquals("EXPIRED", TokenValidator.validateSessionToken("u1", "auth.app", 1000L, "sig", "auth.app", "sig", 1000L));
+    assertEquals("INVALID_SIGNATURE", TokenValidator.validateSessionToken("u1", "auth.app", 2000L, "bad", "auth.app", "sig", 1000L));
+  }
+}`,
+      },
+    },
+  ],
 }

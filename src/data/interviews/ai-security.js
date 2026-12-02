@@ -781,4 +781,220 @@ export default [
     ],
     sampleFramework: 'Executive Sponsorship -> Technical Guardrails -> Realistic Simulations.',
   },
+  {
+    id: 'aisec-35',
+    role: 'Security Engineer',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Thiết kế kiến trúc quản lý Secrets (API keys, DB credentials, LLM keys) cho hệ thống microservices đa môi trường, loại bỏ hoàn toàn static secrets trong file `.env` hoặc Git.',
+    questionEn: 'Design a secrets management architecture for a multi-environment microservices system that eliminates static secrets in `.env` files or Git.',
+    topicRef: { trackId: 'ai-security', slug: 'secrets-pki-mtls-security' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Sử dụng Secret Manager tập trung (HashiCorp Vault hoặc AWS/GCP Secret Manager) kết hợp Workload Identity (IRSA, GCP Workload Identity, SPIFFE/SPIRE) để service xác thực không cần static token.',
+      'Áp dụng Dynamic Secrets (short-lived DB credentials tự động cấp và thu hồi theo lease) và Automated Secret Rotation.',
+      'Chặn rò rỉ từ gốc bằng pre-commit secret scanning (Gitleaks/TruffleHog) và không bao giờ log hoặc truyền secrets qua URL/CLI args.'
+    ],
+    redFlags: [
+      'Mã hóa file `.env` rồi commit lên Git nhưng lại để chung decryption key trong CI/CD hoặc repo.',
+      'Dùng một DB password cố định không bao giờ rotate cho toàn bộ microservices.'
+    ],
+    followUps: [
+      'Nếu một secret bị lộ lên Git history, các bước xử lý chuẩn là gì (chỉ xóa commit có đủ không)?',
+      'Dynamic secrets xử lý thế nào khi connection pool của ứng dụng đang giữ kết nối cũ?'
+    ],
+    sampleFramework: '1. Workload Identity (Zero Static Auth) -> 2. Dynamic/Rotating Secrets -> 3. Secret Scanning & Audit.'
+  },
+  {
+    id: 'aisec-36',
+    role: 'Security Engineer',
+    level: 'Senior',
+    round: 'Architecture',
+    questionVi: 'Bạn triển khai mTLS (Mutual TLS) và Internal PKI cho giao tiếp Service-to-Service trong Kubernetes như thế nào để vừa đảm bảo Zero Trust, vừa không làm gián đoạn dịch vụ khi rotate certificate?',
+    questionEn: 'How do you implement mTLS and Internal PKI for Service-to-Service communication in Kubernetes to enforce Zero Trust without causing outages during certificate rotation?',
+    topicRef: { trackId: 'ai-security', slug: 'secrets-pki-mtls-security' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Xây dựng phân cấp PKI (Offline Root CA -> Intermediate CA) kết hợp cert-manager hoặc Service Mesh (Istio/Linkerd) để tự động cấp và gia hạn short-lived leaf certificates (24h-7d).',
+      'Sử dụng overlapping validity windows và hot-reload certificate (SDS - Secret Discovery Service trong Envoy) để rotate không rớt kết nối.',
+      'Thực thi Authorization Policy dựa trên SPIFFE ID / SAN trong certificate thay vì tin tưởng IP nội bộ.'
+    ],
+    redFlags: [
+      'Cấp certificate thời hạn 10 năm rồi cấu hình thủ công vào từng service.',
+      'Bật mTLS nhưng không kiểm tra SAN/identity của client (bất kỳ service nào có cert hợp lệ đều gọi được mọi endpoint).'
+    ],
+    followUps: [
+      'Khi Intermediate CA bị lộ, bạn thu hồi (revoke) và thay thế trong hệ thống nội bộ như thế nào?',
+      'mTLS có nhược điểm gì về latency hoặc debugging, và cách khắc phục?'
+    ],
+    sampleFramework: '1. Tiered PKI (Root/Intermediate) -> 2. Automated Short-lived Rotation -> 3. Identity-based AuthZ.'
+  },
+  {
+    id: 'aisec-37',
+    role: 'Security Engineer',
+    level: 'Senior',
+    round: 'Debugging',
+    questionVi: 'Một dịch vụ AI Agent nội bộ bị nghi ngờ lộ API key ra ngoài hoặc bị lạm dụng từ một pod bị compromise. Bạn dùng cơ chế PKI/Secrets và Audit Logging nào để phát hiện, cô lập và thu hồi quyền truy cập ngay lập tức?',
+    questionEn: 'An internal AI Agent service is suspected of leaking an API key or being abused from a compromised pod. How do you use Secrets/PKI controls and Audit Logging to detect, isolate, and revoke access immediately?',
+    topicRef: { trackId: 'ai-security', slug: 'secrets-pki-mtls-security' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Thu hồi ngay lập tức lease/token hoặc rotate key trên Vault/Gateway; cô lập pod bằng Kubernetes NetworkPolicy (deny all egress/ingress) để giữ nguyên trạng phục vụ forensics.',
+      'Truy vết qua Audit Log của Vault/Secret Manager và API Gateway (ai đã đọc secret nào, từ IP/SPIFFE ID nào, vào thời điểm nào).',
+      'Áp dụng nguyên tắc Least Privilege và per-service scoped keys để giới hạn blast radius.'
+    ],
+    redFlags: [
+      'Xóa pod bị compromise ngay lập tức mà không cô lập hay thu thập log/memory phục vụ điều tra.',
+      'Dùng chung một API key cho nhiều service nên khi thu hồi làm sập toàn bộ hệ thống.'
+    ],
+    followUps: [
+      'Làm sao thiết kế break-glass procedure để rotate key khẩn cấp mà không gây downtime kéo dài?',
+      'Những dấu hiệu bất thường nào trong Secret Manager audit log cảnh báo credential stuffing hoặc exfiltration?'
+    ],
+    sampleFramework: '1. Revoke & Rotate -> 2. Network Isolation (Preserve Forensics) -> 3. Audit Trail & Blast Radius Reduction.'
+  },
+  {
+    id: 'aisec-38',
+    role: 'ai-security',
+    level: 'mid',
+    round: 'Technical',
+    questionVi: 'Giải thích lỗ hổng SSRF (Server-Side Request Forgery) trong ứng dụng AI (ví dụ: tính năng tóm tắt URL hoặc tích hợp Webhook) và cách phòng chống triệt để.',
+    questionEn: 'Explain SSRF (Server-Side Request Forgery) in AI applications (e.g., URL summarization or Webhook integrations) and how to prevent it thoroughly.',
+    topicRef: { trackId: 'ai-security', slug: 'web-appsec-deep-dive' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Kẻ tấn công đưa URL trỏ về mạng nội bộ (như `http://169.254.169.254/latest/meta-data/` để lấy IAM credentials trên AWS, hoặc `http://localhost:8080/admin`) khiến server AI tự gọi vào hạ tầng nội bộ.',
+      'Phòng chống: dùng Allowlist domain nếu có thể; nếu phải cho phép URL tự do, phải resolve DNS trước, chặn toàn bộ dải IP private/loopback/link-local (RFC1918, 127.0.0.0/8, 169.254.0.0/16), và tắt HTTP Redirects (hoặc kiểm tra lại IP sau mỗi redirect).',
+      'Chống DNS Rebinding bằng cách kết nối trực tiếp tới IP đã kiểm tra thay vì để HTTP client tự resolve lại.'
+    ],
+    redFlags: [
+      'Chỉ dùng regex kiểm tra chuỗi URL không chứa `localhost` hoặc `127.0.0.1` (dễ dàng bị bypass bằng `0.0.0.0`, IPv6 `::1`, hoặc DNS trỏ về `127.0.0.1`).',
+      'Quên bật IMDSv2 trên AWS EC2.'
+    ],
+    followUps: [
+      'Tại sao việc tắt HTTP Redirects lại quan trọng khi chống SSRF?',
+      'IMDSv2 trên AWS giúp giảm thiểu rủi ro SSRF như thế nào so với IMDSv1?'
+    ],
+    sampleFramework: '1. Internal Metadata/Service Risk -> 2. DNS Resolution & Private IP Blocklist -> 3. Disable Redirects & IMDSv2.'
+  },
+  {
+    id: 'aisec-39',
+    role: 'ai-security',
+    level: 'senior',
+    round: 'Technical',
+    questionVi: 'Tại sao việc dùng `algorithm: "none"` hoặc nhầm lẫn giữa RS256 và HS256 trong JWT từng gây ra lỗ hổng nghiêm trọng? Những nguyên tắc bảo mật JWT bắt buộc phải có là gì?',
+    questionEn: 'Why have `algorithm: "none"` or RS256/HS256 algorithm confusion caused critical JWT vulnerabilities? What are the mandatory JWT security controls?',
+    topicRef: { trackId: 'ai-security', slug: 'web-appsec-deep-dive' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Algorithm Confusion: server dùng RS256 (public key công khai), kẻ tấn công đổi header thành HS256 và ký token bằng chính public key đó; nếu server không ép buộc thuật toán, nó sẽ dùng public key như HMAC secret để verify và chấp nhận token giả.',
+      'Nguyên tắc bắt buộc: luôn chỉ định rõ thuật toán cho phép (explicit allowlist như `algorithms: ["RS256"]`) ở phía verify, không bao giờ tin header `alg` trong token.',
+      'Kiểm tra đầy đủ `iss`, `aud`, `exp`, đặt thời hạn ngắn cho Access Token, và lưu Refresh Token an toàn (HttpOnly, Secure, SameSite cookie).'
+    ],
+    redFlags: [
+      'Lưu JWT chứa quyền admin dài hạn trong `localStorage` dễ bị đánh cắp qua XSS.',
+      'Dùng `jwt.decode()` thay vì `jwt.verify()` khi xác thực.'
+    ],
+    followUps: [
+      'Làm sao thu hồi (revoke) một JWT Access Token ngay lập tức khi user bị khóa tài khoản?',
+      'So sánh ưu nhược điểm giữa JWT stateless và Opaque Token lưu trong Redis?'
+    ],
+    sampleFramework: '1. Algorithm Confusion & None Attack -> 2. Explicit Algorithm Allowlist -> 3. Claims Validation & Safe Storage.'
+  },
+  {
+    id: 'aisec-40',
+    role: 'ai-security',
+    level: 'mid',
+    round: 'Technical',
+    questionVi: 'Phân biệt XSS (Cross-Site Scripting) và CSRF (Cross-Site Request Forgery). Tại sao một ứng dụng đã chống CSRF bằng `SameSite=Lax` vẫn có thể bị tấn công nếu dính XSS?',
+    questionEn: 'Distinguish between XSS (Cross-Site Scripting) and CSRF (Cross-Site Request Forgery). Why can an app protected against CSRF by `SameSite=Lax` still be compromised if it has an XSS vulnerability?',
+    topicRef: { trackId: 'ai-security', slug: 'web-appsec-deep-dive' },
+    timeLimitSec: 210,
+    keyPoints: [
+      'XSS là tiêm mã JavaScript độc hại chạy trực tiếp trong trình duyệt nạn nhân trên chính origin của ứng dụng; CSRF là lừa trình duyệt nạn nhân tự gửi request sang ứng dụng từ một trang web khác.',
+      'Nếu dính XSS, mã độc chạy trên cùng origin nên có thể tự do gọi API, đọc CSRF token từ DOM, và thực hiện mọi hành động thay mặt user — vượt qua hoàn toàn `SameSite` cookie.',
+      'Phòng chống XSS: luôn encode/escape output theo ngữ cảnh, dùng framework tự escape (React JSX), tránh `dangerouslySetInnerHTML`, và bật Content-Security-Policy (CSP) chặt chẽ.'
+    ],
+    redFlags: [
+      'Nghĩ rằng bật CORS chỉ cho phép domain của mình là đã chống được CSRF.',
+      'Render trực tiếp Markdown hoặc output của LLM thành HTML mà không sanitize (DOMPurify).'
+    ],
+    followUps: [
+      'Tại sao ứng dụng AI Chatbot rất dễ bị Stored/Reflected XSS qua câu trả lời Markdown của LLM?',
+      'Cấu hình `Content-Security-Policy` (CSP) với `nonce` hoạt động như thế nào?'
+    ],
+    sampleFramework: '1. XSS (Same-Origin Code Exec) vs CSRF (Cross-Origin Request) -> 2. Why XSS Bypasses CSRF -> 3. Sanitization & CSP.'
+  },
+  {
+    id: 'aisec-41',
+    role: 'ai-security',
+    level: 'senior',
+    round: 'System Design',
+    questionVi: 'Khi chạy AI Code Execution Sandbox hoặc Untrusted Workloads trên Kubernetes, làm sao cấu hình Pod Security để ngăn chặn Container Escape?',
+    questionEn: 'When running an AI Code Execution Sandbox or untrusted workloads on Kubernetes, how do you configure Pod Security to prevent Container Escape?',
+    topicRef: { trackId: 'ai-security', slug: 'cloud-kubernetes-security' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Áp dụng Pod Security Standards mức `Restricted`: `runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, và `capabilities.drop: ["ALL"]`.',
+      'Tuyệt đối không mount `docker.sock`, không dùng `privileged: true`, `hostNetwork`, hay `hostPID`.',
+      'Với code không tin cậy từ AI/user, container Linux thông thường chia sẻ kernel vẫn có rủi ro kernel exploit -> cần lớp cô lập mạnh hơn như gVisor, Kata Containers, hoặc Firecracker microVM.'
+    ],
+    redFlags: [
+      'Chạy container với quyền `root` mặc định và nghĩ rằng Docker namespace đã đủ an toàn.',
+      'Mount `/var/run/docker.sock` vào pod để agent tự build/chạy container.'
+    ],
+    followUps: [
+      'Seccomp và AppArmor bổ sung lớp bảo vệ gì cho container?',
+      'Sự khác biệt về mức độ cô lập giữa Docker container thông thường và Firecracker microVM?'
+    ],
+    sampleFramework: '1. Restricted Pod Security Context -> 2. No Host/Socket Access -> 3. Strong Isolation (gVisor/Firecracker).'
+  },
+  {
+    id: 'aisec-42',
+    role: 'ai-security',
+    level: 'mid',
+    round: 'Technical',
+    questionVi: 'Tại sao không nên cấp IAM Access Key tĩnh (Long-lived credentials) cho các Pod trên Kubernetes? IRSA / Workload Identity giải quyết vấn đề này thế nào?',
+    questionEn: 'Why should you avoid giving static IAM Access Keys (long-lived credentials) to Kubernetes Pods? How do IRSA / Workload Identity solve this?',
+    topicRef: { trackId: 'ai-security', slug: 'cloud-kubernetes-security' },
+    timeLimitSec: 210,
+    keyPoints: [
+      'Key tĩnh dễ bị lộ qua log, env var dump hoặc image build, khó rotate đồng loạt và có thời hạn vô hạn nếu bị đánh cắp.',
+      'IRSA (AWS) / Workload Identity (GCP): gắn Kubernetes ServiceAccount với một IAM Role thông qua OIDC Federation. Pod nhận được token ngắn hạn (short-lived) tự động xoay vòng bởi kubelet/SDK.',
+      'Áp dụng Least Privilege: mỗi microservice dùng một ServiceAccount riêng chỉ có quyền tối thiểu cần thiết.'
+    ],
+    redFlags: [
+      'Đưa `AWS_ACCESS_KEY_ID` và `AWS_SECRET_ACCESS_KEY` vào Kubernetes Secret dùng chung cho cả namespace.',
+      'Gắn quyền Admin vào Node IAM Role khiến mọi pod trên node đó đều thừa hưởng quyền admin qua IMDS.'
+    ],
+    followUps: [
+      'Làm sao chặn các pod trên node không được truy cập trực tiếp vào Node IAM Role qua `169.254.169.254`?',
+      'Nếu một pod bị chiếm quyền, kẻ tấn công có thể dùng token từ IRSA trong bao lâu?'
+    ],
+    sampleFramework: '1. Risk of Static Keys -> 2. OIDC Federation (Short-Lived Tokens) -> 3. Per-Service Least Privilege.'
+  },
+  {
+    id: 'aisec-43',
+    role: 'ai-security',
+    level: 'mid',
+    round: 'Technical',
+    questionVi: 'Trong Kubernetes, NetworkPolicy mặc định cho phép mọi kết nối giữa các Pod. Bạn thiết kế chiến lược NetworkPolicy (Zero Trust) cho cụm chứa cả API, Database và AI Agent như thế nào?',
+    questionEn: 'In Kubernetes, all Pod-to-Pod traffic is allowed by default. How do you design a Zero Trust NetworkPolicy strategy for a cluster hosting APIs, Databases, and AI Agents?',
+    topicRef: { trackId: 'ai-security', slug: 'cloud-kubernetes-security' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Áp dụng chính sách mặc định `Default Deny All` (cả Ingress và Egress) cho mỗi namespace.',
+      'Mở luồng theo nguyên tắc tối thiểu (Allowlist): chỉ cho phép API Pod kết nối tới DB Pod qua đúng port (5432); AI Agent Pod không được phép nói chuyện trực tiếp với DB.',
+      'Kiểm soát chặt Egress của AI Agent Pod: chỉ cho phép gọi ra các endpoint LLM/Tool được phê duyệt và DNS (port 53), chặn toàn bộ traffic ra mạng nội bộ khác.'
+    ],
+    redFlags: [
+      'Chỉ viết Ingress NetworkPolicy mà quên Egress Policy, khiến pod bị compromise có thể tự do exfiltrate dữ liệu ra ngoài.',
+      'Dùng CNI mặc định không hỗ trợ NetworkPolicy (như Flannel thuần) mà tưởng rằng policy đang có hiệu lực.'
+    ],
+    followUps: [
+      'NetworkPolicy hoạt động ở Layer 3/4; khi nào bạn cần Service Mesh (Istio/Cilium) để kiểm soát ở Layer 7 (HTTP path, mTLS)?',
+      'Tại sao khi bật `Default Deny Egress` cần nhớ mở riêng port 53 (UDP/TCP) tới `kube-dns`/`CoreDNS`?'
+    ],
+    sampleFramework: '1. Default Deny Ingress & Egress -> 2. Explicit Service-to-Service Allowlist -> 3. Strict Agent Egress Control.'
+  }
 ];

@@ -766,5 +766,149 @@ export default [
       'Làm sao xử lý các event đến muộn (late-arriving events) trong Flink?'
     ],
     sampleFramework: '1. Edge -> Kafka (Partitioning & Durability) -> 2. Flink + ClickHouse (Hot) -> 3. S3 + Iceberg (Historical).'
+  },
+  {
+    id: 'sa-33',
+    role: 'Solution Architect',
+    level: 'Senior',
+    round: 'Architecture',
+    questionVi: 'Doanh nghiệp đang quản lý hàng chục tài khoản cloud và cụm Kubernetes bằng tay. Bạn thiết kế kiến trúc Infrastructure as Code (Terraform) và GitOps (ArgoCD/Flux) như thế nào để đảm bảo an toàn, tách biệt môi trường và không bị state drift?',
+    questionEn: 'An organization manages dozens of cloud accounts and Kubernetes clusters manually. How do you design an IaC (Terraform) and GitOps (ArgoCD/Flux) architecture for safety, environment isolation, and drift prevention?',
+    topicRef: { trackId: 'solution-architect', slug: 'iac-terraform-gitops-devsecops' },
+    timeLimitSec: 360,
+    keyPoints: [
+      'Tách Terraform state theo domain/blast radius và môi trường (dev/staging/prod), lưu remote state có locking (S3 + DynamoDB hoặc GCS) và mã hóa.',
+      'Áp dụng quy trình Pull Request: tự động chạy `terraform plan` (Atlantis/GitHub Actions) + Policy-as-Code (OPA/Conftest/Checkov) trước khi cho phép `apply`.',
+      'Với Kubernetes workloads, dùng GitOps (ArgoCD/Flux) theo mô hình Pull-based để tự động phát hiện và reconcile configuration drift.'
+    ],
+    redFlags: [
+      'Dùng một file `terraform.tfstate` khổng lồ cho toàn bộ hạ tầng công ty.',
+      'Cho phép developer chạy `terraform apply` trực tiếp từ máy cá nhân lên production.'
+    ],
+    followUps: [
+      'Khi có sự cố khẩn cấp buộc phải sửa tay trên Cloud Console, bạn đồng bộ lại với Terraform state thế nào?',
+      'Sự khác nhau giữa Push-based CI/CD và Pull-based GitOps là gì?'
+    ],
+    sampleFramework: '1. State Isolation & Locking -> 2. Automated Plan + Policy-as-Code -> 3. Pull-based GitOps Reconciliation.'
+  },
+  {
+    id: 'sa-34',
+    role: 'Solution Architect',
+    level: 'Senior',
+    round: 'System Design',
+    questionVi: 'Bạn tích hợp DevSecOps (SAST, DAST, SCA, Container Scanning, Secret Detection) vào CI/CD pipeline như thế nào để vừa đảm bảo bảo mật, vừa không làm chậm tốc độ release của team?',
+    questionEn: 'How do you integrate DevSecOps (SAST, DAST, SCA, Container Scanning, Secret Detection) into a CI/CD pipeline to enforce security without blocking developer velocity?',
+    topicRef: { trackId: 'solution-architect', slug: 'iac-terraform-gitops-devsecops' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Shift-left theo tầng: pre-commit/IDE chạy secret detection (Gitleaks); PR chạy SAST & SCA nhanh (chỉ block Critical/High có exploitability); nightly/staging chạy DAST đầy đủ.',
+      'Ký container image và tạo SBOM (Software Bill of Materials) bằng Cosign/Syft; kiểm tra Admission Controller (Kyverno/OPA Gatekeeper) trên K8s để chỉ cho phép chạy image đã ký và không có CVE nghiêm trọng.',
+      'Quản lý exception có thời hạn (time-bound waivers) thay vì tắt rule vĩnh viễn.'
+    ],
+    redFlags: [
+      'Block mọi PR chỉ vì một cảnh báo Low/Informational hoặc false positive.',
+      'Chạy DAST toàn bộ ứng dụng ngay trong mỗi commit làm pipeline mất 1 tiếng.'
+    ],
+    followUps: [
+      'Làm sao xử lý khi một thư viện bên thứ 3 có CVE Critical nhưng chưa có bản vá?',
+      'SBOM giúp ích gì khi xảy ra sự cố chuỗi cung ứng phần mềm (như Log4Shell)?'
+    ],
+    sampleFramework: '1. Tiered Gates (Fast PR vs Async Staging) -> 2. Image Signing & SBOM -> 3. Admission Control.'
+  },
+  {
+    id: 'sa-35',
+    role: 'Solution Architect',
+    level: 'Staff',
+    round: 'Architecture',
+    questionVi: 'Khi thiết kế nền tảng Platform Engineering nội bộ (Internal Developer Platform) cho 15+ team microservices, bạn chuẩn hóa Terraform modules và GitOps templates ra sao để cân bằng giữa tự chủ của team và tuân thủ (compliance)?',
+    questionEn: 'When designing an Internal Developer Platform for 15+ microservices teams, how do you standardize Terraform modules and GitOps templates to balance team autonomy with compliance?',
+    topicRef: { trackId: 'solution-architect', slug: 'iac-terraform-gitops-devsecops' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Cung cấp "Golden Paths" (versioned Terraform modules & Helm/Kustomize base templates) tích hợp sẵn logging, monitoring, network policy và encryption mặc định.',
+      'Dùng Semantic Versioning cho module và automated dependency updates (Renovate/Dependabot) để nâng cấp đồng loạt.',
+      'Tách biệt phần platform quản lý (VPC, IAM, K8s cluster) với phần app team tự chủ (service config, scaling) thông qua interface rõ ràng.'
+    ],
+    redFlags: [
+      'Bắt mọi team gửi ticket cho team DevOps để tạo từng S3 bucket hay biến môi trường.',
+      'Cho phép copy-paste Terraform code giữa các repo mà không version hóa module.'
+    ],
+    followUps: [
+      'Làm sao đo lường mức độ thành công của một Internal Developer Platform (DORA metrics, adoption rate)?',
+      'Khi một team cần ngoại lệ ngoài Golden Path, quy trình xử lý là gì?'
+    ],
+    sampleFramework: '1. Golden Paths (Versioned Modules) -> 2. Guardrails via Policy-as-Code -> 3. Self-Service with Clear Boundaries.'
+  },
+  {
+    id: 'sa-36',
+    role: 'solution-architect',
+    level: 'senior',
+    round: 'System Design',
+    questionVi: 'Trong Domain-Driven Design (DDD), làm sao xác định ranh giới của một Bounded Context khi thiết kế hệ thống Microservices cho một sàn thương mại điện tử?',
+    questionEn: 'In Domain-Driven Design (DDD), how do you identify Bounded Context boundaries when designing a Microservices architecture for an e-commerce platform?',
+    topicRef: { trackId: 'solution-architect', slug: 'domain-driven-design-ddd' },
+    timeLimitSec: 300,
+    keyPoints: [
+      'Dựa vào Ubiquitous Language (Ngôn ngữ chung): cùng một từ nhưng ở ngữ cảnh khác nhau có ý nghĩa và thuộc tính khác nhau (ví dụ: "Product" trong Catalog là thông tin mô tả, trong Inventory là SKU/tồn kho, trong Order là giá tại thời điểm mua).',
+      'Dùng Event Storming cùng Domain Experts để tìm các luồng nghiệp vụ, sự kiện (Domain Events) và điểm chuyển giao tự nhiên giữa các đội ngũ.',
+      'Mỗi Bounded Context nên sở hữu dữ liệu riêng (Database-per-Service) và giao tiếp với Context khác qua Context Mapping (Anti-Corruption Layer, Published Language).'
+    ],
+    redFlags: [
+      'Chia Microservices theo bảng Database hoặc theo tầng kỹ thuật (UserService, OrderService dùng chung 1 DB).',
+      'Tạo ra các Bounded Context quá nhỏ (Nano-services) khiến một nghiệp vụ đơn giản phải gọi 10 API chéo nhau.'
+    ],
+    followUps: [
+      'Anti-Corruption Layer (ACL) dùng để làm gì khi tích hợp với hệ thống Legacy?',
+      'Sự khác biệt giữa Core Domain, Supporting Subdomain và Generic Subdomain trong việc phân bổ nguồn lực?'
+    ],
+    sampleFramework: '1. Ubiquitous Language & Event Storming -> 2. Data Ownership per Context -> 3. Context Mapping & ACL.'
+  },
+  {
+    id: 'sa-37',
+    role: 'solution-architect',
+    level: 'senior',
+    round: 'System Design',
+    questionVi: 'Giải thích quy tắc thiết kế Aggregate và Aggregate Root trong DDD. Tại sao không nên sửa đổi 2 Aggregate khác nhau trong cùng một Database Transaction?',
+    questionEn: 'Explain the design rules for Aggregates and Aggregate Roots in DDD. Why should you avoid modifying two different Aggregates within the same Database Transaction?',
+    topicRef: { trackId: 'solution-architect', slug: 'domain-driven-design-ddd' },
+    timeLimitSec: 270,
+    keyPoints: [
+      'Aggregate là một cụm các Entity và Value Object được coi như một đơn vị nhất quán dữ liệu (consistency boundary), mọi thay đổi từ bên ngoài chỉ được phép đi qua Aggregate Root.',
+      'Quy tắc: 1 Transaction = 1 Aggregate. Các Aggregate khác chỉ nên tham chiếu bằng ID (không giữ object reference trực tiếp) và cập nhật qua Eventual Consistency (Domain Events).',
+      'Giữ Aggregate nhỏ gọn để tránh lock tranh chấp (optimistic/pessimistic locking) và dễ dàng tách ra thành các service riêng biệt sau này.'
+    ],
+    redFlags: [
+      'Thiết kế `Customer` Aggregate chứa luôn danh sách hàng nghìn `Orders` bên trong, gây load quá nặng và lock toàn bộ.',
+      'Cho phép service bên ngoài sửa trực tiếp entity con bên trong Aggregate mà bỏ qua Aggregate Root.'
+    ],
+    followUps: [
+      'Nếu nghiệp vụ bắt buộc phải đảm bảo tính nhất quán giữa 2 Aggregate (ví dụ: trừ tồn kho và tạo đơn), bạn dùng mẫu thiết kế nào (Saga / Outbox)?',
+      'Sự khác biệt giữa Entity và Value Object trong DDD?'
+    ],
+    sampleFramework: '1. Consistency Boundary -> 2. Reference by ID & Small Aggregates -> 3. Eventual Consistency via Domain Events.'
+  },
+  {
+    id: 'sa-38',
+    role: 'solution-architect',
+    level: 'mid',
+    round: 'Technical',
+    questionVi: 'Trong hệ thống dùng DDD và Event-Driven Architecture, làm sao đảm bảo Domain Event không bị mất khi lưu Aggregate vào Database (Dual-Write Problem)?',
+    questionEn: 'In a DDD and Event-Driven Architecture, how do you guarantee that a Domain Event is not lost after saving an Aggregate to the Database (the Dual-Write Problem)?',
+    topicRef: { trackId: 'solution-architect', slug: 'domain-driven-design-ddd' },
+    timeLimitSec: 240,
+    keyPoints: [
+      'Dual-write xảy ra khi lưu DB thành công nhưng gửi message lên Kafka/RabbitMQ bị lỗi (hoặc ngược lại), gây mất đồng bộ dữ liệu.',
+      'Giải pháp chuẩn là Transactional Outbox Pattern: lưu thay đổi của Aggregate và bản ghi Domain Event vào bảng `outbox` trong CÙNG một ACID transaction của DB.',
+      'Sau đó một tiến trình riêng (Polling Publisher hoặc CDC như Debezium) đọc từ bảng `outbox` và đẩy lên Message Broker với cơ chế At-Least-Once.'
+    ],
+    redFlags: [
+      'Bọc việc gọi `kafkaProducer.send()` bên trong `@Transactional` của DB và nghĩ rằng nó sẽ rollback được Kafka message.',
+      'Quên thiết kế Idempotent Consumer ở phía nhận khi Outbox gửi trùng message.'
+    ],
+    followUps: [
+      'So sánh ưu nhược điểm giữa Polling Publisher và CDC (Debezium) cho Outbox Pattern?',
+      'Làm sao dọn dẹp bảng `outbox` để không bị phình to theo thời gian?'
+    ],
+    sampleFramework: '1. Dual-Write Risk -> 2. Transactional Outbox (Same ACID Tx) -> 3. CDC/Poller + Idempotent Consumer.'
   }
 ];

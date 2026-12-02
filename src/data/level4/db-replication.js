@@ -189,4 +189,64 @@ setTimeout(() => {
       explain: 'Failover là quá trình promote Replica thành Master mới khi Master fail, có thể thực hiện thủ công hoặc tự động (Patroni, MHA, RDS Multi-AZ).',
     },
   ],
+  codingChallenges: [
+    {
+      id: 'repl-read-your-writes-router',
+      title: 'Read-Your-Writes & Lag-Aware DB Router',
+      task: 'Route a database query to "PRIMARY" if isWrite is true, if sessionWriteLsn > replicaLsn (read-your-writes), or if replicaLagMs > maxLagMs; otherwise route to "REPLICA".',
+      fnName: 'routeDbQuery',
+      starterCode: `function routeDbQuery(isWrite, sessionWriteLsn, replicaLsn, replicaLagMs, maxLagMs) {
+  // TODO: route to 'PRIMARY' or 'REPLICA'
+  return 'REPLICA';
+}`,
+      solution: `function routeDbQuery(isWrite, sessionWriteLsn, replicaLsn, replicaLagMs, maxLagMs) {
+  if (isWrite || sessionWriteLsn > replicaLsn || replicaLagMs > maxLagMs) {
+    return 'PRIMARY';
+  }
+  return 'REPLICA';
+}`,
+      hint: 'Check isWrite first, then sessionWriteLsn > replicaLsn for read-your-writes consistency, then replicaLagMs > maxLagMs.',
+      testCases: [
+        { name: 'Write query always goes to PRIMARY', args: [true, 10, 10, 5, 100], expected: 'PRIMARY' },
+        { name: 'Read-your-writes when replica is behind session LSN', args: [false, 42, 40, 10, 100], expected: 'PRIMARY' },
+        { name: 'Replica lag exceeds maxLagMs', args: [false, 40, 40, 150, 100], expected: 'PRIMARY' },
+        { name: 'Healthy caught-up replica serves read', args: [false, 40, 40, 20, 100], expected: 'REPLICA' },
+      ],
+      java: {
+        starterCode: `public class DbRouter {
+    public static String routeDbQuery(boolean isWrite, long sessionWriteLsn, long replicaLsn, long replicaLagMs, long maxLagMs) {
+        // TODO: return "PRIMARY" or "REPLICA"
+        return "REPLICA";
+    }
+}`,
+        solution: `public class DbRouter {
+    public static String routeDbQuery(boolean isWrite, long sessionWriteLsn, long replicaLsn, long replicaLagMs, long maxLagMs) {
+        if (isWrite || sessionWriteLsn > replicaLsn || replicaLagMs > maxLagMs) {
+            return "PRIMARY";
+        }
+        return "REPLICA";
+    }
+}`,
+        checks: {
+          mustContain: [
+            { pattern: 'routeDbQuery', label: 'Defines routeDbQuery method' },
+            { pattern: 'sessionWriteLsn', label: 'Checks sessionWriteLsn against replicaLsn' },
+            { pattern: 'PRIMARY', label: 'Returns PRIMARY when needed' },
+          ],
+        },
+        junitTest: `import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+public class DbRouterTest {
+    @Test
+    void testRouting() {
+        assertEquals("PRIMARY", DbRouter.routeDbQuery(true, 10, 10, 5, 100));
+        assertEquals("PRIMARY", DbRouter.routeDbQuery(false, 42, 40, 10, 100));
+        assertEquals("PRIMARY", DbRouter.routeDbQuery(false, 40, 40, 150, 100));
+        assertEquals("REPLICA", DbRouter.routeDbQuery(false, 40, 40, 20, 100));
+    }
+}`,
+      },
+    },
+  ],
 }

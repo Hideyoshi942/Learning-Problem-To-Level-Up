@@ -26,7 +26,7 @@ const MAIN_LADDER = [
     color: '#ef4444',
     trackId: 'backend',
     stageId: null,
-    desc: 'Replication, Sharding, Consistent Hashing, Consensus, System Design & Java/Spring Boot Production.',
+    desc: 'Replication, Sharding, Consistent Hashing, Consensus, Messaging/Monitoring/Infra & Java/Spring Boot Production.',
   },
   {
     step: 4,
@@ -34,7 +34,7 @@ const MAIN_LADDER = [
     color: '#10b981',
     trackId: 'software-engineering',
     stageId: null,
-    desc: 'DSA Patterns, OS & Concurrency, Networking/HTTP, Web Foundations, Clean Code & Engineering Craft.',
+    desc: 'DSA Patterns, OS & Concurrency, Networking/HTTP, Kubernetes/Helm, Performance Profiling/JFR & Engineering Craft.',
   },
   {
     step: 5,
@@ -42,7 +42,7 @@ const MAIN_LADDER = [
     color: '#8b5cf6',
     trackId: 'solution-architect',
     stageId: null,
-    desc: 'Architecture Styles, NFR & Trade-offs, Cloud/FinOps, ADR/RFC & Legacy Migration.',
+    desc: 'Architecture Styles, NFR & Trade-offs, Cloud/FinOps, Terraform/GitOps/DevSecOps, ADR/RFC & Legacy Migration.',
   },
   {
     step: 6,
@@ -67,7 +67,7 @@ const AI_MASTERY = [
     emoji: '🛡️',
     color: '#f43f5e',
     trackId: 'ai-security',
-    desc: 'OWASP LLM & Agentic Top 10, Prompt Injection Defense, PII/ACL, Sandboxing & Securing AI Code.',
+    desc: 'OWASP LLM & Agentic Top 10, Prompt Injection Defense, PII/ACL, Secrets/PKI/mTLS, Sandboxing & Securing AI Code.',
   },
 ]
 

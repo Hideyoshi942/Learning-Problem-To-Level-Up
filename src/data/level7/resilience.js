@@ -245,4 +245,122 @@ console.log('Nho bulkhead, service qua tai khong keo sap ca he thong');`,
       explain: "Nếu request đầu đã ghi thành công nhưng phản hồi bị mất, client tưởng lỗi và retry, tạo ra đơn thứ hai. Idempotency key giúp server nhận ra và bỏ qua request lặp.",
     },
   ],
+  codingChallenges: [
+    {
+      id: "resilience-cb-state-machine",
+      title: "Circuit Breaker State Machine",
+      task: "Viết hàm simulateCircuitBreaker(events, failureThreshold) mô phỏng state machine của Circuit Breaker: bắt đầu ở 'CLOSED' với consecutiveFailures = 0. Ở 'CLOSED', 'FAIL' tăng consecutiveFailures và chuyển sang 'OPEN' nếu >= failureThreshold; 'SUCCESS' reset consecutiveFailures = 0. Ở 'OPEN', 'COOLDOWN_ELAPSED' chuyển sang 'HALF_OPEN'. Ở 'HALF_OPEN', 'SUCCESS' chuyển sang 'CLOSED' (reset failures = 0), 'FAIL' chuyển lại 'OPEN'. Trả về trạng thái cuối cùng.",
+      fnName: "simulateCircuitBreaker",
+      starterCode: `function simulateCircuitBreaker(events, failureThreshold) {
+  let state = "CLOSED";
+  return state;
+}`,
+      solution: `function simulateCircuitBreaker(events, failureThreshold) {
+  let state = "CLOSED";
+  let consecutiveFailures = 0;
+
+  for (const event of events) {
+    if (state === "CLOSED") {
+      if (event === "FAIL") {
+        consecutiveFailures += 1;
+        if (consecutiveFailures >= failureThreshold) {
+          state = "OPEN";
+        }
+      } else if (event === "SUCCESS") {
+        consecutiveFailures = 0;
+      }
+    } else if (state === "OPEN") {
+      if (event === "COOLDOWN_ELAPSED") {
+        state = "HALF_OPEN";
+      }
+    } else if (state === "HALF_OPEN") {
+      if (event === "SUCCESS") {
+        state = "CLOSED";
+        consecutiveFailures = 0;
+      } else if (event === "FAIL") {
+        state = "OPEN";
+      }
+    }
+  }
+
+  return state;
+}`,
+      hint: "Dùng biến state ('CLOSED' | 'OPEN' | 'HALF_OPEN') và consecutiveFailures. Lưu ý reset consecutiveFailures khi gặp SUCCESS ở CLOSED hoặc HALF_OPEN.",
+      testCases: [
+        {
+          name: "Trips to OPEN after reaching failureThreshold",
+          args: [["FAIL", "SUCCESS", "FAIL", "FAIL"], 2],
+          expected: "OPEN",
+        },
+        {
+          name: "Recovers from OPEN to CLOSED via HALF_OPEN on SUCCESS",
+          args: [["FAIL", "FAIL", "COOLDOWN_ELAPSED", "SUCCESS"], 2],
+          expected: "CLOSED",
+        },
+        {
+          name: "Falls back to OPEN if HALF_OPEN probe fails",
+          args: [["FAIL", "FAIL", "COOLDOWN_ELAPSED", "FAIL"], 2],
+          expected: "OPEN",
+        },
+      ],
+      java: {
+        starterCode: `public class CircuitBreaker {
+  public static String simulateCircuitBreaker(String[] events, int failureThreshold) {
+    String state = "CLOSED";
+    return state;
+  }
+}`,
+        solution: `public class CircuitBreaker {
+  public static String simulateCircuitBreaker(String[] events, int failureThreshold) {
+    String state = "CLOSED";
+    int consecutiveFailures = 0;
+
+    for (String event : events) {
+      if ("CLOSED".equals(state)) {
+        if ("FAIL".equals(event)) {
+          consecutiveFailures++;
+          if (consecutiveFailures >= failureThreshold) {
+            state = "OPEN";
+          }
+        } else if ("SUCCESS".equals(event)) {
+          consecutiveFailures = 0;
+        }
+      } else if ("OPEN".equals(state)) {
+        if ("COOLDOWN_ELAPSED".equals(event)) {
+          state = "HALF_OPEN";
+        }
+      } else if ("HALF_OPEN".equals(state)) {
+        if ("SUCCESS".equals(event)) {
+          state = "CLOSED";
+          consecutiveFailures = 0;
+        } else if ("FAIL".equals(event)) {
+          state = "OPEN";
+        }
+      }
+    }
+
+    return state;
+  }
+}`,
+        checks: {
+          mustContain: [
+            { pattern: "simulateCircuitBreaker", label: "Khai báo phương thức simulateCircuitBreaker" },
+            { pattern: "HALF_OPEN", label: "Xử lý trạng thái HALF_OPEN" },
+            { pattern: "COOLDOWN_ELAPSED", label: "Xử lý sự kiện COOLDOWN_ELAPSED" },
+          ],
+        },
+        junitTest: `import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class CircuitBreakerTest {
+  @Test
+  void testTripsAndRecovers() {
+    assertEquals("OPEN", CircuitBreaker.simulateCircuitBreaker(new String[]{"FAIL", "FAIL"}, 2));
+    assertEquals("CLOSED", CircuitBreaker.simulateCircuitBreaker(new String[]{"FAIL", "FAIL", "COOLDOWN_ELAPSED", "SUCCESS"}, 2));
+    assertEquals("OPEN", CircuitBreaker.simulateCircuitBreaker(new String[]{"FAIL", "FAIL", "COOLDOWN_ELAPSED", "FAIL"}, 2));
+  }
+}`,
+      },
+    },
+  ],
 }

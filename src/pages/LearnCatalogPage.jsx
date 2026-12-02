@@ -88,7 +88,7 @@ export default function LearnCatalogPage() {
               <h3 className={styles.title}>{t.title}</h3>
               <p className={styles.desc}>{t.description.slice(0, 95)}…</p>
               <div className={styles.badges}>
-                <span>{t.conceptNames.length} khái niệm</span>
+                <span>{t.conceptCount ?? t.conceptNames.length} khái niệm</span>
                 {t.demoCount > 0 && <span>{t.demoCount} demo</span>}
                 {(t.codingChallengeCount > 0 || t.exerciseCount > 0) && <span>⚡ Lab</span>}
                 {t.hasChallenge && <span>🏗️ Design</span>}

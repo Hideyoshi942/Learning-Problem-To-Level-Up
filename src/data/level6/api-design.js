@@ -238,4 +238,129 @@ console.log('-> On dinh! Khong lap, khong nhay du co insert.');`,
       explain: "POST khong idempotent nen retry co the tao don trung. Idempotency-Key cho phep server nhan dien request lap va tra ket qua da luu thay vi tao moi.",
     },
   ],
+  codingChallenges: [
+    {
+      id: "api-rest-status-mapper",
+      title: "REST Status & RFC 7807 ProblemDetail Mapper",
+      task: "Viết hàm buildApiResponse(type, detail, instance) ánh xạ kết quả nghiệp vụ (OK, CREATED, VALIDATION_ERROR, NOT_FOUND, CONFLICT, RATE_LIMITED) sang HTTP status và payload RFC 7807 ProblemDetail khi có lỗi.",
+      fnName: "buildApiResponse",
+      starterCode: `function buildApiResponse(type, detail = "", instance = "") {
+  // TODO: trả về { status, ok } cho OK/CREATED
+  // hoặc { status, ok: false, problem: { type, title, status, detail, instance } } cho lỗi
+  return { status: 500, ok: false };
+}`,
+      solution: `function buildApiResponse(type, detail = "", instance = "") {
+  if (type === "OK") return { status: 200, ok: true };
+  if (type === "CREATED") return { status: 201, ok: true };
+  const errorMap = {
+    VALIDATION_ERROR: [400, "Bad Request"],
+    NOT_FOUND: [404, "Not Found"],
+    CONFLICT: [409, "Conflict"],
+    RATE_LIMITED: [429, "Too Many Requests"],
+  };
+  const [status, title] = errorMap[type] || [500, "Internal Server Error"];
+  return {
+    status,
+    ok: false,
+    problem: {
+      type: "https://api.example.com/errors/" + String(type).toLowerCase(),
+      title,
+      status,
+      detail: detail || "",
+      instance: instance || "",
+    },
+  };
+}`,
+      hint: "Dùng bảng ánh xạ cho 4 loại lỗi (400, 404, 409, 429) và fallback 500; OK/CREATED trả về ok: true không kèm problem.",
+      testCases: [
+        { name: "OK returns 200", args: ["OK"], expected: { status: 200, ok: true } },
+        { name: "CREATED returns 201", args: ["CREATED"], expected: { status: 201, ok: true } },
+        {
+          name: "CONFLICT returns 409 ProblemDetail",
+          args: ["CONFLICT", "Email already exists", "/users"],
+          expected: {
+            status: 409,
+            ok: false,
+            problem: {
+              type: "https://api.example.com/errors/conflict",
+              title: "Conflict",
+              status: 409,
+              detail: "Email already exists",
+              instance: "/users",
+            },
+          },
+        },
+        {
+          name: "RATE_LIMITED returns 429 ProblemDetail",
+          args: ["RATE_LIMITED", "Too many requests", "/orders"],
+          expected: {
+            status: 429,
+            ok: false,
+            problem: {
+              type: "https://api.example.com/errors/rate_limited",
+              title: "Too Many Requests",
+              status: 429,
+              detail: "Too many requests",
+              instance: "/orders",
+            },
+          },
+        },
+      ],
+      java: {
+        starterCode: `import java.util.Map;
+
+public class ApiResponseMapper {
+  public static Map<String, Object> buildApiResponse(String type, String detail, String instance) {
+    // TODO: map OK/CREATED and error types to HTTP status & RFC 7807 ProblemDetail
+    return Map.of("status", 500, "ok", false);
+  }
+}`,
+        solution: `import java.util.Map;
+
+public class ApiResponseMapper {
+  public static Map<String, Object> buildApiResponse(String type, String detail, String instance) {
+    if ("OK".equals(type)) return Map.of("status", 200, "ok", true);
+    if ("CREATED".equals(type)) return Map.of("status", 201, "ok", true);
+    int status;
+    String title;
+    switch (type) {
+      case "VALIDATION_ERROR": status = 400; title = "Bad Request"; break;
+      case "NOT_FOUND": status = 404; title = "Not Found"; break;
+      case "CONFLICT": status = 409; title = "Conflict"; break;
+      case "RATE_LIMITED": status = 429; title = "Too Many Requests"; break;
+      default: status = 500; title = "Internal Server Error"; break;
+    }
+    Map<String, Object> problem = Map.of(
+      "type", "https://api.example.com/errors/" + type.toLowerCase(),
+      "title", title,
+      "status", status,
+      "detail", detail == null ? "" : detail,
+      "instance", instance == null ? "" : instance
+    );
+    return Map.of("status", status, "ok", false, "problem", problem);
+  }
+}`,
+        checks: {
+          mustContain: [
+            { pattern: "buildApiResponse", label: "Định nghĩa hàm buildApiResponse" },
+            { pattern: "429", label: "Xử lý RATE_LIMITED (429)" },
+            { pattern: "409", label: "Xử lý CONFLICT (409)" },
+          ],
+        },
+        junitTest: `import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+import java.util.Map;
+
+class ApiResponseMapperTest {
+  @Test
+  void mapsSuccessAndProblemDetail() {
+    assertEquals(201, ApiResponseMapper.buildApiResponse("CREATED", "", "").get("status"));
+    Map<String, Object> err = ApiResponseMapper.buildApiResponse("RATE_LIMITED", "Slow down", "/api");
+    assertEquals(429, err.get("status"));
+    assertEquals(false, err.get("ok"));
+  }
+}`,
+      },
+    },
+  ],
 }

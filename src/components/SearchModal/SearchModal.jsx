@@ -1,15 +1,28 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CATALOG, searchCatalog } from '../../data/registry'
+import { CATALOG, loadInterviewSummary, searchCatalog } from '../../data/registry'
 import styles from './SearchModal.module.css'
 
 export default function SearchModal({ open, onClose }) {
   const dialogRef = useRef(null)
   const [query, setQuery] = useState('')
   const [selectedIdx, setSelectedIdx] = useState(0)
+  const [interviewsReady, setInterviewsReady] = useState(false)
   const navigate = useNavigate()
 
-  const results = searchCatalog(query, 14)
+  const results = useMemo(() => {
+    void interviewsReady
+    return searchCatalog(query, 14)
+  }, [query, interviewsReady])
+
+  useEffect(() => {
+    if (!open || interviewsReady) return
+    let active = true
+    loadInterviewSummary().then(() => {
+      if (active) setInterviewsReady(true)
+    })
+    return () => { active = false }
+  }, [open, interviewsReady])
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -102,7 +115,7 @@ export default function SearchModal({ open, onClose }) {
               <p>Gõ từ khoá tiếng Việt hoặc tiếng Anh để tìm nhanh trong toàn bộ {CATALOG.totalTopics} bài học &amp; {CATALOG.totalInterviews} câu phỏng vấn.</p>
               <div className={styles.hints}>
                 <span>Gợi ý:</span>
-                {['Spring Boot', 'SQL Index', 'RAG', 'Prompt Injection', 'RICE', 'CAP', 'Two Pointers'].map((tag) => (
+                {['Kafka', 'Prometheus', 'Kubernetes', 'Spring Boot', 'Redis', 'RAG', 'Prompt Injection'].map((tag) => (
                   <button
                     key={tag}
                     type="button"

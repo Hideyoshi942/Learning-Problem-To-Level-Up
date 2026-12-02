@@ -269,4 +269,112 @@ demo();`,
       explain: 'Thêm optional field là backward compatible vì consumer cũ ignore field lạ. Xóa hoặc rename field là incompatible và cần version mới.',
     },
   ],
+  codingChallenges: [
+    {
+      id: 'event-outbox-dispatcher',
+      title: 'Outbox Batch Dispatcher & DLQ Routing',
+      task: 'Viết hàm dispatchOutboxBatch(records) nhận mảng các outbox record { id, attempts, maxRetries, deliverable }. Nếu deliverable là true -> đưa id vào publishedIds. Nếu deliverable là false và attempts + 1 >= maxRetries -> đưa id vào dlqIds. Ngược lại -> đưa id vào retryIds. Trả về { publishedIds, retryIds, dlqIds }.',
+      fnName: 'dispatchOutboxBatch',
+      starterCode: `function dispatchOutboxBatch(records) {
+  // TODO: Phân loại các outbox record vào publishedIds, retryIds, dlqIds
+  return { publishedIds: [], retryIds: [], dlqIds: [] };
+}`,
+      solution: `function dispatchOutboxBatch(records) {
+  const publishedIds = [];
+  const retryIds = [];
+  const dlqIds = [];
+  for (const rec of records) {
+    if (rec.deliverable) {
+      publishedIds.push(rec.id);
+    } else if (rec.attempts + 1 >= rec.maxRetries) {
+      dlqIds.push(rec.id);
+    } else {
+      retryIds.push(rec.id);
+    }
+  }
+  return { publishedIds, retryIds, dlqIds };
+}`,
+      hint: 'Kiểm tra rec.deliverable trước; nếu false thì so sánh rec.attempts + 1 >= rec.maxRetries để quyết định đưa vào dlqIds hay retryIds.',
+      testCases: [
+        {
+          name: 'Phân loại đủ cả published, retry và DLQ',
+          args: [[
+            { id: 'e1', attempts: 0, maxRetries: 3, deliverable: true },
+            { id: 'e2', attempts: 0, maxRetries: 3, deliverable: false },
+            { id: 'e3', attempts: 2, maxRetries: 3, deliverable: false },
+          ]],
+          expected: { publishedIds: ['e1'], retryIds: ['e2'], dlqIds: ['e3'] },
+        },
+        {
+          name: 'maxRetries = 1 thất bại ngay lần đầu -> vào DLQ',
+          args: [[{ id: 'e4', attempts: 0, maxRetries: 1, deliverable: false }]],
+          expected: { publishedIds: [], retryIds: [], dlqIds: ['e4'] },
+        },
+        {
+          name: 'Batch rỗng trả về các mảng rỗng',
+          args: [[]],
+          expected: { publishedIds: [], retryIds: [], dlqIds: [] },
+        },
+      ],
+      java: {
+        starterCode: `import java.util.*;
+
+public class OutboxDispatcher {
+    public record OutboxRecord(String id, int attempts, int maxRetries, boolean deliverable) {}
+    public record DispatchResult(List<String> publishedIds, List<String> retryIds, List<String> dlqIds) {}
+
+    public static DispatchResult dispatchOutboxBatch(List<OutboxRecord> records) {
+        // TODO: Phân loại records vào publishedIds, retryIds, dlqIds
+        return new DispatchResult(List.of(), List.of(), List.of());
+    }
+}`,
+        solution: `import java.util.*;
+
+public class OutboxDispatcher {
+    public record OutboxRecord(String id, int attempts, int maxRetries, boolean deliverable) {}
+    public record DispatchResult(List<String> publishedIds, List<String> retryIds, List<String> dlqIds) {}
+
+    public static DispatchResult dispatchOutboxBatch(List<OutboxRecord> records) {
+        List<String> publishedIds = new ArrayList<>();
+        List<String> retryIds = new ArrayList<>();
+        List<String> dlqIds = new ArrayList<>();
+        for (OutboxRecord rec : records) {
+            if (rec.deliverable()) {
+                publishedIds.add(rec.id());
+            } else if (rec.attempts() + 1 >= rec.maxRetries()) {
+                dlqIds.add(rec.id());
+            } else {
+                retryIds.add(rec.id());
+            }
+        }
+        return new DispatchResult(publishedIds, retryIds, dlqIds);
+    }
+}`,
+        checks: {
+          mustContain: [
+            { pattern: 'dispatchOutboxBatch', label: 'Định nghĩa method dispatchOutboxBatch' },
+            { pattern: 'publishedIds', label: 'Thu thập publishedIds' },
+            { pattern: 'dlqIds', label: 'Thu thập dlqIds khi vượt maxRetries' },
+          ],
+        },
+        junitTest: `import org.junit.jupiter.api.Test;
+import java.util.List;
+import static org.junit.jupiter.api.Assertions.*;
+
+class OutboxDispatcherTest {
+    @Test
+    void routesRecordsToPublishedRetryAndDlq() {
+        var res = OutboxDispatcher.dispatchOutboxBatch(List.of(
+            new OutboxDispatcher.OutboxRecord("e1", 0, 3, true),
+            new OutboxDispatcher.OutboxRecord("e2", 0, 3, false),
+            new OutboxDispatcher.OutboxRecord("e3", 2, 3, false)
+        ));
+        assertEquals(List.of("e1"), res.publishedIds());
+        assertEquals(List.of("e2"), res.retryIds());
+        assertEquals(List.of("e3"), res.dlqIds());
+    }
+}`,
+      },
+    },
+  ],
 }

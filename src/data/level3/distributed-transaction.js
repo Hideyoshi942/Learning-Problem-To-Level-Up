@@ -267,4 +267,116 @@ orderService.createOrder({ userId: 'U1', amount: 299000, items: ['ProductA'] })
       explain: 'Saga compensate có thể chạy nhiều lần do retry, nên mỗi step phải xử lý được trường hợp đã compensate rồi mà không bị lỗi, tức là phải idempotent.',
     },
   ],
+  codingChallenges: [
+    {
+      id: 'saga-orchestrator-compensate',
+      title: 'Saga Orchestrator & Reverse Compensation',
+      task: 'Viết hàm runSagaSteps(steps) nhận mảng các step { name, ok } theo thứ tự thực thi. Nếu tất cả step đều ok: true, trả về { status: "COMPLETED", executed: [...names], compensated: [] }. Nếu gặp step đầu tiên có ok: false, dừng thực thi và trả về { status: "COMPENSATED", executed: [...names đã chạy thành công], failedStep: step.name, compensated: [...executed theo thứ tự ngược lại] }.',
+      fnName: 'runSagaSteps',
+      starterCode: `function runSagaSteps(steps) {
+  // TODO: Chạy tuần tự từng step, nếu gặp ok === false thì dừng và compensate ngược lại
+  return { status: 'COMPLETED', executed: [], compensated: [] };
+}`,
+      solution: `function runSagaSteps(steps) {
+  const executed = [];
+  for (const step of steps) {
+    if (!step.ok) {
+      return {
+        status: 'COMPENSATED',
+        executed,
+        failedStep: step.name,
+        compensated: [...executed].reverse(),
+      };
+    }
+    executed.push(step.name);
+  }
+  return { status: 'COMPLETED', executed, compensated: [] };
+}`,
+      hint: 'Duyệt tuần tự steps: push step.name vào executed nếu step.ok là true; khi gặp step.ok là false thì trả về ngay với compensated là bản sao đảo ngược của executed.',
+      testCases: [
+        {
+          name: 'Tất cả steps thành công',
+          args: [[{ name: 'reserve-stock', ok: true }, { name: 'charge-card', ok: true }, { name: 'create-shipment', ok: true }]],
+          expected: { status: 'COMPLETED', executed: ['reserve-stock', 'charge-card', 'create-shipment'], compensated: [] },
+        },
+        {
+          name: 'Thất bại ở step thứ 3 -> compensate ngược 2 step đầu',
+          args: [[{ name: 'reserve-stock', ok: true }, { name: 'charge-card', ok: true }, { name: 'create-shipment', ok: false }]],
+          expected: { status: 'COMPENSATED', executed: ['reserve-stock', 'charge-card'], failedStep: 'create-shipment', compensated: ['charge-card', 'reserve-stock'] },
+        },
+        {
+          name: 'Thất bại ngay step đầu tiên -> không có step nào cần compensate',
+          args: [[{ name: 'reserve-stock', ok: false }, { name: 'charge-card', ok: true }]],
+          expected: { status: 'COMPENSATED', executed: [], failedStep: 'reserve-stock', compensated: [] },
+        },
+      ],
+      java: {
+        starterCode: `import java.util.*;
+
+public class SagaOrchestrator {
+    public record Step(String name, boolean ok) {}
+    public record SagaResult(String status, List<String> executed, String failedStep, List<String> compensated) {}
+
+    public static SagaResult runSagaSteps(List<Step> steps) {
+        // TODO: Chạy tuần tự từng step và compensate ngược lại nếu có step thất bại
+        return new SagaResult("COMPLETED", List.of(), null, List.of());
+    }
+}`,
+        solution: `import java.util.*;
+
+public class SagaOrchestrator {
+    public record Step(String name, boolean ok) {}
+    public record SagaResult(String status, List<String> executed, String failedStep, List<String> compensated) {}
+
+    public static SagaResult runSagaSteps(List<Step> steps) {
+        List<String> executed = new ArrayList<>();
+        for (Step step : steps) {
+            if (!step.ok()) {
+                List<String> compensated = new ArrayList<>(executed);
+                Collections.reverse(compensated);
+                return new SagaResult("COMPENSATED", executed, step.name(), compensated);
+            }
+            executed.add(step.name());
+        }
+        return new SagaResult("COMPLETED", executed, null, List.of());
+    }
+}`,
+        checks: {
+          mustContain: [
+            { pattern: 'runSagaSteps', label: 'Định nghĩa method runSagaSteps' },
+            { pattern: 'COMPENSATED', label: 'Trả về trạng thái COMPENSATED khi lỗi' },
+            { pattern: 'reverse', label: 'Đảo ngược thứ tự compensate' },
+          ],
+        },
+        junitTest: `import org.junit.jupiter.api.Test;
+import java.util.List;
+import static org.junit.jupiter.api.Assertions.*;
+
+class SagaOrchestratorTest {
+    @Test
+    void completesWhenAllStepsSucceed() {
+        var res = SagaOrchestrator.runSagaSteps(List.of(
+            new SagaOrchestrator.Step("reserve", true),
+            new SagaOrchestrator.Step("charge", true)
+        ));
+        assertEquals("COMPLETED", res.status());
+        assertEquals(List.of("reserve", "charge"), res.executed());
+        assertTrue(res.compensated().isEmpty());
+    }
+
+    @Test
+    void compensatesInReverseOrderOnFailure() {
+        var res = SagaOrchestrator.runSagaSteps(List.of(
+            new SagaOrchestrator.Step("reserve", true),
+            new SagaOrchestrator.Step("charge", true),
+            new SagaOrchestrator.Step("ship", false)
+        ));
+        assertEquals("COMPENSATED", res.status());
+        assertEquals("ship", res.failedStep());
+        assertEquals(List.of("charge", "reserve"), res.compensated());
+    }
+}`,
+      },
+    },
+  ],
 }
