@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import useLearningStore from '../../store/useLearningStore'
-import { exportLearningData, parseAndValidateBackup } from '../../utils/backup'
+import {
+  decodeBackupCode,
+  encodeBackupCode,
+  exportLearningData,
+  parseAndValidateBackup,
+} from '../../utils/backup'
 import styles from './BackupModal.module.css'
 
 export default function BackupModal({ open, onClose }) {
@@ -9,6 +14,7 @@ export default function BackupModal({ open, onClose }) {
   const store = useLearningStore()
   const [importMode, setImportMode] = useState('merge')
   const [status, setStatus] = useState(null)
+  const [syncCodeInput, setSyncCodeInput] = useState('')
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -66,6 +72,33 @@ export default function BackupModal({ open, onClose }) {
     e.preventDefault?.()
   }
 
+  const handleCopySyncCode = async () => {
+    const code = encodeBackupCode(store)
+    try {
+      await navigator.clipboard.writeText(code)
+      setStatus({ ok: true, msg: 'Đã copy Mã Đồng Bộ! Dán vào thiết bị khác để đồng bộ trong 5 giây.' })
+    } catch {
+      setSyncCodeInput(code)
+      setStatus({ ok: true, msg: 'Đã tạo Mã Đồng Bộ trong ô bên dưới — hãy chọn tất cả và copy.' })
+    }
+  }
+
+  const handleImportSyncCode = () => {
+    const res = decodeBackupCode(syncCodeInput)
+    if (!res.ok) {
+      setStatus({ ok: false, msg: res.error })
+      return
+    }
+    store.importBackup(res.data, importMode)
+    setSyncCodeInput('')
+    setStatus({
+      ok: true,
+      msg: importMode === 'merge'
+        ? 'Đã gộp dữ liệu từ Mã Đồng Bộ vào tiến độ hiện tại.'
+        : 'Đã khôi phục (ghi đè) toàn bộ dữ liệu từ Mã Đồng Bộ.',
+    })
+  }
+
   return (
     <>
       <dialog
@@ -93,6 +126,37 @@ export default function BackupModal({ open, onClose }) {
             <span>💻 {store.solvedExercises.length} bài tập</span>
             <span>🧠 {Object.keys(store.srsCards).length} thẻ SRS</span>
             <span>🎤 {store.interviewHistory.length} buổi mock</span>
+            <span>📝 {Object.keys(store.topicNotes || {}).length} ghi chú</span>
+            <span>✏️ {(store.customFlashcards || []).length} thẻ tự tạo</span>
+          </div>
+
+          <div className={styles.section}>
+            <h3>⚡ Đồng bộ nhanh qua Mã (Sync Code)</h3>
+            <p className={styles.syncHint}>
+              Copy mã 1 chạm trên máy tính rồi dán sang điện thoại (hoặc ngược lại) để đồng bộ ngay không cần tải file.
+            </p>
+            <div className={styles.syncActions}>
+              <button type="button" className={styles.primaryBtn} onClick={handleCopySyncCode}>
+                📋 Copy Mã Đồng Bộ
+              </button>
+            </div>
+            <textarea
+              id="backup-sync-code"
+              name="syncCode"
+              className={styles.syncTextarea}
+              rows={2}
+              placeholder="Dán mã LUP2:... vào đây rồi bấm Nhập"
+              value={syncCodeInput}
+              onChange={(e) => setSyncCodeInput(e.target.value)}
+            />
+            <button
+              type="button"
+              className={styles.secondaryBtn}
+              disabled={!syncCodeInput.trim()}
+              onClick={handleImportSyncCode}
+            >
+              🔄 Nhập từ Mã Đồng Bộ
+            </button>
           </div>
 
           <div className={styles.section}>

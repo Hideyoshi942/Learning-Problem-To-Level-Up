@@ -94,6 +94,22 @@ export default {
           'Metaspace nằm ở native memory ngoài Heap; để giới hạn hoặc điều chỉnh nó phải dùng -XX:MaxMetaspaceSize và kiểm tra rò rỉ ClassLoader (như tạo proxy động quá mức).',
       },
     ],
+    diagram: {
+      title: 'JVM Virtual Threads & Bộ nhớ Heap/GC',
+      nodes: [
+        { id: 'vt', label: 'Virtual Threads', desc: 'Hàng triệu luồng nhẹ trên JVM', layer: 'concurrency' },
+        { id: 'fjp', label: 'ForkJoinPool Carriers', desc: 'Số lượng bằng CPU cores', layer: 'concurrency' },
+        { id: 'eden', label: 'Heap: Young / Eden', desc: 'Cấp phát object ngắn hạn', layer: 'memory' },
+        { id: 'old', label: 'Heap: Old Generation', desc: 'Object sống lâu sau nhiều GC', layer: 'memory' },
+        { id: 'gc', label: 'G1GC / ZGC', desc: 'Thu gom rác độ trễ thấp', layer: 'gc' },
+      ],
+      flows: [
+        ['vt', 'fjp', 'Mount / Unmount khi I/O'],
+        ['fjp', 'eden', 'Allocate Objects'],
+        ['eden', 'old', 'Promote'],
+        ['old', 'gc', 'Concurrent Mark & Sweep'],
+      ],
+    },
   },
 
   'backend:spring-ioc-aop-transactions': {
@@ -191,6 +207,22 @@ export default {
           'Từ Spring Boot 2.x trở đi, CGLIB Proxy (`proxyTargetClass = true`) là mặc định, cho phép tạo proxy trực tiếp cho class mà không bắt buộc phải implement interface.',
       },
     ],
+    diagram: {
+      title: 'Luồng HTTP qua Spring IoC, AOP Proxy & @Transactional',
+      nodes: [
+        { id: 'http', label: 'HTTP Request', desc: 'REST API Client', layer: 'web' },
+        { id: 'ds', label: 'DispatcherServlet', desc: 'FilterChain + Controller', layer: 'web' },
+        { id: 'proxy', label: 'CGLIB AOP Proxy', desc: 'Mở TransactionInterceptor', layer: 'aop' },
+        { id: 'svc', label: 'Service Bean', desc: 'Business Logic (Tránh self-call)', layer: 'service' },
+        { id: 'hikari', label: 'HikariCP Pool', desc: 'Mượn Connection & Commit/Rollback', layer: 'db' },
+      ],
+      flows: [
+        ['http', 'ds', 'Servlet Filter'],
+        ['ds', 'proxy', 'Invoke Bean'],
+        ['proxy', 'svc', 'Begin TX'],
+        ['svc', 'hikari', 'JDBC / JPA'],
+      ],
+    },
   },
 
   'backend:jpa-hibernate-performance': {

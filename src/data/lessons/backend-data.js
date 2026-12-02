@@ -92,6 +92,25 @@ export default {
           'Theo quy tắc Leftmost Prefix, B chỉ được sắp xếp cục bộ bên trong từng giá trị A. Nếu thiếu điều kiện của A, database không thể dùng B-Tree để tìm kiếm nhị phân theo B.',
       },
     ],
+    diagram: {
+      title: 'Cơ chế Query Planner & B-Tree Index Lookup',
+      caption: 'Luồng xử lý từ câu SQL tới B-Tree Index và Heap Page',
+      nodes: [
+        { id: 'sql', label: 'SQL Query', desc: 'WHERE user_id = 42', layer: 'query' },
+        { id: 'plan', label: 'Query Planner', desc: 'Ước lượng cost & cardinality', layer: 'query' },
+        { id: 'root', label: 'B-Tree Root/Branch', desc: 'Duyệt O(log N) trong Buffer Pool', layer: 'index' },
+        { id: 'leaf', label: 'B-Tree Leaf Page', desc: 'Chứa key + con trỏ CTID', layer: 'index' },
+        { id: 'heap', label: 'Heap Page (8KB)', desc: 'Đọc dữ liệu dòng thực tế', layer: 'storage' },
+        { id: 'vmap', label: 'Visibility Map', desc: 'Cho phép Index-Only Scan', layer: 'storage' },
+      ],
+      flows: [
+        ['sql', 'plan', 'Parse & Analyze'],
+        ['plan', 'root', 'Chọn Index Scan'],
+        ['root', 'leaf', 'Binary Search'],
+        ['leaf', 'heap', 'Fetch Row (CTID)'],
+        ['leaf', 'vmap', 'Covering Index Skip Heap'],
+      ],
+    },
   },
 
   'backend:transaction': {
@@ -365,6 +384,23 @@ export default {
           'Một transaction mở quá lâu (kể cả chỉ đọc) sẽ ngăn Autovacuum dọn dẹp các Dead Tuples phát sinh sau thời điểm nó bắt đầu, gây bloat cho toàn bộ database.',
       },
     ],
+    diagram: {
+      title: 'Kiến trúc Bộ nhớ, WAL & MVCC trong PostgreSQL',
+      caption: 'Đường đi của lệnh ghi từ PgBouncer qua Shared Buffers xuống WAL và Checkpoint',
+      nodes: [
+        { id: 'pgb', label: 'PgBouncer Pool', desc: 'Ghép kết nối Transaction mode', layer: 'pool' },
+        { id: 'sb', label: 'Shared Buffers', desc: 'Page 8KB trong RAM', layer: 'memory' },
+        { id: 'wal', label: 'WAL Buffer & Disk', desc: 'Ghi tuần tự đảm bảo Durability', layer: 'wal' },
+        { id: 'heap', label: 'MVCC Heap Tuples', desc: 'Tạo phiên bản mới + Dead Tuple', layer: 'storage' },
+        { id: 'vac', label: 'Autovacuum', desc: 'Thu hồi Dead Tuples & chống Wraparound', layer: 'storage' },
+      ],
+      flows: [
+        ['pgb', 'sb', 'SQL Write'],
+        ['sb', 'wal', 'fsync WAL Record'],
+        ['sb', 'heap', 'Checkpoint Flush'],
+        ['heap', 'vac', 'Clean Dead Tuples'],
+      ],
+    },
   },
 
   'backend:redis-internals-production': {
@@ -458,5 +494,21 @@ export default {
           'Mặc định Redis chỉ giữ dữ liệu trên RAM. Nếu không bật AOF/RDB hoặc dùng chính sách eviction không phù hợp, dữ liệu hoàn toàn có thể bị mất khi restart hoặc đầy RAM.',
       },
     ],
+    diagram: {
+      title: 'Kiến trúc Single-Thread Event Loop & Persistence của Redis',
+      nodes: [
+        { id: 'cli', label: 'App Clients', desc: 'Pipeline & Connection Pool', layer: 'client' },
+        { id: 'ev', label: 'Event Loop (1 Thread)', desc: 'I/O Multiplexing epoll/kqueue', layer: 'core' },
+        { id: 'ram', label: 'In-Memory Structures', desc: 'String, Hash, ZSet, Stream', layer: 'core' },
+        { id: 'aof', label: 'AOF / RDB', desc: 'Lưu bền vững & fork() snapshot', layer: 'persist' },
+        { id: 'rep', label: 'Replica + Sentinel', desc: 'Async replication & Auto Failover', layer: 'ha' },
+      ],
+      flows: [
+        ['cli', 'ev', 'RESP Command'],
+        ['ev', 'ram', 'O(1) / O(log N)'],
+        ['ram', 'aof', 'fsync everysec'],
+        ['ram', 'rep', 'Replicate Stream'],
+      ],
+    },
   },
 };

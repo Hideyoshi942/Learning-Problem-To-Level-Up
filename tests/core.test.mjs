@@ -6,6 +6,8 @@ import {
   exportLearningData,
   parseAndValidateBackup,
   mergeLearningData,
+  encodeBackupCode,
+  decodeBackupCode,
 } from '../src/utils/backup.js'
 
 test('SM-2: Good & Easy ratings increase interval; Again resets reps and increments lapses', () => {
@@ -169,4 +171,57 @@ test('JavaChecker: validates balanced delimiters, starter diff, mustContain and 
     spec
   )
   assert.equal(resAnti.ok, false)
+})
+
+test('Sync Code & v2 backward compatibility: UTF-8 round-trip, topicNotes & customFlashcards merge', () => {
+  const state = {
+    completedTopics: ['backend:sql'],
+    solvedExercises: [],
+    quizScores: {},
+    srsCards: {},
+    practiceDrafts: {},
+    interviewNotes: {},
+    interviewHistory: [],
+    bookmarks: [],
+    studyStreak: { current: 1, longest: 1, lastDate: '2026-12-02' },
+    activeGoal: 'ai-engineering',
+    topicNotes: {
+      'backend:sql': { text: 'Nhớ quy tắc Leftmost Prefix (A, B, C)!', updatedAt: 200 },
+    },
+    customFlashcards: [
+      {
+        id: 'custom:1',
+        source: 'custom',
+        trackId: 'backend',
+        slug: 'sql',
+        topicTitle: 'SQL & Indexing',
+        front: 'Covering Index là gì?',
+        back: 'Index chứa đủ cột SELECT nên không cần đọc Heap Page.',
+        tip: 'Dùng INCLUDE',
+        createdAt: 200,
+      },
+    ],
+  }
+
+  const code = encodeBackupCode(state)
+  assert.ok(code.startsWith('LUP2:'))
+  const decoded = decodeBackupCode(code)
+  assert.equal(decoded.ok, true)
+  assert.equal(decoded.data.activeGoal, 'ai-engineering')
+  assert.equal(decoded.data.topicNotes['backend:sql'].text, 'Nhớ quy tắc Leftmost Prefix (A, B, C)!')
+  assert.equal(decoded.data.customFlashcards.length, 1)
+
+  assert.equal(decodeBackupCode('BAD:123').ok, false)
+  assert.equal(decodeBackupCode('LUP2:!!!invalid!!!').ok, false)
+
+  const merged = mergeLearningData(
+    {
+      ...state,
+      topicNotes: { 'backend:sql': { text: 'Cũ hơn', updatedAt: 100 } },
+      customFlashcards: [state.customFlashcards[0]],
+    },
+    state
+  )
+  assert.equal(merged.topicNotes['backend:sql'].text, 'Nhớ quy tắc Leftmost Prefix (A, B, C)!')
+  assert.equal(merged.customFlashcards.length, 1)
 })

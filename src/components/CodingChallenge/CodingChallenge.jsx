@@ -3,6 +3,7 @@ import { runTestSuite } from '../CodeRunner/sandbox'
 import { checkJavaCode } from '../../utils/javaChecker'
 import { JAVA_CHALLENGES } from '../../data/javaChallenges'
 import useLearningStore from '../../store/useLearningStore'
+import CodeEditor from '../CodeEditor/CodeEditor'
 import styles from './CodingChallenge.module.css'
 
 export default function CodingChallenge({ challenges, trackId, slug, levelColor }) {
@@ -103,11 +104,12 @@ function ChallengeCard({ ch, trackId, slug, exerciseKey }) {
           <div className={styles.javaNote}>
             ☕ <strong>Chế độ Java Offline:</strong> kiểm tra cú pháp, chữ ký hàm &amp; pattern thực chiến. Bấm <strong>Copy + JUnit 5</strong> để chạy thật trên IntelliJ/Maven.
           </div>
-          <textarea
-            className={styles.editor}
-            spellCheck={false}
+          <CodeEditor
             value={javaCode}
-            onChange={(e) => setJavaCode(e.target.value)}
+            onChange={setJavaCode}
+            language="java"
+            onRun={handleCheckJava}
+            ariaLabel={`Code Java cho ${ch.title}`}
           />
           <div className={styles.toolbar}>
             <button type="button" className={styles.runBtn} onClick={handleCheckJava}>
@@ -137,11 +139,12 @@ function ChallengeCard({ ch, trackId, slug, exerciseKey }) {
         </>
       ) : (
         <>
-          <textarea
-            className={styles.editor}
-            spellCheck={false}
+          <CodeEditor
             value={jsCode}
-            onChange={(e) => setJsCode(e.target.value)}
+            onChange={setJsCode}
+            language="javascript"
+            onRun={handleRunJs}
+            ariaLabel={`Code JavaScript cho ${ch.title}`}
           />
           <div className={styles.toolbar}>
             <button type="button" className={styles.runBtn} onClick={handleRunJs} disabled={running}>

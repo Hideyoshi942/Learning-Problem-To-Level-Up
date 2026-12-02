@@ -12,16 +12,37 @@ import CodingChallenge from '../components/CodingChallenge/CodingChallenge'
 import CaseStudyLab from '../components/CaseStudyLab/CaseStudyLab'
 import Flashcard3D from '../components/Flashcard3D/Flashcard3D'
 import DeepLessonReader from '../components/TopicContent/DeepLessonReader'
+import TopicNotesPanel from '../components/TopicContent/TopicNotesPanel'
 import useLearningStore from '../store/useLearningStore'
 import styles from './TopicPage.module.css'
 
 export default function TopicPage() {
   const { trackId, topicSlug } = useParams()
   const track = getTrack(trackId)
-  const { recordQuizResult, markTopicDone, isTopicDone } = useLearningStore()
+  const { recordQuizResult, markTopicDone, toggleTopicDone, isTopicDone } = useLearningStore()
   const [topic, setTopic] = useState(null)
   const [relatedInterviews, setRelatedInterviews] = useState([])
   const [loading, setLoading] = useState(true)
+  const [readProgress, setReadProgress] = useState(0)
+
+  useEffect(() => {
+    let raf = 0
+    const onScroll = () => {
+      if (raf) return
+      raf = requestAnimationFrame(() => {
+        raf = 0
+        const doc = document.documentElement
+        const scrollable = doc.scrollHeight - window.innerHeight
+        const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0
+        setReadProgress(ratio)
+      })
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      if (raf) cancelAnimationFrame(raf)
+    }
+  }, [trackId, topicSlug])
 
   useEffect(() => {
     let active = true
@@ -54,9 +75,16 @@ export default function TopicPage() {
   const next = idx < topics.length - 1 ? topics[idx + 1] : null
 
   const topicKey = `${trackId}:${topicSlug}`
+  const done = isTopicDone(trackId, topicSlug)
 
   return (
     <div className={`${styles.page} animate-fade-in`}>
+      <div className={styles.readProgressBar} aria-hidden="true">
+        <div
+          className={styles.readProgressFill}
+          style={{ transform: `scaleX(${readProgress})`, background: track.color }}
+        />
+      </div>
       <div className={styles.hero}>
         <div className={styles.heroTopRow}>
           <div className={styles.tag} style={{ '--level-color': track.color }}>
@@ -82,6 +110,7 @@ export default function TopicPage() {
             <a href="#sec-practice" className={styles.jumpLink}>⚡ Thực hành</a>
           )}
           {topic.quiz?.length > 0 && <a href="#sec-quiz" className={styles.jumpLink}>🧠 Quiz</a>}
+          <a href="#sec-notes" className={styles.jumpLink}>📝 Ghi chú &amp; Thẻ</a>
         </nav>
       </div>
 
@@ -255,6 +284,44 @@ export default function TopicPage() {
           />
         </section>
       )}
+
+      <section id="sec-notes" className={styles.anchorSection}>
+        <SectionTitle>📝 Ghi chú cá nhân &amp; Flashcard tự tạo</SectionTitle>
+        <TopicNotesPanel
+          key={`notes:${topicKey}`}
+          topicKey={topicKey}
+          trackId={trackId}
+          topicSlug={topicSlug}
+          topicTitle={topic.title}
+          levelColor={track.color}
+        />
+      </section>
+
+      <div className={styles.completionBox}>
+        <div className={styles.completionInfo}>
+          <strong>{done ? '🎉 Bạn đã hoàn thành bài học này!' : '📌 Học xong bài này chưa?'}</strong>
+          <span>
+            {done
+              ? 'Tiến độ đã được ghi nhận vào chuỗi học tập và mục tiêu nghề nghiệp.'
+              : 'Đánh dấu hoàn thành để cập nhật tiến độ hoặc ôn lại bằng Flashcard.'}
+          </span>
+        </div>
+        <div className={styles.completionActions}>
+          <button
+            type="button"
+            className={`${styles.completeBtn} ${done ? styles.completeBtnDone : ''}`}
+            onClick={() => toggleTopicDone(trackId, topicSlug)}
+          >
+            {done ? '✓ Đã hoàn thành (Bấm để huỷ)' : '✅ Đánh dấu đã hoàn thành bài học'}
+          </button>
+          <Link
+            to={`/review?track=${trackId}&topic=${topicSlug}&mode=deck`}
+            className={styles.completeReviewLink}
+          >
+            🃏 Ôn Flashcard bài này →
+          </Link>
+        </div>
+      </div>
 
       <nav className={styles.topicNav}>
         {prev ? (

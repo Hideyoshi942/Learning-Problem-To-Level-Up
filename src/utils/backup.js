@@ -1,5 +1,6 @@
 export const BACKUP_APP_ID = 'levelup-academy'
 export const BACKUP_SCHEMA_VERSION = 2
+export const SYNC_CODE_PREFIX = 'LUP2:'
 
 const ALLOWED_DATA_KEYS = [
   'completedTopics',
@@ -11,6 +12,9 @@ const ALLOWED_DATA_KEYS = [
   'interviewHistory',
   'bookmarks',
   'studyStreak',
+  'activeGoal',
+  'topicNotes',
+  'customFlashcards',
 ]
 
 function sanitizePlainObject(obj) {
@@ -59,6 +63,42 @@ export function parseAndValidateBackup(jsonString) {
     return { ok: false, error: 'Thiếu dữ liệu học tập trong file backup.' }
   }
 
+  const rawNotes = sanitizePlainObject(parsed.data.topicNotes)
+  const topicNotes = {}
+  for (const [k, v] of Object.entries(rawNotes)) {
+    if (typeof v === 'string') {
+      topicNotes[k] = { text: v, updatedAt: 0 }
+    } else if (v && typeof v === 'object' && typeof v.text === 'string') {
+      topicNotes[k] = {
+        text: v.text,
+        updatedAt: typeof v.updatedAt === 'number' ? v.updatedAt : 0,
+      }
+    }
+  }
+
+  const customFlashcards = Array.isArray(parsed.data.customFlashcards)
+    ? parsed.data.customFlashcards
+        .filter(
+          (c) =>
+            c &&
+            typeof c === 'object' &&
+            typeof c.id === 'string' &&
+            typeof c.front === 'string' &&
+            typeof c.back === 'string'
+        )
+        .map((c) => ({
+          id: c.id,
+          source: 'custom',
+          trackId: typeof c.trackId === 'string' ? c.trackId : 'backend',
+          slug: typeof c.slug === 'string' ? c.slug : '',
+          topicTitle: typeof c.topicTitle === 'string' ? c.topicTitle : '',
+          front: c.front,
+          back: c.back,
+          tip: typeof c.tip === 'string' ? c.tip : '',
+          createdAt: typeof c.createdAt === 'number' ? c.createdAt : 0,
+        }))
+    : []
+
   const clean = {
     completedTopics: Array.isArray(parsed.data.completedTopics)
       ? parsed.data.completedTopics.filter((x) => typeof x === 'string')
@@ -77,6 +117,9 @@ export function parseAndValidateBackup(jsonString) {
       ? parsed.data.bookmarks.filter((x) => typeof x === 'string')
       : [],
     studyStreak: sanitizePlainObject(parsed.data.studyStreak),
+    activeGoal: typeof parsed.data.activeGoal === 'string' ? parsed.data.activeGoal : 'backend',
+    topicNotes,
+    customFlashcards,
   }
 
   return { ok: true, data: clean }
@@ -144,6 +187,29 @@ export function mergeLearningData(current, incoming) {
     lastDate: useInc ? incStreak.lastDate : curStreak.lastDate,
   }
 
+  const topicNotes = { ...(current.topicNotes || {}) }
+  for (const [k, v] of Object.entries(incoming.topicNotes || {})) {
+    const prev = topicNotes[k]
+    if (!prev || (v?.updatedAt ?? 0) >= (prev.updatedAt ?? 0)) {
+      topicNotes[k] = v
+    }
+  }
+
+  const customCardMap = new Map()
+  for (const c of current.customFlashcards || []) {
+    if (c?.id) customCardMap.set(c.id, c)
+  }
+  for (const c of incoming.customFlashcards || []) {
+    if (!c?.id) continue
+    const prev = customCardMap.get(c.id)
+    if (!prev || (c.createdAt ?? 0) >= (prev.createdAt ?? 0)) {
+      customCardMap.set(c.id, c)
+    }
+  }
+  const customFlashcards = Array.from(customCardMap.values()).sort(
+    (a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0)
+  )
+
   return {
     completedTopics,
     solvedExercises,
@@ -154,5 +220,44 @@ export function mergeLearningData(current, incoming) {
     interviewHistory,
     bookmarks,
     studyStreak,
+    activeGoal: incoming.activeGoal || current.activeGoal || 'backend',
+    topicNotes,
+    customFlashcards,
+  }
+}
+
+export function encodeBackupCode(state) {
+  const payload = exportLearningData(state)
+  const json = JSON.stringify(payload)
+  const bytes = new TextEncoder().encode(json)
+  let binary = ''
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i])
+  }
+  return `${SYNC_CODE_PREFIX}${btoa(binary)}`
+}
+
+export function decodeBackupCode(rawCode) {
+  const trimmed = String(rawCode || '').trim()
+  if (!trimmed.startsWith(SYNC_CODE_PREFIX)) {
+    return {
+      ok: false,
+      error: `Mã đồng bộ không hợp lệ (phải bắt đầu bằng ${SYNC_CODE_PREFIX}).`,
+    }
+  }
+  try {
+    const b64 = trimmed.slice(SYNC_CODE_PREFIX.length)
+    const binary = atob(b64)
+    const bytes = new Uint8Array(binary.length)
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i)
+    }
+    const json = new TextDecoder().decode(bytes)
+    return parseAndValidateBackup(json)
+  } catch {
+    return {
+      ok: false,
+      error: 'Không thể giải mã Sync Code (mã bị thiếu ký tự hoặc hỏng).',
+    }
   }
 }

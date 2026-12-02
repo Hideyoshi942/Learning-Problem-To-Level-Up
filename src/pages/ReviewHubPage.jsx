@@ -17,6 +17,7 @@ const SOURCE_LABELS = {
   flashcard: '🃏 Flashcard',
   quiz: '❌ Quiz',
   interview: '🎤 Phỏng vấn',
+  custom: '✏️ Thẻ tự tạo',
 }
 
 function shuffleIds(ids) {
@@ -32,15 +33,16 @@ export default function ReviewHubPage() {
   const [searchParams] = useSearchParams()
   const initialTrack = searchParams.get('track') || 'all'
   const initialTopic = searchParams.get('topic') || 'all'
+  const initialSource = searchParams.get('source') || 'all'
   const initialMode = searchParams.get('mode') === 'deck' ? 'deck' : 'srs'
 
-  const { srsCards, reviewSrsCard, enqueueSrsCard } = useLearningStore()
+  const { srsCards, customFlashcards, reviewSrsCard, enqueueSrsCard } = useLearningStore()
   const [decks, setDecks] = useState([])
   const [loading, setLoading] = useState(true)
   const [mode, setMode] = useState(initialMode) // 'srs' | 'deck'
   const [trackFilter, setTrackFilter] = useState(initialTrack)
   const [topicFilter, setTopicFilter] = useState(initialTopic)
-  const [sourceFilter, setSourceFilter] = useState('all')
+  const [sourceFilter, setSourceFilter] = useState(initialSource)
   const [flipped, setFlipped] = useState(false)
   const [sessionDone, setSessionDone] = useState(0)
   const [skippedIds, setSkippedIds] = useState([])
@@ -92,15 +94,25 @@ export default function ReviewHubPage() {
       .sort((a, b) => a.order - b.order)
   }, [trackFilter])
 
+  const allCards = useMemo(() => {
+    const customMapped = (customFlashcards || []).map((c) => ({
+      ...c,
+      source: 'custom',
+      subtitle: `✏️ Tự tạo · ${c.topicTitle || c.slug || 'Ghi chú'}`,
+      example: '',
+    }))
+    return [...customMapped, ...decks]
+  }, [customFlashcards, decks])
+
   // Filtered base cards
   const filteredCards = useMemo(() => {
-    return decks.filter((card) => {
+    return allCards.filter((card) => {
       if (trackFilter !== 'all' && card.trackId !== trackFilter) return false
       if (topicFilter !== 'all' && card.slug !== topicFilter) return false
       if (sourceFilter !== 'all' && card.source !== sourceFilter) return false
       return true
     })
-  }, [decks, trackFilter, topicFilter, sourceFilter])
+  }, [allCards, trackFilter, topicFilter, sourceFilter])
 
   // SRS Due Queue (with skipped cards rotated to the back)
   const dueQueue = useMemo(() => {
@@ -398,6 +410,7 @@ export default function ReviewHubPage() {
           <option value="concept">📖 Khái niệm bài học</option>
           <option value="quiz">❌ Câu Quiz</option>
           <option value="interview">🎤 Phỏng vấn</option>
+          <option value="custom">✏️ Thẻ tự tạo ({(customFlashcards || []).length})</option>
         </select>
 
         {mode === 'deck' && (

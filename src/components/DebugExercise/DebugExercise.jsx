@@ -3,6 +3,7 @@ import { runInSandbox } from '../CodeRunner/sandbox'
 import { checkJavaCode } from '../../utils/javaChecker'
 import { JAVA_DEBUG_EXERCISES } from '../../data/javaDebugExercises'
 import useLearningStore from '../../store/useLearningStore'
+import CodeEditor from '../CodeEditor/CodeEditor'
 import styles from './DebugExercise.module.css'
 
 function normalize(s) {
@@ -131,11 +132,12 @@ function ExerciseCard({ ex, trackId, slug }) {
         </div>
       )}
 
-      <textarea
-        className={styles.editor}
-        spellCheck={false}
+      <CodeEditor
         value={activeLang === 'java' ? javaCode : code}
-        onChange={(e) => (activeLang === 'java' ? setJavaCode(e.target.value) : setCode(e.target.value))}
+        onChange={(next) => (activeLang === 'java' ? setJavaCode(next) : setCode(next))}
+        language={activeLang}
+        onRun={activeLang === 'java' ? runJavaCheck : runJs}
+        ariaLabel={`Code sửa lỗi cho ${ex.title}`}
       />
 
       <div className={styles.toolbar}>

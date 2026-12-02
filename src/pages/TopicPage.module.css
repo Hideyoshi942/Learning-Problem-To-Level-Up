@@ -468,3 +468,85 @@
   background: var(--bg-card-hover);
 }
 .navBtnNext { text-align: right; }
+
+.readProgressBar {
+  position: fixed;
+  top: var(--topbar-h, 60px);
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 40;
+  background: transparent;
+  pointer-events: none;
+}
+
+.readProgressFill {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transition: transform 0.08s linear;
+}
+
+.completionBox {
+  background: linear-gradient(135deg, rgba(52, 211, 153, 0.08), rgba(99, 120, 255, 0.06));
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-top: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.completionInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.completionInfo strong {
+  font-size: 15px;
+  color: var(--text-primary);
+}
+
+.completionInfo span {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.completionActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.completeBtn {
+  min-height: 38px;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: var(--success);
+  color: #06281e;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.completeBtnDone {
+  background: var(--bg-surface);
+  color: var(--success);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+}
+
+.completeReviewLink {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent2);
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+}

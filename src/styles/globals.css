@@ -176,5 +176,5 @@ input, select, textarea { font-family: inherit; }
 .sh-fn  { color: #34d399; }
 .sh-str { color: #fb923c; }
 .sh-num { color: #f472b6; }
-.sh-cmt { color: #4b5563; font-style: italic; }
+.sh-cmt { color: #7c87a6; font-style: italic; }
 .sh-cls { color: #fbbf24; }

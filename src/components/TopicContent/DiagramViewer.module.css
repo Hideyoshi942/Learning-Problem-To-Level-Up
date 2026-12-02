@@ -3,13 +3,223 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 16px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.headerRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
 }
 
 .title {
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 700;
-  margin-bottom: 12px;
   color: var(--text-primary);
+}
+
+.caption {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin: 4px 0 0;
+}
+
+.modeToggle {
+  display: inline-flex;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.modeBtn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.modeBtn[aria-selected='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.svgViewport {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--bg-code, #0a0c17);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+}
+
+.svgCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.swimlane {
+  fill: rgba(99, 120, 255, 0.04);
+  stroke: rgba(99, 120, 255, 0.14);
+  stroke-dasharray: 4 4;
+}
+
+.swimlaneLabel {
+  fill: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+}
+
+.edgeGroup {
+  color: rgba(167, 139, 250, 0.55);
+  transition: opacity 0.2s ease;
+}
+
+.edgePath {
+  stroke: currentColor;
+  transition: stroke 0.2s ease;
+}
+
+.edgeActive {
+  color: var(--level-color, var(--accent2));
+}
+
+.edgeActive .edgePath {
+  stroke-dasharray: 6 4;
+  animation: dashFlow 1.2s linear infinite;
+}
+
+@keyframes dashFlow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edgeActive .edgePath {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}
+
+.edgeLabelBg {
+  fill: var(--bg-surface);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.edgeLabelText {
+  fill: var(--text-secondary);
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+.nodeGroup {
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.nodeRect {
+  fill: var(--bg-surface);
+  stroke: var(--border-strong);
+  stroke-width: 1.2;
+}
+
+.nodeGroup:hover .nodeRect,
+.nodeGroup:focus-visible .nodeRect {
+  stroke: var(--level-color, var(--accent));
+  stroke-width: 2;
+}
+
+.nodeSelected .nodeRect {
+  fill: var(--bg-card-hover);
+  stroke: var(--level-color, var(--accent));
+  stroke-width: 2.2;
+}
+
+.nodeTopBar {
+  fill: var(--level-color, var(--accent));
+}
+
+.svgNodeTitle {
+  fill: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.svgNodeDesc {
+  fill: var(--text-secondary);
+  font-size: 10px;
+}
+
+.dimmed {
+  opacity: 0.3;
+}
+
+.inspector {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+}
+
+.inspectorHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.clearBtn {
+  margin-left: auto;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.inspectorDesc {
+  color: var(--text-secondary);
+  margin: 6px 0 8px;
+  line-height: 1.5;
+}
+
+.inspectorFlows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.inspectorFlowChip {
+  font-size: 11.5px;
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 8px;
+  color: var(--text-code);
+}
+
+.inspectorHint {
+  color: var(--text-muted);
+  font-size: 12px;
 }
 
 .nodes {
@@ -32,7 +242,6 @@
   font-weight: 700;
   text-transform: uppercase;
   color: var(--level-color, var(--accent2));
-  margin-bottom: 4px;
 }
 
 .nodeLabel {
@@ -86,4 +295,13 @@
 .flowArrow {
   color: var(--accent2);
   font-size: 12px;
+}
+
+.rawPre {
+  background: var(--bg-code);
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  overflow-x: auto;
+  color: var(--text-code);
 }

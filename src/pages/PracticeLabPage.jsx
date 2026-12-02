@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { TRACKS, TRACK_MAP, CATALOG, getTopicMeta, loadTopic } from '../data/registry'
 import useLearningStore from '../store/useLearningStore'
 import CodingChallenge from '../components/CodingChallenge/CodingChallenge'
@@ -17,9 +17,11 @@ const TABS = [
 ]
 
 export default function PracticeLabPage() {
+  const [searchParams] = useSearchParams()
+  const initialTrack = searchParams.get('track') || 'all'
   const { isExerciseSolved, preferredCodeLang, setPreferredCodeLang } = useLearningStore()
   const [activeTab, setActiveTab] = useState('all')
-  const [trackFilter, setTrackFilter] = useState('all')
+  const [trackFilter, setTrackFilter] = useState(initialTrack)
   const [selectedItem, setSelectedItem] = useState(null)
   const [loadedTopic, setLoadedTopic] = useState(null)
   const [loading, setLoading] = useState(false)

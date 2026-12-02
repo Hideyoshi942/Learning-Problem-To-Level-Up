@@ -76,7 +76,23 @@ export default {
         reality:
           'L7 tiêu tốn CPU/RAM để parse HTTP và giữ state kết nối. Với lưu lượng cực lớn hoặc giao thức non-HTTP, L4 làm lớp ngoài cùng để phân tải cho cụm L7 mới là thiết kế chuẩn.'
       }
-    ]
+    ],
+    diagram: {
+      title: 'Đường đi Request: GeoDNS → CDN/WAF → L7 Load Balancer',
+      nodes: [
+        { id: 'cli', label: 'User Browser', desc: 'HTTPS Request', layer: 'client' },
+        { id: 'dns', label: 'GeoDNS', desc: 'Định tuyến theo vùng địa lý', layer: 'edge' },
+        { id: 'cdn', label: 'CDN & WAF', desc: 'Cache static + Chặn DDoS/SQLi', layer: 'edge' },
+        { id: 'lb', label: 'L7 Load Balancer', desc: 'TLS Termination + Least Conn', layer: 'lb' },
+        { id: 'app', label: 'Upstream App Pool', desc: 'Active Health Check /healthz', layer: 'upstream' },
+      ],
+      flows: [
+        ['cli', 'dns', 'Resolve IP'],
+        ['cli', 'cdn', 'Anycast Edge'],
+        ['cdn', 'lb', 'Origin Pull'],
+        ['lb', 'app', 'Route & Balance'],
+      ],
+    },
   },
 
   'software-engineering:kubernetes-orchestration-production': {
@@ -154,7 +170,21 @@ export default {
         reality:
           'Việc xóa IP khỏi kube-proxy/Ingress diễn ra bất đồng bộ với việc gửi SIGTERM. Nếu app tắt quá nhanh trước khi các node cập nhật iptables, traffic vẫn bị đẩy vào Pod đã chết. Cần thêm preStop hook (ví dụ sleep 5-10s) trước khi đóng server.'
       }
-    ]
+    ],
+    diagram: {
+      title: 'Kiến trúc Kubernetes Production & Zero-Downtime Rollout',
+      nodes: [
+        { id: 'ing', label: 'Ingress Controller', desc: 'TLS & Path Routing', layer: 'edge' },
+        { id: 'svc', label: 'K8s Service (ClusterIP)', desc: 'Endpoints cập nhật từ Readiness', layer: 'network' },
+        { id: 'pod', label: 'Deployment Pods + HPA', desc: 'preStop hook + Graceful SIGTERM', layer: 'compute' },
+        { id: 'cp', label: 'Control Plane (API/etcd)', desc: 'Scheduler & Reconciliation Loop', layer: 'control' },
+      ],
+      flows: [
+        ['ing', 'svc', 'Route Traffic'],
+        ['svc', 'pod', 'Ready Endpoints'],
+        ['cp', 'pod', 'HPA Scale & RollingUpdate'],
+      ],
+    },
   },
 
   'solution-architect:domain-driven-design-ddd': {
@@ -304,7 +334,23 @@ export default {
         reality:
           'RAG tối ưu cho việc tổng hợp câu trả lời từ nhiều đoạn văn. Nếu người dùng chỉ muốn tìm chính xác một file hoặc danh sách đường dẫn, tìm kiếm truyền thống nhanh và rẻ hơn nhiều.'
       }
-    ]
+    ],
+    diagram: {
+      title: 'Pipeline Hybrid RAG Production (BM25 + Vector + Rerank)',
+      nodes: [
+        { id: 'q', label: 'User Query', desc: 'Câu hỏi thô từ người dùng', layer: 'input' },
+        { id: 'rw', label: 'Query Rewrite', desc: 'Mở rộng ngữ cảnh hội thoại', layer: 'input' },
+        { id: 'ret', label: 'Hybrid Retrieval', desc: 'BM25 Keyword + Dense Vector', layer: 'search' },
+        { id: 'rr', label: 'Cross-Encoder Rerank', desc: 'Chọn Top-K đoạn liên quan nhất', layer: 'rank' },
+        { id: 'llm', label: 'LLM + Citations', desc: 'Sinh câu trả lời kèm trích dẫn', layer: 'gen' },
+      ],
+      flows: [
+        ['q', 'rw', 'Contextualize'],
+        ['rw', 'ret', 'RRF Fusion'],
+        ['ret', 'rr', 'Top 50 -> Top 5'],
+        ['rr', 'llm', 'Grounded Prompt'],
+      ],
+    },
   },
 
   'ai-security:prompt-injection-defense': {
@@ -375,6 +421,22 @@ export default {
         reality:
           'Trong kỷ nguyên AI Agent có Tool, Prompt Injection tương đương với lỗ hổng Remote Code Execution (RCE) hoặc XSS: kẻ tấn công có thể điều khiển Agent đọc trộm email và gửi ra ngoài.'
       }
-    ]
+    ],
+    diagram: {
+      title: 'Phòng thủ Đa lớp Chống Prompt Injection',
+      nodes: [
+        { id: 'in', label: 'Untrusted Input / Docs', desc: 'Dữ liệu người dùng & RAG bên ngoài', layer: 'untrusted' },
+        { id: 'guard', label: 'Input Guardrail', desc: 'Phát hiện jailbreak & lọc ký tự lạ', layer: 'defense' },
+        { id: 'llm', label: 'Delimited Prompt + LLM', desc: 'Tách biệt System vs Data XML tags', layer: 'core' },
+        { id: 'tool', label: 'Least-Privilege Sandbox', desc: 'Xác nhận người dùng trước khi gọi Tool', layer: 'defense' },
+        { id: 'out', label: 'Output PII / Secret Filter', desc: 'Chặn rò rỉ dữ liệu nhạy cảm', layer: 'defense' },
+      ],
+      flows: [
+        ['in', 'guard', 'Sanitize'],
+        ['guard', 'llm', 'Data-Only Tag'],
+        ['llm', 'tool', 'Scoped Tool Call'],
+        ['llm', 'out', 'Redact & Verify'],
+      ],
+    },
   }
 };

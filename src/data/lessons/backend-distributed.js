@@ -271,6 +271,22 @@ export default {
           'Nếu DB commit thành công nhưng mạng tới Kafka đứt hoặc pod bị kill ngay trước khi gửi, sự kiện vẫn mất vĩnh viễn nếu không dùng Transactional Outbox.',
       },
     ],
+    diagram: {
+      title: 'Luồng Kafka Partition Leader, ISR & Consumer Group',
+      nodes: [
+        { id: 'prod', label: 'Producer (acks=all)', desc: 'Idempotent + Partition Key', layer: 'producer' },
+        { id: 'lead', label: 'Partition Leader', desc: 'Append Log & quản lý Offset', layer: 'broker' },
+        { id: 'isr', label: 'ISR Followers', desc: 'Đồng bộ bản sao min.insync.replicas', layer: 'broker' },
+        { id: 'cg', label: 'Consumer Group', desc: '1 Partition / 1 Consumer', layer: 'consumer' },
+        { id: 'dlq', label: 'Dead Letter Queue', desc: 'Cách ly message lỗi sau retry', layer: 'consumer' },
+      ],
+      flows: [
+        ['prod', 'lead', 'Produce Batch'],
+        ['lead', 'isr', 'Replicate ISR'],
+        ['lead', 'cg', 'Poll & Commit Offset'],
+        ['cg', 'dlq', 'Poison Pill'],
+      ],
+    },
   },
 
   'backend:monitoring-alerting-opentelemetry': {
@@ -364,6 +380,23 @@ export default {
           'OpenTelemetry là bộ chuẩn và SDK/Collector để thu thập và xuất dữ liệu; bạn vẫn cần các backend như Prometheus, Tempo, Jaeger và Grafana để lưu trữ và hiển thị.',
       },
     ],
+    diagram: {
+      title: 'Pipeline Observability với OpenTelemetry (Metrics, Traces, Logs)',
+      nodes: [
+        { id: 'app', label: 'Microservices + OTel SDK', desc: 'Auto-instrument HTTP/DB/Kafka', layer: 'source' },
+        { id: 'col', label: 'OTel Collector', desc: 'Batch, Tail-Sampling & Redact PII', layer: 'pipeline' },
+        { id: 'prom', label: 'Prometheus / Mimir', desc: 'Lưu Time-Series Metrics', layer: 'backend' },
+        { id: 'tempo', label: 'Tempo / Jaeger', desc: 'Lưu Distributed Traces', layer: 'backend' },
+        { id: 'graf', label: 'Grafana & Alertmanager', desc: 'Dashboard SLO & PagerDuty', layer: 'ui' },
+      ],
+      flows: [
+        ['app', 'col', 'OTLP gRPC'],
+        ['col', 'prom', 'Metrics'],
+        ['col', 'tempo', 'Spans'],
+        ['prom', 'graf', 'PromQL / SLO'],
+        ['tempo', 'graf', 'Trace Drilldown'],
+      ],
+    },
   },
 
   'backend:distributed-transaction': {
@@ -457,5 +490,21 @@ export default {
           'Do mạng có thể gửi lại lệnh bù trừ nhiều lần, nếu Compensating Transaction không Idempotent, bạn có thể hoàn tiền cho khách hàng hai lần.',
       },
     ],
+    diagram: {
+      title: 'Saga Choreography + Transactional Outbox Pattern',
+      nodes: [
+        { id: 'ord', label: 'Order Service + DB', desc: 'Lưu Order + Outbox cùng 1 TX', layer: 'service' },
+        { id: 'cdc', label: 'Debezium CDC', desc: 'Đọc WAL đẩy sự kiện an toàn', layer: 'broker' },
+        { id: 'pay', label: 'Payment Service', desc: 'Trừ tiền (Idempotent Key)', layer: 'saga' },
+        { id: 'inv', label: 'Inventory Service', desc: 'Giữ kho hoặc báo hết hàng', layer: 'saga' },
+        { id: 'comp', label: 'Compensating TX', desc: 'Hoàn tiền / Hủy đơn khi lỗi', layer: 'rollback' },
+      ],
+      flows: [
+        ['ord', 'cdc', 'Outbox WAL'],
+        ['cdc', 'pay', 'OrderCreated'],
+        ['pay', 'inv', 'PaymentSucceeded'],
+        ['inv', 'comp', 'OutOfStock -> Refund'],
+      ],
+    },
   },
 };

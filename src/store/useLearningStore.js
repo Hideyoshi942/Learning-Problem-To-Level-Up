@@ -25,6 +25,9 @@ const INITIAL_DATA = {
   bookmarks: [],
   studyStreak: { current: 0, longest: 0, lastDate: null },
   preferredCodeLang: 'java',
+  activeGoal: 'backend',
+  topicNotes: {},
+  customFlashcards: [],
   legacyMigrated: false,
 }
 
@@ -45,6 +48,64 @@ const useLearningStore = create(
 
       setPreferredCodeLang(lang) {
         set({ preferredCodeLang: lang === 'javascript' ? 'javascript' : 'java' })
+      },
+
+      setActiveGoal(goalId) {
+        set({ activeGoal: goalId || 'backend' })
+      },
+
+      saveTopicNote(topicKey, text) {
+        const val = String(text ?? '')
+        set((state) => {
+          const nextNotes = { ...(state.topicNotes || {}) }
+          if (val.trim() === '') {
+            delete nextNotes[topicKey]
+          } else {
+            nextNotes[topicKey] = { text: val, updatedAt: Date.now() }
+          }
+          return { topicNotes: nextNotes }
+        })
+        if (val.trim() !== '') {
+          get().recordStudyActivity()
+        }
+      },
+
+      addCustomFlashcard({ trackId, slug, topicTitle, front, back, tip }) {
+        const cleanFront = String(front || '').trim()
+        const cleanBack = String(back || '').trim()
+        if (!cleanFront || !cleanBack) return null
+        const now = Date.now()
+        const card = {
+          id: `custom:${now}:${Math.random().toString(36).slice(2, 7)}`,
+          source: 'custom',
+          trackId: trackId || 'backend',
+          slug: slug || '',
+          topicTitle: topicTitle || '',
+          front: cleanFront,
+          back: cleanBack,
+          tip: String(tip || '').trim(),
+          createdAt: now,
+        }
+        set((state) => ({
+          customFlashcards: [card, ...(state.customFlashcards || [])],
+          srsCards: {
+            ...(state.srsCards || {}),
+            [card.id]: createCardState(now),
+          },
+        }))
+        get().recordStudyActivity()
+        return card
+      },
+
+      deleteCustomFlashcard(cardId) {
+        set((state) => {
+          const nextSrs = { ...(state.srsCards || {}) }
+          delete nextSrs[cardId]
+          return {
+            customFlashcards: (state.customFlashcards || []).filter((c) => c.id !== cardId),
+            srsCards: nextSrs,
+          }
+        })
       },
 
       recordStudyActivity() {
@@ -273,6 +334,9 @@ const useLearningStore = create(
         bookmarks: state.bookmarks,
         studyStreak: state.studyStreak,
         preferredCodeLang: state.preferredCodeLang,
+        activeGoal: state.activeGoal,
+        topicNotes: state.topicNotes,
+        customFlashcards: state.customFlashcards,
         legacyMigrated: state.legacyMigrated,
       }),
       merge: (persisted, current) => {
@@ -302,6 +366,9 @@ const useLearningStore = create(
           studyStreak: p.studyStreak && typeof p.studyStreak === 'object'
             ? p.studyStreak
             : INITIAL_DATA.studyStreak,
+          activeGoal: typeof p.activeGoal === 'string' ? p.activeGoal : INITIAL_DATA.activeGoal,
+          topicNotes: p.topicNotes && typeof p.topicNotes === 'object' ? p.topicNotes : {},
+          customFlashcards: Array.isArray(p.customFlashcards) ? p.customFlashcards : [],
           legacyMigrated,
         }
       },
