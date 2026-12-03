@@ -3,6 +3,7 @@ import { TRACKS, TRACK_MAP, getTrack } from './tracks.js'
 import { TOPIC_MANIFEST, INTERVIEW_MANIFEST, LEGACY_TOPIC_LOOKUP } from './manifest.js'
 import { normalizeTopic, normalizeInterviewQuestion } from './normalize.js'
 import { loadDeepLesson, hasDeepLesson } from './lessons/index.js'
+import { loadTechStack } from './techstack/index.js'
 
 export { TRACKS, TRACK_MAP, getTrack, LEGACY_TOPIC_LOOKUP, hasDeepLesson }
 
@@ -65,11 +66,13 @@ export async function loadTopic(trackId, slug) {
   if (_topicCache.has(key)) return _topicCache.get(key)
   const entry = MANIFEST_MAP[key]
   if (!entry) return null
-  const [mod, deepLesson] = await Promise.all([
+  const [mod, deepLesson, techStack] = await Promise.all([
     entry.loader(),
     loadDeepLesson(trackId, slug),
+    loadTechStack(trackId, slug),
   ])
   const full = normalizeTopic(mod.default, entry)
+  full.techStack = Array.isArray(techStack) ? techStack : []
   if (deepLesson) {
     full.lesson = deepLesson
     if (!full.diagram && deepLesson.diagram) {

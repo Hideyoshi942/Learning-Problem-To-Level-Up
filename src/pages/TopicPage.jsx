@@ -15,6 +15,7 @@ import CodingChallenge from '../components/CodingChallenge/CodingChallenge'
 import CaseStudyLab from '../components/CaseStudyLab/CaseStudyLab'
 import Flashcard3D from '../components/Flashcard3D/Flashcard3D'
 import DeepLessonReader from '../components/TopicContent/DeepLessonReader'
+import TechStackGuide from '../components/TopicContent/TechStackGuide'
 import TopicNotesPanel from '../components/TopicContent/TopicNotesPanel'
 import useLearningStore from '../store/useLearningStore'
 import styles from './TopicPage.module.css'
@@ -106,6 +107,7 @@ export default function TopicPage() {
         )}
         <nav className={styles.jumpNav} aria-label="Mục lục bài học">
           {topic.lesson && <a href="#sec-lesson" className={styles.jumpLink}>📘 Bản chất &amp; Cơ chế</a>}
+          {topic.techStack?.length > 0 && <a href="#sec-techstack" className={styles.jumpLink}>🛠️ Công nghệ ({topic.techStack.length})</a>}
           {topic.concepts?.length > 0 && <a href="#sec-concepts" className={styles.jumpLink}>📖 Kiến thức ({topic.concepts.length})</a>}
           {topic.diagram && <a href="#sec-diagram" className={styles.jumpLink}>🗺️ Sơ đồ</a>}
           {simType && <a href="#sec-simulator" className={styles.jumpLink}>🕹️ Mô phỏng</a>}
@@ -123,6 +125,13 @@ export default function TopicPage() {
         <section id="sec-lesson" className={styles.anchorSection}>
           <SectionTitle>📘 Hiểu Sâu Bản Chất &amp; Cơ Chế Hoạt Động</SectionTitle>
           <DeepLessonReader lesson={topic.lesson} levelColor={track.color} />
+        </section>
+      )}
+
+      {topic.techStack?.length > 0 && (
+        <section id="sec-techstack" className={styles.anchorSection}>
+          <SectionTitle>🛠️ Công Nghệ Thực Tế &amp; Cách Dùng (Production Stack)</SectionTitle>
+          <TechStackGuide items={topic.techStack} levelColor={track.color} />
         </section>
       )}
 

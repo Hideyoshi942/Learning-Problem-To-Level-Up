@@ -110,6 +110,7 @@ async function main() {
   const { JAVA_CHALLENGES } = await import(pathToFileURL(resolve(DATA_DIR, 'javaChallenges.js')).href)
   const { JAVA_DEBUG_EXERCISES } = await import(pathToFileURL(resolve(DATA_DIR, 'javaDebugExercises.js')).href)
   const { DEEP_LESSON_MAP } = await import(pathToFileURL(resolve(DATA_DIR, 'lessons', 'index.js')).href)
+  const { loadTechStack } = await import(pathToFileURL(resolve(DATA_DIR, 'techstack', 'index.js')).href)
 
   const catalogPath = resolve(DATA_DIR, 'generated', 'catalog.json')
   const catalogSizeKb = statSync(catalogPath).size / 1024
@@ -280,6 +281,23 @@ async function main() {
     }
   }
 
+  let techStackCount = 0
+  for (const entry of TOPIC_MANIFEST) {
+    const key = `${entry.trackId}:${entry.slug}`
+    const stack = await loadTechStack(entry.trackId, entry.slug)
+    if (!Array.isArray(stack) || stack.length < 3) {
+      errors.push(`${key}: techStack missing or < 3 items`)
+      continue
+    }
+    for (const item of stack) {
+      if (!item?.name || !item?.category || !item?.whenToUse || !item?.usage || !item?.pitfall) {
+        errors.push(`${key}: invalid techStack item (${item?.name || 'unnamed'})`)
+      } else {
+        techStackCount++
+      }
+    }
+  }
+
   // Validate deep textbook lessons
   for (const [lessonKey, loader] of Object.entries(DEEP_LESSON_MAP)) {
     if (!seenKeys.has(lessonKey)) {
@@ -324,7 +342,7 @@ async function main() {
   }
 
   console.log(
-    `[verify-content] PASS: ${TRACKS.length} tracks, ${TOPIC_MANIFEST.length} topics, ${totalInterviewQs} bilingual interview Qs, ${demoCount} demos, ${exerciseCount} debug exercises, ${codingCount} coding challenges, catalog=${catalogSizeKb.toFixed(1)}KB verified (0 errors).`
+    `[verify-content] PASS: ${TRACKS.length} tracks, ${TOPIC_MANIFEST.length} topics, ${totalInterviewQs} bilingual interview Qs, ${demoCount} demos, ${exerciseCount} debug exercises, ${codingCount} coding challenges, ${techStackCount} techStack guides, catalog=${catalogSizeKb.toFixed(1)}KB verified (0 errors).`
   )
 }
 
