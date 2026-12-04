@@ -117,8 +117,8 @@ async function main() {
   if (catalogSizeKb >= 160) errors.push(`catalog.json too large: ${catalogSizeKb.toFixed(1)} KB (>= 160 KB)`)
   const catalog = JSON.parse(readFileSync(catalogPath, 'utf8'))
 
-  if (TRACKS.length !== 6) errors.push(`Expected 6 tracks, got ${TRACKS.length}`)
-  if (TOPIC_MANIFEST.length !== 126) errors.push(`Expected 126 topics in manifest, got ${TOPIC_MANIFEST.length}`)
+  if (TRACKS.length !== 7) errors.push(`Expected 7 tracks, got ${TRACKS.length}`)
+  if (TOPIC_MANIFEST.length !== 142) errors.push(`Expected 142 topics in manifest, got ${TOPIC_MANIFEST.length}`)
 
   for (const tr of TRACKS) {
     const deck = tr.id === 'backend'
@@ -327,8 +327,13 @@ async function main() {
     }
   }
 
-  if (catalog.totalTopics !== 126) errors.push(`catalog.totalTopics=${catalog.totalTopics} !== 126`)
-  if (totalInterviewQs < 328) errors.push(`totalInterviewQs=${totalInterviewQs} < 328`)
+  if (catalog.totalTopics !== 142) errors.push(`catalog.totalTopics=${catalog.totalTopics} !== 142`)
+  if (totalInterviewQs < 380) errors.push(`totalInterviewQs=${totalInterviewQs} < 380`)
+  const searchConceptsPath = resolve(DATA_DIR, 'generated', 'search-concepts.json')
+  const searchConcepts = JSON.parse(readFileSync(searchConceptsPath, 'utf8'))
+  if (Object.keys(searchConcepts).length !== 142) {
+    errors.push(`search-concepts.json keys=${Object.keys(searchConcepts).length} !== 142`)
+  }
   const interviewSummaryPath = resolve(DATA_DIR, 'generated', 'interview-summary.json')
   const interviewSummaryList = JSON.parse(readFileSync(interviewSummaryPath, 'utf8'))
   if (interviewSummaryList.length !== totalInterviewQs) {

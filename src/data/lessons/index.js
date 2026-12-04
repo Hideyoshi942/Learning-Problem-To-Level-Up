@@ -20,6 +20,8 @@ const loadAiEngPart2 = () => import('./ai-eng-part2.js')
 const loadAiSecPart1 = () => import('./ai-sec-part1.js')
 const loadAiSecPart2 = () => import('./ai-sec-part2.js')
 const loadBackendDeepWave4 = () => import('./backend-deep-wave4.js')
+const loadSpringBootPart1 = () => import('./spring-boot-part1.js')
+const loadSpringBootPart2 = () => import('./spring-boot-part2.js')
 
 export const DEEP_LESSON_MAP = {
   // Wave 1 (20)
@@ -174,6 +176,25 @@ export const DEEP_LESSON_MAP = {
   'backend:java-concurrency-jmm-deep-dive': loadBackendDeepWave4,
   'backend:mysql-innodb-internals-tuning': loadBackendDeepWave4,
   'backend:notification-system-design': loadBackendDeepWave4,
+
+  // Spring Boot Mastery (16)
+  'spring-boot:spring-java-platform-foundations': loadSpringBootPart1,
+  'spring-boot:spring-core-ioc-container': loadSpringBootPart1,
+  'spring-boot:spring-aop-proxies': loadSpringBootPart1,
+  'spring-boot:spring-boot-mechanics': loadSpringBootPart1,
+  'spring-boot:spring-web-mvc-http-clients': loadSpringBootPart1,
+  'spring-boot:spring-data-transactions-jpa': loadSpringBootPart1,
+  'spring-boot:spring-testing-mastery': loadSpringBootPart1,
+  'spring-boot:spring-security-deep-dive': loadSpringBootPart1,
+
+  'spring-boot:spring-async-messaging-caching': loadSpringBootPart2,
+  'spring-boot:spring-production-observability': loadSpringBootPart2,
+  'spring-boot:spring-reactive-webflux': loadSpringBootPart2,
+  'spring-boot:spring-architecture-modulith': loadSpringBootPart2,
+  'spring-boot:spring-cloud-distributed': loadSpringBootPart2,
+  'spring-boot:spring-batch-graphql-ai': loadSpringBootPart2,
+  'spring-boot:spring-internals-source-deep-dive': loadSpringBootPart2,
+  'spring-boot:spring-senior-capstone': loadSpringBootPart2,
 }
 
 const _lessonCache = new Map()

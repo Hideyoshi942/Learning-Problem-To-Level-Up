@@ -1,4 +1,4 @@
-// Central manifest mapping all 120 topics & 6 interview banks to lazy dynamic imports.
+// Central manifest mapping all 140 topics & 7 interview banks to lazy dynamic imports.
 // Keeping 38 existing Backend topics in src/data/level1..level7 preserves history.
 
 export const TOPIC_MANIFEST = [
@@ -147,6 +147,24 @@ export const TOPIC_MANIFEST = [
   { trackId: 'ai-security', stageId: 'agentic-supply-chain', levelTag: 'Senior', slug: 'secrets-pki-mtls-security', order: 11, loader: () => import('./tracks/ai-security/secrets-pki-mtls-security.js') },
   { trackId: 'ai-security', stageId: 'llm-threats', levelTag: 'Senior', slug: 'web-appsec-deep-dive', order: 12, loader: () => import('./tracks/ai-security/web-appsec-deep-dive.js') },
   { trackId: 'ai-security', stageId: 'agentic-supply-chain', levelTag: 'Senior', slug: 'cloud-kubernetes-security', order: 13, loader: () => import('./tracks/ai-security/cloud-kubernetes-security.js') },
+
+  // ================= SPRING FRAMEWORK & SPRING BOOT (16 topics) =================
+  { trackId: 'spring-boot', stageId: 'spring-core', levelTag: 'Junior', slug: 'spring-java-platform-foundations', order: 0, loader: () => import('./tracks/spring-boot/spring-java-platform-foundations.js') },
+  { trackId: 'spring-boot', stageId: 'spring-core', levelTag: 'Junior', slug: 'spring-core-ioc-container', order: 1, loader: () => import('./tracks/spring-boot/spring-core-ioc-container.js') },
+  { trackId: 'spring-boot', stageId: 'spring-core', levelTag: 'Middle', slug: 'spring-aop-proxies', order: 2, loader: () => import('./tracks/spring-boot/spring-aop-proxies.js') },
+  { trackId: 'spring-boot', stageId: 'spring-core', levelTag: 'Junior', slug: 'spring-boot-mechanics', order: 3, loader: () => import('./tracks/spring-boot/spring-boot-mechanics.js') },
+  { trackId: 'spring-boot', stageId: 'spring-core', levelTag: 'Junior', slug: 'spring-web-mvc-http-clients', order: 4, loader: () => import('./tracks/spring-boot/spring-web-mvc-http-clients.js') },
+  { trackId: 'spring-boot', stageId: 'spring-data-security', levelTag: 'Middle', slug: 'spring-data-transactions-jpa', order: 5, loader: () => import('./tracks/spring-boot/spring-data-transactions-jpa.js') },
+  { trackId: 'spring-boot', stageId: 'spring-data-security', levelTag: 'Middle', slug: 'spring-testing-mastery', order: 6, loader: () => import('./tracks/spring-boot/spring-testing-mastery.js') },
+  { trackId: 'spring-boot', stageId: 'spring-data-security', levelTag: 'Middle', slug: 'spring-security-deep-dive', order: 7, loader: () => import('./tracks/spring-boot/spring-security-deep-dive.js') },
+  { trackId: 'spring-boot', stageId: 'spring-async-production', levelTag: 'Middle', slug: 'spring-async-messaging-caching', order: 8, loader: () => import('./tracks/spring-boot/spring-async-messaging-caching.js') },
+  { trackId: 'spring-boot', stageId: 'spring-async-production', levelTag: 'Senior', slug: 'spring-production-observability', order: 9, loader: () => import('./tracks/spring-boot/spring-production-observability.js') },
+  { trackId: 'spring-boot', stageId: 'spring-async-production', levelTag: 'Senior', slug: 'spring-reactive-webflux', order: 10, loader: () => import('./tracks/spring-boot/spring-reactive-webflux.js') },
+  { trackId: 'spring-boot', stageId: 'spring-ecosystem-internals', levelTag: 'Senior', slug: 'spring-architecture-modulith', order: 11, loader: () => import('./tracks/spring-boot/spring-architecture-modulith.js') },
+  { trackId: 'spring-boot', stageId: 'spring-ecosystem-internals', levelTag: 'Senior', slug: 'spring-cloud-distributed', order: 12, loader: () => import('./tracks/spring-boot/spring-cloud-distributed.js') },
+  { trackId: 'spring-boot', stageId: 'spring-ecosystem-internals', levelTag: 'Senior', slug: 'spring-batch-graphql-ai', order: 13, loader: () => import('./tracks/spring-boot/spring-batch-graphql-ai.js') },
+  { trackId: 'spring-boot', stageId: 'spring-ecosystem-internals', levelTag: 'Senior', slug: 'spring-internals-source-deep-dive', order: 14, loader: () => import('./tracks/spring-boot/spring-internals-source-deep-dive.js') },
+  { trackId: 'spring-boot', stageId: 'spring-ecosystem-internals', levelTag: 'Senior', slug: 'spring-senior-capstone', order: 15, loader: () => import('./tracks/spring-boot/spring-senior-capstone.js') },
 ]
 
 export const INTERVIEW_MANIFEST = {
@@ -156,6 +174,7 @@ export const INTERVIEW_MANIFEST = {
   'product-management': () => import('./interviews/product-management.js'),
   'ai-engineering': () => import('./interviews/ai-engineering.js'),
   'ai-security': () => import('./interviews/ai-security.js'),
+  'spring-boot': () => import('./interviews/spring-boot.js'),
 }
 
 export const LEGACY_TOPIC_LOOKUP = Object.fromEntries(

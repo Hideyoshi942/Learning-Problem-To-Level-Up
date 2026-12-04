@@ -122,7 +122,7 @@ export default function Sidebar({ isOpen, onNavigate, onClose, onOpenBackup }) {
           {notesCount > 0 && <span className={styles.dueBadge}>{notesCount}</span>}
         </NavLink>
 
-        <div className={styles.sectionLabel} style={{ marginTop: 14 }}>6 Mảng Kiến Thức</div>
+        <div className={styles.sectionLabel} style={{ marginTop: 14 }}>{TRACKS.length} Mảng Kiến Thức</div>
         {TRACKS.map((track) => {
           const summary = CATALOG.trackSummaries.find((s) => s.id === track.id)
           const total = summary?.topicCount ?? 0

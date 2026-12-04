@@ -366,7 +366,7 @@ export default function ReviewHubPage() {
             resetDeckPosition()
           }}
         >
-          <option value="all">Tất cả 6 mảng</option>
+          <option value="all">Tất cả {TRACKS.length} mảng</option>
           {TRACKS.map((t) => (
             <option key={t.id} value={t.id}>
               {t.emoji} {t.title}

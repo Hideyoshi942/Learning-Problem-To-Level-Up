@@ -49,6 +49,7 @@
   --track-pm-color: #f59e0b;
   --track-ai-color: #06b6d4;
   --track-aisec-color: #f43f5e;
+  --track-spring-color: #6db33f;
 }
 
 :root[data-theme='light'] {

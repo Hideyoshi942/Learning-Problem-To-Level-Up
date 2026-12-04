@@ -8,6 +8,7 @@ import styles from './Home.module.css'
 
 const STUDY_GOALS = [
   { id: 'backend', label: '☕ Backend / Java' },
+  { id: 'spring-boot', label: '🌱 Spring Boot' },
   { id: 'software-engineering', label: '💻 SWE & DSA' },
   { id: 'solution-architect', label: '🏛️ Architect' },
   { id: 'ai-engineering', label: '🤖 AI Engineer' },
@@ -75,7 +76,7 @@ export default function Home() {
         <div className={styles.heroTag}>⚡ LevelUp Academy · Offline-First PWA</div>
         <h1 className={styles.heroTitle}>
           Kho Học Thuật Toàn Diện<br />
-          <span className="gradient-text">Backend → Architect → PM &amp; AI</span>
+          <span className="gradient-text">Backend · Spring Boot · Architect · PM &amp; AI</span>
         </h1>
         <p className={styles.heroDesc}>
           {TOTAL_TOPICS} chủ đề chuyên sâu, {TOTAL_PRACTICE} bài thực hành tương tác, {TOTAL_INTERVIEWS} câu hỏi phỏng vấn song ngữ Việt–Anh
@@ -219,9 +220,9 @@ export default function Home() {
 
       <StudyAnalyticsPanel />
 
-      {/* 6 Career Tracks */}
+      {/* Career Tracks */}
       <div className={styles.sectionHead}>
-        <h2>🧭 6 Mảng Kiến Thức Theo Lộ Trình</h2>
+        <h2>🧭 {TRACKS.length} Mảng Kiến Thức Theo Lộ Trình</h2>
         <Link to="/roadmap" className={styles.seeAll}>Xem Lộ Trình Nghề Nghiệp →</Link>
       </div>
 

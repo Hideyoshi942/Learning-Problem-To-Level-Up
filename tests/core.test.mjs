@@ -115,19 +115,21 @@ import saArch from '../src/data/tracks/solution-architect/architecture-styles.js
 import pmDisc from '../src/data/tracks/product-management/product-discovery.js'
 import aiEval from '../src/data/tracks/ai-engineering/ai-evals-observability.js'
 import aisecInj from '../src/data/tracks/ai-security/prompt-injection-defense.js'
+import springCore from '../src/data/tracks/spring-boot/spring-core-ioc-container.js'
 
-test('Normalizer: unifies all 6 track schemas and interview trackId', () => {
+test('Normalizer: unifies all 7 track schemas and interview trackId', () => {
   for (const [trackId, raw] of [
     ['software-engineering', seDsa],
     ['solution-architect', saArch],
     ['product-management', pmDisc],
     ['ai-engineering', aiEval],
     ['ai-security', aisecInj],
+    ['spring-boot', springCore],
   ]) {
     const t = normalizeTopic(raw, { trackId, slug: raw.slug })
     assert.ok(t.description.length > 0, `${trackId} description`)
     assert.ok(t.concepts[0].name && t.concepts[0].explain, `${trackId} concept[0]`)
-    assert.ok(t.demos[0].label && t.demos[0].language === 'javascript', `${trackId} demo[0]`)
+    assert.ok(t.demos[0].label && t.demos.some((d) => d.language === 'javascript'), `${trackId} demo[0]`)
     assert.ok(t.quiz[0].q && typeof t.quiz[0].answer === 'number', `${trackId} quiz[0]`)
     if (t.caseStudy) assert.ok(Array.isArray(t.caseStudy.context), `${trackId} caseStudy.context`)
     if (t.challenge) assert.ok(Array.isArray(t.challenge.scale), `${trackId} challenge.scale`)

@@ -20,6 +20,7 @@ const _topicCache = new Map()
 const _interviewCache = new Map()
 const _deckCache = new Map()
 let _interviewSummaryCache = null
+let _conceptIndexCache = null
 let _searchIndexCache = null
 
 export async function loadInterviewSummary() {
@@ -28,6 +29,14 @@ export async function loadInterviewSummary() {
   _interviewSummaryCache = Array.isArray(mod.default) ? mod.default : []
   _searchIndexCache = null
   return _interviewSummaryCache
+}
+
+export async function loadConceptIndex() {
+  if (_conceptIndexCache) return _conceptIndexCache
+  const mod = await import('./generated/search-concepts.json')
+  _conceptIndexCache = mod.default && typeof mod.default === 'object' ? mod.default : {}
+  _searchIndexCache = null
+  return _conceptIndexCache
 }
 
 const DECK_LOADERS = {
@@ -43,6 +52,7 @@ const DECK_LOADERS = {
   'product-management': () => import('./generated/decks/product-management.json'),
   'ai-engineering': () => import('./generated/decks/ai-engineering.json'),
   'ai-security': () => import('./generated/decks/ai-security.json'),
+  'spring-boot': () => import('./generated/decks/spring-boot.json'),
 }
 
 export function getTopicMeta(trackId, slug) {
@@ -131,6 +141,7 @@ function getSearchIndex() {
   if (_searchIndexCache) return _searchIndexCache
   const items = []
   for (const t of catalog.topics) {
+    const cNames = (_conceptIndexCache && _conceptIndexCache[t.key]) || []
     items.push({
       type: 'topic',
       id: t.key,
@@ -138,9 +149,9 @@ function getSearchIndex() {
       slug: t.slug,
       title: t.title,
       emoji: t.emoji || '📘',
-      subtitle: `${t.levelTag} · ${(t.conceptNames || []).slice(0, 3).join(', ')}`,
+      subtitle: `${t.levelTag}${cNames.length ? ` · ${cNames.slice(0, 3).join(', ')}` : ''}`,
       url: `/track/${t.trackId}/topic/${t.slug}`,
-      tokens: stripAccents(`${t.title} ${t.description} ${(t.conceptNames || []).join(' ')} ${t.levelTag}`),
+      tokens: stripAccents(`${t.title} ${t.description} ${cNames.join(' ')} ${t.levelTag}`),
     })
   }
   for (const q of _interviewSummaryCache || []) {

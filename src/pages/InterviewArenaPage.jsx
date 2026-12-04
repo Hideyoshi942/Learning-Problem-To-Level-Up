@@ -148,7 +148,7 @@ export default function InterviewArenaPage() {
         <>
           <div className={styles.filters}>
             <select id="iv-track" name="ivTrack" aria-label="Lọc theo mảng" className={styles.select} value={trackFilter} onChange={(e) => setTrackFilter(e.target.value)}>
-              <option value="all">Tất cả 6 mảng ({questions.length} câu)</option>
+              <option value="all">Tất cả {TRACKS.length} mảng ({questions.length} câu)</option>
               {TRACKS.map((t) => (
                 <option key={t.id} value={t.id}>{t.emoji} {t.roleLabel}</option>
               ))}

@@ -6,10 +6,10 @@
 
 ## ✨ 4 Trụ cột học tập
 
-1. **📚 Học (`/learn`, `/track/:trackId`, `/track/:trackId/topic/:slug`):** **94 chủ đề** chuyên sâu across **6 mảng** (bao gồm **Java & Spring Boot Production**, **DSA Mastery**, **AI Engineering** & **AI Security**), kèm sơ đồ kiến trúc, code demo chạy trực tiếp trong sandbox, máy tính tương tác và template ADR/RFC/PRD/AI Threat Model.
+1. **📚 Học (`/learn`, `/track/:trackId`, `/track/:trackId/topic/:slug`):** **142 chủ đề** chuyên sâu across **7 mảng** (bao gồm **Spring Framework & Spring Boot Mastery** 16 chuyên đề từ Java Platform & Core đến Internals + Senior Capstone, **Java & Spring Boot Production**, **DSA Mastery**, **AI Engineering** & **AI Security**), kèm sơ đồ kiến trúc, code demo chạy trực tiếp trong sandbox, máy tính tương tác và template ADR/RFC/PRD/AI Threat Model.
 2. **🧠 Ôn Tập SRS (`/review`):** Thuật toán lặp lại ngắt quãng **SM-2** tự động tổng hợp flashcard từ khái niệm bài học, câu quiz từng sai và câu phỏng vấn tự chấm ≤ 2 điểm.
-3. **💻 Phòng Thực Hành (`/practice`):** Hơn **80 bài thực hành** gồm Coding/DSA Challenges (chế độ song ngữ **☕ Java / Spring Boot** kiểm tra cấu trúc + JUnit 5 & **⚡ JS Auto-Grader**), Debug Lab, System Design Studio (tự lưu ghi chú + rubric) và Case Study thực chiến.
-4. **🎤 Phỏng Vấn Song Ngữ (`/interview`):** **~220 câu hỏi Việt–Anh** theo Role × Level × Round, kèm chế độ **Mock Interview** bấm giờ (15/30/45 phút) và lịch sử luyện tập.
+3. **💻 Phòng Thực Hành (`/practice`):** Hơn **165 bài thực hành** gồm Coding/DSA Challenges (chế độ song ngữ **☕ Java / Spring Boot** kiểm tra cấu trúc + JUnit 5 & **⚡ JS Auto-Grader**), Debug Lab, System Design Studio (tự lưu ghi chú + rubric) và Case Study thực chiến.
+4. **🎤 Phỏng Vấn Song Ngữ (`/interview`):** **380 câu hỏi Việt–Anh** theo Role × Level × Round, kèm chế độ **Mock Interview** bấm giờ (15/30/45 phút) và lịch sử luyện tập.
 
 ---
 
@@ -18,7 +18,7 @@
 ```bash
 npm install
 npm run dev          # Chạy dev server (HMR)
-npm run verify       # Sinh catalog + kiểm chứng 66 bài, 108 câu PV, unit tests & ESLint
+npm run verify       # Sinh catalog + kiểm chứng 142 bài, 380 câu PV, unit tests & ESLint
 npm run build        # Build production + PWA Service Worker vào dist/
 npm run preview      # Xem thử bản production PWA
 ```

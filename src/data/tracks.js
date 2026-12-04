@@ -173,6 +173,42 @@ export const TRACKS = [
       },
     ],
   },
+  {
+    id: 'spring-boot',
+    title: 'Spring Framework & Spring Boot',
+    shortTitle: 'Spring Boot',
+    emoji: '🌱',
+    color: 'var(--track-spring-color, #6db33f)',
+    roleLabel: 'Spring Boot Engineer',
+    description:
+      'Lộ trình 16 chuyên đề toàn diện từ Java Platform & Spring Framework Core (IoC, AOP, MVC) đến Spring Boot 3.4+/4, Data/JPA, Security 6/7, Async/Outbox, Observability, Reactive, Modulith, Cloud, Batch/GraphQL/AI, Internals & Senior Capstone.',
+    stages: [
+      {
+        id: 'spring-core',
+        title: 'Java Platform, Core Container, AOP, Boot & Web MVC',
+        levelTag: 'Junior',
+        description: 'Java Platform (Reflection, Proxy, ThreadLocal), IoC/DI, Bean Lifecycle, CGLIB Proxy, Auto-Configuration, @ConfigurationProperties, ProblemDetail & RestClient.',
+      },
+      {
+        id: 'spring-data-security',
+        title: 'Data Access, Testing & Security',
+        levelTag: 'Middle',
+        description: '@Transactional, JPA Locking/N+1, Flyway, Testcontainers @ServiceConnection, FilterChainProxy & IDOR Defense.',
+      },
+      {
+        id: 'spring-async-production',
+        title: 'Async, Messaging, Observability & Reactive',
+        levelTag: 'Senior',
+        description: 'ShedLock, Outbox Pattern, Actuator Probes, Micrometer OTel, HikariCP, Graceful Shutdown, WebFlux & Virtual Threads.',
+      },
+      {
+        id: 'spring-ecosystem-internals',
+        title: 'Architecture, Cloud, Ecosystem & Internals',
+        levelTag: 'Senior',
+        description: 'Spring Modulith, Spring Cloud & Saga, Spring Batch/GraphQL/AI, refresh(), 3-Level Cache, Spring AOT & Senior Flash-Sale Capstone.',
+      },
+    ],
+  },
 ]
 
 export const TRACK_MAP = Object.fromEntries(TRACKS.map((t) => [t.id, t]))

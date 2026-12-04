@@ -20,6 +20,7 @@ async function main() {
   mkdirSync(DECKS_DIR, { recursive: true })
 
   const topics = []
+  const searchConcepts = {}
   const practiceItems = []
   const decksByTrack = Object.fromEntries(TRACKS.map((t) => [t.id, []]))
 
@@ -101,7 +102,6 @@ async function main() {
       emoji: t.emoji || '📘',
       description: t.description.slice(0, 95),
       conceptCount: concepts.length,
-      conceptNames,
       quizCount: quiz.length,
       demoCount: demos.length,
       exerciseCount: exercises.length,
@@ -113,6 +113,8 @@ async function main() {
       hasTemplate: templates.length > 0,
       flashcardCount: cardCount,
     })
+
+    searchConcepts[key] = conceptNames
 
     codingChallenges.forEach((cc) => {
       practiceItems.push({
@@ -200,6 +202,7 @@ async function main() {
   }
 
   writeFileSync(resolve(OUT_DIR, 'catalog.json'), JSON.stringify(catalog))
+  writeFileSync(resolve(OUT_DIR, 'search-concepts.json'), JSON.stringify(searchConcepts))
   writeFileSync(resolve(OUT_DIR, 'interview-summary.json'), JSON.stringify(interviewSummary))
   for (const [trackId, deck] of Object.entries(decksByTrack)) {
     if (trackId === 'backend') {

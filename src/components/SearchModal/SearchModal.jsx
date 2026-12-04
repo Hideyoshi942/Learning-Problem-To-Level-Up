@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CATALOG, loadInterviewSummary, searchCatalog } from '../../data/registry'
+import { CATALOG, loadConceptIndex, loadInterviewSummary, searchCatalog } from '../../data/registry'
 import styles from './SearchModal.module.css'
 
 export default function SearchModal({ open, onClose }) {
@@ -18,7 +18,7 @@ export default function SearchModal({ open, onClose }) {
   useEffect(() => {
     if (!open || interviewsReady) return
     let active = true
-    loadInterviewSummary().then(() => {
+    Promise.all([loadInterviewSummary(), loadConceptIndex()]).then(() => {
       if (active) setInterviewsReady(true)
     })
     return () => { active = false }

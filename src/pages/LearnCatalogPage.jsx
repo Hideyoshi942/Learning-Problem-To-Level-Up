@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { TRACKS, CATALOG, TRACK_MAP, hasDeepLesson, stripAccents } from '../data/registry'
+import { TRACKS, CATALOG, TRACK_MAP, hasDeepLesson, loadConceptIndex, stripAccents } from '../data/registry'
 import useLearningStore from '../store/useLearningStore'
 import styles from './LearnCatalogPage.module.css'
 
@@ -10,6 +10,15 @@ export default function LearnCatalogPage() {
   const [levelFilter, setLevelFilter] = useState('all')
   const [typeFilter, setTypeFilter] = useState('all')
   const [query, setQuery] = useState('')
+  const [conceptMap, setConceptMap] = useState({})
+
+  useEffect(() => {
+    let active = true
+    loadConceptIndex().then((m) => {
+      if (active) setConceptMap(m || {})
+    })
+    return () => { active = false }
+  }, [])
 
   const qNorm = stripAccents(query.trim())
 
@@ -20,7 +29,8 @@ export default function LearnCatalogPage() {
     if (typeFilter === 'design' && !t.hasChallenge) return false
     if (typeFilter === 'case' && !t.hasCaseStudy) return false
     if (qNorm) {
-      const hay = stripAccents(`${t.title} ${t.description} ${t.conceptNames.join(' ')}`)
+      const cNames = conceptMap[t.key] || []
+      const hay = stripAccents(`${t.title} ${t.description} ${cNames.join(' ')}`)
       if (!hay.includes(qNorm)) return false
     }
     return true
@@ -46,7 +56,7 @@ export default function LearnCatalogPage() {
         />
 
         <select id="catalog-track" name="catalogTrack" aria-label="Lọc theo mảng" className={styles.select} value={trackFilter} onChange={(e) => setTrackFilter(e.target.value)}>
-          <option value="all">Tất cả 6 mảng ({CATALOG.totalTopics})</option>
+          <option value="all">Tất cả {TRACKS.length} mảng ({CATALOG.totalTopics})</option>
           {TRACKS.map((tr) => (
             <option key={tr.id} value={tr.id}>{tr.emoji} {tr.title}</option>
           ))}
@@ -89,7 +99,7 @@ export default function LearnCatalogPage() {
               <p className={styles.desc}>{t.description.slice(0, 95)}…</p>
               <div className={styles.badges}>
                 {hasDeepLesson(t.trackId, t.slug) && <span>📘 Giáo trình sâu</span>}
-                <span>{t.conceptCount ?? t.conceptNames.length} khái niệm</span>
+                <span>{t.conceptCount ?? 0} khái niệm</span>
                 {t.demoCount > 0 && <span>{t.demoCount} demo</span>}
                 {(t.codingChallengeCount > 0 || t.exerciseCount > 0) && <span>⚡ Lab</span>}
                 {t.hasChallenge && <span>🏗️ Design</span>}

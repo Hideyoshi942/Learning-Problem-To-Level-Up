@@ -9,6 +9,15 @@ const SIMULATOR_MAP = {
   'backend:sql': 'btree',
   'backend:postgresql-internals-tuning': 'btree',
   'backend:mysql-innodb-internals-tuning': 'btree',
+  'spring-boot:spring-core-ioc-container': 'spring-proxy',
+  'spring-boot:spring-aop-proxies': 'spring-proxy',
+  'spring-boot:spring-internals-source-deep-dive': 'spring-proxy',
+  'spring-boot:spring-data-transactions-jpa': 'spring-jpa-tx',
+  'spring-boot:spring-web-mvc-http-clients': 'spring-mvc-security',
+  'spring-boot:spring-security-deep-dive': 'spring-mvc-security',
+  'spring-boot:spring-async-messaging-caching': 'kafka',
+  'spring-boot:spring-cloud-distributed': 'rate-limiter',
+  'spring-boot:spring-senior-capstone': 'rate-limiter',
 }
 
 export function getSimulatorType(topicKey) {

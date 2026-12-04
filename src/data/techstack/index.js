@@ -15,6 +15,7 @@ const TECHSTACK_LOADERS = {
   'product-management': () => import('./product-management.js'),
   'ai-engineering': () => import('./ai-engineering.js'),
   'ai-security': () => import('./ai-security.js'),
+  'spring-boot': () => import('./spring-boot.js'),
 }
 
 const _cache = new Map()

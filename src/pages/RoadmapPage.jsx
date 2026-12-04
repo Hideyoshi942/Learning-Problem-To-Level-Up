@@ -56,6 +56,13 @@ const MAIN_LADDER = [
 
 const AI_MASTERY = [
   {
+    title: 'Spring Framework & Spring Boot',
+    emoji: '🌱',
+    color: '#6db33f',
+    trackId: 'spring-boot',
+    desc: '16 chuyên đề (00–15 Capstone) từ Java Platform & Spring Core đến Boot 3.4+/4, Data/JPA, Security 6/7, Observability, WebFlux, Modulith, Cloud & Internals.',
+  },
+  {
     title: 'AI Engineering',
     emoji: '🤖',
     color: '#06b6d4',
@@ -84,7 +91,7 @@ export default function RoadmapPage() {
     <div className={`${styles.page} animate-fade-in`}>
       <div className={styles.header}>
         <h1>🗺️ Lộ Trình Nghề Nghiệp Toàn Diện</h1>
-        <p>Trục chính từ Backend Junior → PM, kết hợp trục song song AI Engineering &amp; AI Security.</p>
+        <p>Trục chính từ Backend Junior → PM, kết hợp trục chuyên sâu Spring Boot, AI Engineering &amp; AI Security.</p>
       </div>
 
       <div className={styles.timeline}>
@@ -121,8 +128,8 @@ export default function RoadmapPage() {
       </div>
 
       <div className={`${styles.goal} ${styles.goalLeft}`}>
-        <h2>⚡ Trục Song Song: AI &amp; AI Security</h2>
-        <p>Trang bị năng lực xây dựng và bảo mật hệ thống AI thực tế ở mọi cấp độ.</p>
+        <h2>⚡ Trục Chuyên Sâu Song Song: Spring Boot, AI &amp; Security</h2>
+        <p>Trang bị năng lực làm chủ toàn bộ hệ sinh thái Spring Boot và xây dựng, bảo mật hệ thống AI ở mọi cấp độ.</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
           {AI_MASTERY.map((ai) => {
             const topics = getTopicsInTrack(ai.trackId)
