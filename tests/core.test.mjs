@@ -116,8 +116,9 @@ import pmDisc from '../src/data/tracks/product-management/product-discovery.js'
 import aiEval from '../src/data/tracks/ai-engineering/ai-evals-observability.js'
 import aisecInj from '../src/data/tracks/ai-security/prompt-injection-defense.js'
 import springCore from '../src/data/tracks/spring-boot/spring-core-ioc-container.js'
+import javaColl from '../src/data/tracks/java-mastery/java-collections-hashmap-internals.js'
 
-test('Normalizer: unifies all 7 track schemas and interview trackId', () => {
+test('Normalizer: unifies all 8 track schemas and interview trackId', () => {
   for (const [trackId, raw] of [
     ['software-engineering', seDsa],
     ['solution-architect', saArch],
@@ -125,6 +126,7 @@ test('Normalizer: unifies all 7 track schemas and interview trackId', () => {
     ['ai-engineering', aiEval],
     ['ai-security', aisecInj],
     ['spring-boot', springCore],
+    ['java-mastery', javaColl],
   ]) {
     const t = normalizeTopic(raw, { trackId, slug: raw.slug })
     assert.ok(t.description.length > 0, `${trackId} description`)

@@ -22,6 +22,7 @@ const loadAiSecPart2 = () => import('./ai-sec-part2.js')
 const loadBackendDeepWave4 = () => import('./backend-deep-wave4.js')
 const loadSpringBootPart1 = () => import('./spring-boot-part1.js')
 const loadSpringBootPart2 = () => import('./spring-boot-part2.js')
+const loadJavaMastery = () => import('./java-mastery.js')
 
 export const DEEP_LESSON_MAP = {
   // Wave 1 (20)
@@ -195,6 +196,14 @@ export const DEEP_LESSON_MAP = {
   'spring-boot:spring-batch-graphql-ai': loadSpringBootPart2,
   'spring-boot:spring-internals-source-deep-dive': loadSpringBootPart2,
   'spring-boot:spring-senior-capstone': loadSpringBootPart2,
+
+  // Java Core & JVM Internals (6)
+  'java-mastery:java-core-string-bigdecimal-time': loadJavaMastery,
+  'java-mastery:java-collections-hashmap-internals': loadJavaMastery,
+  'java-mastery:java-functional-streams-optional': loadJavaMastery,
+  'java-mastery:java-generics-pecs-modern-serialization': loadJavaMastery,
+  'java-mastery:java-jvm-classloader-jit-jmh': loadJavaMastery,
+  'java-mastery:java-io-nio-offheap-build': loadJavaMastery,
 }
 
 const _lessonCache = new Map()

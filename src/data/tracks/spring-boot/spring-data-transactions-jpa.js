@@ -89,6 +89,23 @@ CREATE INDEX CONCURRENTLY idx_orders_status ON orders(status);`,
       example: `public record OrderView(Long id, BigDecimal total) {}
 List<OrderView> findByCustomerId(Long customerId);`,
     },
+    {
+      name: 'Dynamic Queries: Specification, Querydsl & jOOQ',
+      icon: '🔍',
+      explain:
+        'Khi màn hình tìm kiếm có 10+ bộ lọc tùy chọn, dùng `JpaSpecificationExecutor` (`Specification<T>`) hoặc **Querydsl** để ghép điều kiện type-safe. Với báo cáo/analytics SQL phức tạp (CTE, Window Functions), chọn **jOOQ**.',
+      tip: 'Tránh nối chuỗi JPQL thủ công; dùng `Specification.allOf(...)` gọn và an toàn.',
+      example: `repo.findAll(OrderSpecs.hasStatus(st).and(OrderSpecs.createdAfter(from)), pageable);`,
+    },
+    {
+      name: 'Soft Delete (@SQLRestriction) & @TenantId',
+      icon: '🏷️',
+      explain:
+        'Hibernate 6/7 dùng `@SQLDelete(sql = "UPDATE orders SET deleted = true WHERE id = ?")` kết hợp `@SQLRestriction("deleted = false")` để tự động lọc bản ghi đã xóa mềm. `@TenantId` tự động thêm `WHERE tenant_id = ?` cho Multi-Tenant SaaS.',
+      tip: 'Với Soft Delete, tạo Partial Unique Index trên Postgres (`WHERE deleted = false`) để cho phép tái sử dụng email/SKU.',
+      example: `@SQLDelete(sql = "UPDATE orders SET deleted = true WHERE id = ?")
+@SQLRestriction("deleted = false")`,
+    },
   ],
   diagram: {
     title: 'JPA Persistence Context & Locking Flow',
@@ -290,6 +307,18 @@ void shouldHaveVersionFieldForOptimisticLocking() throws NoSuchFieldException {
       answer: 0,
       explain:
         '`JdbcClient` cung cấp fluent API hiện đại bọc trên `JdbcTemplate` và `NamedParameterJdbcTemplate`.',
+    },
+    {
+      q: 'Trong Hibernate 6/7, cặp annotation nào được dùng chuẩn để triển khai Soft Delete trên Entity?',
+      options: [
+        '@SoftDeleteOnly + @Where',
+        '@SQLDelete + @SQLRestriction("deleted = false")',
+        '@PreRemove + @PostLoad',
+        '@Transient + @Version',
+      ],
+      answer: 1,
+      explain:
+        '`@SQLRestriction` (thay thế `@Where` cũ) tự động gắn điều kiện lọc vào mọi câu SELECT.',
     },
   ],
 };

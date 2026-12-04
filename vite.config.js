@@ -26,7 +26,7 @@ export default defineConfig({
         name: 'LevelUp Academy — Kho Học Thuật Kỹ Thuật Phần Mềm & AI',
         short_name: 'LevelUp Academy',
         description:
-          'Kho học thuật toàn diện từ Backend, Spring Boot, Software Engineering, Solution Architect, PM đến AI Engineering & AI Security — học, ôn tập SRS, thực hành & phỏng vấn offline.',
+          'Kho học thuật toàn diện từ Java Core, Backend, Spring Boot, Software Engineering, Solution Architect, PM đến AI Engineering & AI Security — học, ôn tập SRS, thực hành & phỏng vấn offline.',
         theme_color: '#0d0f1a',
         background_color: '#0d0f1a',
         display: 'standalone',

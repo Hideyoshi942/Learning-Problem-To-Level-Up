@@ -84,6 +84,22 @@ public void onOrder(OrderEvent evt) { ... }`,
   return new ContextPropagatingTaskDecorator();
 }`,
     },
+    {
+      name: 'Spring Data Redis: Serializer & Lua Script',
+      icon: '🟥',
+      explain:
+        '`RedisTemplate` mặc định dùng `JdkSerializationRedisSerializer` tạo key/value nhị phân khó đọc và dễ lỗi khi đổi class. Hãy dùng `StringRedisTemplate` hoặc `GenericJackson2JsonRedisSerializer`. Dùng `DefaultRedisScript` chạy Lua Script atomic cho Rate Limit/Lock.',
+      tip: 'Spring Boot dùng **Lettuce** (non-blocking Netty) mặc định; chỉ cần 1 kết nối chia sẻ cho nhiều thread.',
+      example: `Long ok = redis.execute(rateLimitScript, List.of("rl:" + userId), "10", "60");`,
+    },
+    {
+      name: 'Spring Session (Redis Clustered Sessions)',
+      icon: '🍪',
+      explain:
+        '`spring-session-data-redis` tự động thay thế `HttpSession` trong RAM Tomcat bằng session lưu trên Redis, giúp scale ngang nhiều pod mà không cần Sticky Session ở Load Balancer.',
+      tip: 'Cấu hình `spring.session.timeout` và `redis.flush-mode=on-save` để tối ưu số lần ghi Redis.',
+      example: `// Chỉ cần thêm spring-session-data-redis -> HttpSession tự động lưu vào Redis`,
+    },
   ],
   diagram: {
     title: 'Transactional Outbox & ShedLock Architecture',
@@ -302,6 +318,18 @@ void shouldDispatchPendingOnce() {
       answer: 1,
       explain:
         '`@RetryableTopic` giúp không block partition chính khi retry và tự động chuyển poison-pill message sang DLT.',
+    },
+    {
+      q: 'Vì sao nên tránh `JdkSerializationRedisSerializer` mặc định của `RedisTemplate` trên production?',
+      options: [
+        'Vì nó không hỗ trợ TTL',
+        'Vì nó lưu dữ liệu nhị phân khó debug, phụ thuộc `serialVersionUID` và dễ gãy khi refactor class',
+        'Vì nó chỉ chạy trên Jedis',
+        'Vì nó không lưu được số nguyên',
+      ],
+      answer: 1,
+      explain:
+        'Nên dùng `StringRedisTemplate` hoặc JSON serializer (`GenericJackson2JsonRedisSerializer`).',
     },
   ],
 };

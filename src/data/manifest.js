@@ -1,4 +1,4 @@
-// Central manifest mapping all 140 topics & 7 interview banks to lazy dynamic imports.
+// Central manifest mapping all 148 topics & 8 interview banks to lazy dynamic imports.
 // Keeping 38 existing Backend topics in src/data/level1..level7 preserves history.
 
 export const TOPIC_MANIFEST = [
@@ -165,6 +165,14 @@ export const TOPIC_MANIFEST = [
   { trackId: 'spring-boot', stageId: 'spring-ecosystem-internals', levelTag: 'Senior', slug: 'spring-batch-graphql-ai', order: 13, loader: () => import('./tracks/spring-boot/spring-batch-graphql-ai.js') },
   { trackId: 'spring-boot', stageId: 'spring-ecosystem-internals', levelTag: 'Senior', slug: 'spring-internals-source-deep-dive', order: 14, loader: () => import('./tracks/spring-boot/spring-internals-source-deep-dive.js') },
   { trackId: 'spring-boot', stageId: 'spring-ecosystem-internals', levelTag: 'Senior', slug: 'spring-senior-capstone', order: 15, loader: () => import('./tracks/spring-boot/spring-senior-capstone.js') },
+
+  // ================= JAVA CORE & JVM INTERNALS (6 topics) =================
+  { trackId: 'java-mastery', stageId: 'java-core-std', levelTag: 'Junior', slug: 'java-core-string-bigdecimal-time', order: 1, loader: () => import('./tracks/java-mastery/java-core-string-bigdecimal-time.js') },
+  { trackId: 'java-mastery', stageId: 'java-core-std', levelTag: 'Middle', slug: 'java-collections-hashmap-internals', order: 2, loader: () => import('./tracks/java-mastery/java-collections-hashmap-internals.js') },
+  { trackId: 'java-mastery', stageId: 'java-core-std', levelTag: 'Middle', slug: 'java-functional-streams-optional', order: 3, loader: () => import('./tracks/java-mastery/java-functional-streams-optional.js') },
+  { trackId: 'java-mastery', stageId: 'java-core-std', levelTag: 'Middle', slug: 'java-generics-pecs-modern-serialization', order: 4, loader: () => import('./tracks/java-mastery/java-generics-pecs-modern-serialization.js') },
+  { trackId: 'java-mastery', stageId: 'java-jvm-io-build', levelTag: 'Senior', slug: 'java-jvm-classloader-jit-jmh', order: 5, loader: () => import('./tracks/java-mastery/java-jvm-classloader-jit-jmh.js') },
+  { trackId: 'java-mastery', stageId: 'java-jvm-io-build', levelTag: 'Senior', slug: 'java-io-nio-offheap-build', order: 6, loader: () => import('./tracks/java-mastery/java-io-nio-offheap-build.js') },
 ]
 
 export const INTERVIEW_MANIFEST = {
@@ -175,6 +183,7 @@ export const INTERVIEW_MANIFEST = {
   'ai-engineering': () => import('./interviews/ai-engineering.js'),
   'ai-security': () => import('./interviews/ai-security.js'),
   'spring-boot': () => import('./interviews/spring-boot.js'),
+  'java-mastery': () => import('./interviews/java-mastery.js'),
 }
 
 export const LEGACY_TOPIC_LOOKUP = Object.fromEntries(

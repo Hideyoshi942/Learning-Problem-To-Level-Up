@@ -69,6 +69,24 @@ spring.datasource.hikari.connection-timeout: 3000`,
       example: `server.shutdown: graceful
 spring.lifecycle.timeout-per-shutdown-phase: 30s`,
     },
+    {
+      name: 'GraalVM Native Image (RuntimeHints) & CRaC',
+      icon: '⚡',
+      explain:
+        'Build GraalVM Native Image cần khai báo `RuntimeHintsRegistrar` cho reflection/proxy/resources không tĩnh. **CRaC** (Coordinated Restore at Checkpoint) chụp snapshot JVM đã warmup để khởi động lại < 50ms mà vẫn giữ được JIT C2.',
+      tip: 'Với đa số service chạy lâu dài trên K8s, JVM + AppCDS/CRaC cho peak throughput cao hơn Native Image.',
+      example: `class MyHints implements RuntimeHintsRegistrar {
+  public void registerHints(RuntimeHints h, ClassLoader cl) { h.resources().registerPattern("*.sql"); }
+}`,
+    },
+    {
+      name: 'OpenRewrite Upgrade Playbook (Boot 2 -> 3 -> 4)',
+      icon: '🔄',
+      explain:
+        'Dùng **OpenRewrite** (`rewrite-spring`) để tự động hóa nâng cấp hàng trăm file khi lên Spring Boot 3/4: `javax.* -> jakarta.*`, Security `authorizeRequests -> authorizeHttpRequests`, `RestTemplate -> RestClient`, Jackson 2 -> 3.',
+      tip: 'Chạy OpenRewrite theo từng bước minor/major và kiểm chứng bằng bộ test Testcontainers.',
+      example: `mvn -U org.openrewrite.maven:rewrite-maven-plugin:run -Drewrite.recipeArtifactCoordinates=...`,
+    },
   ],
   diagram: {
     title: 'Observability & Graceful Shutdown Lifecycle',
@@ -312,6 +330,18 @@ management:
       answer: 0,
       explain:
         '`leak-detection-threshold` ghi log stacktrace cảnh báo nếu một connection bị giữ quá số ms quy định.',
+    },
+    {
+      q: 'Công nghệ nào cho phép JVM chụp snapshot trạng thái đã warmup và khởi động lại dưới 50ms mà vẫn giữ JIT C2?',
+      options: [
+        'CRaC (Coordinated Restore at Checkpoint)',
+        'H2 Database',
+        'ShedLock',
+        'Open-in-View',
+      ],
+      answer: 0,
+      explain:
+        'Spring Boot 3.2+ hỗ trợ CRaC để khôi phục nhanh từ checkpoint đã warmup.',
     },
   ],
 };

@@ -209,6 +209,30 @@ export const TRACKS = [
       },
     ],
   },
+  {
+    id: 'java-mastery',
+    title: 'Java Core & JVM Internals',
+    shortTitle: 'Java Mastery',
+    emoji: '☕',
+    color: 'var(--track-java-color, #f97316)',
+    roleLabel: 'Java Engineer',
+    description:
+      'Lộ trình 6 chuyên đề Java toàn diện từ Junior đến Senior: String/BigDecimal/java.time, HashMap/ConcurrentHashMap Internals, Lambdas/Streams/Optional, Generics PECS & Modern Java (17->25), ClassLoader/JIT/JMH & NIO.2/Off-Heap/Build.',
+    stages: [
+      {
+        id: 'java-core-std',
+        title: 'Java Core, Collections, Functional & Generics',
+        levelTag: 'Junior',
+        description: 'Equality/BigDecimal/java.time, HashMap Treeify, ConcurrentHashMap, Streams/Optional Traps, PECS & Modern Java.',
+      },
+      {
+        id: 'java-jvm-io-build',
+        title: 'JVM Internals, NIO.2, Off-Heap & Build',
+        levelTag: 'Senior',
+        description: 'ClassLoader Delegation, JIT C1/C2 Escape Analysis, JMH, Direct ByteBuffer, Zero-Copy transferTo(), Maven/Gradle & JPMS.',
+      },
+    ],
+  },
 ]
 
 export const TRACK_MAP = Object.fromEntries(TRACKS.map((t) => [t.id, t]))

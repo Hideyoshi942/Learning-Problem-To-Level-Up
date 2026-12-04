@@ -84,6 +84,23 @@ RestClient client = RestClient.builder().requestFactory(factory).build();`,
       example: `@GetMapping(path = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
 public SseEmitter stream() { return new SseEmitter(60_000L); }`,
     },
+    {
+      name: 'Spring WebSocket & STOMP (Multi-Pod)',
+      icon: '🔌',
+      explain:
+        'Dùng `@MessageMapping` + STOMP cho giao tiếp 2 chiều realtime. Lưu ý: `enableSimpleBroker()` chỉ lưu session trong RAM của 1 JVM; khi scale nhiều pod phải chuyển sang `enableStompBrokerRelay()` (RabbitMQ/ActiveMQ) hoặc Redis Pub/Sub.',
+      tip: 'Luôn cấu hình `setAllowedOriginPatterns` và xác thực JWT ở `ChannelInterceptor` khi handshake/CONNECT.',
+      example: `registry.enableStompBrokerRelay("/topic", "/queue").setRelayHost("rabbitmq");`,
+    },
+    {
+      name: 'OpenAPI / Swagger (springdoc-openapi)',
+      icon: '📖',
+      explain:
+        '`springdoc-openapi` tự động sinh spec OpenAPI 3 từ `@RestController` và Bean Validation (`@Valid`). Với API lớn, ưu tiên **Contract-First** (`openapi-generator`) để giữ hợp đồng ổn định, và tắt Swagger UI trên production.',
+      tip: 'Đặt `springdoc.swagger-ui.enabled=false` trên môi trường production.',
+      example: `springdoc.swagger-ui.enabled: false
+springdoc.api-docs.enabled: false`,
+    },
   ],
   diagram: {
     title: 'Spring MVC Request & Exception Pipeline',
@@ -279,6 +296,18 @@ void shouldConfigureTimeoutsOnRestClient() {
       answer: 1,
       explain:
         '`HttpMessageConverter` (mặc định là `MappingJackson2HttpMessageConverter` / `JacksonJsonHttpMessageConverter`) thực hiện đọc/ghi body.',
+    },
+    {
+      q: 'Khi deploy Spring WebSocket (STOMP) lên nhiều pod Kubernetes, vì sao không thể dùng `enableSimpleBroker()`?',
+      options: [
+        'Vì `SimpleBroker` chỉ lưu subscription trong RAM của từng pod nên user ở pod A không nhận được message từ pod B',
+        'Vì `SimpleBroker` không hỗ trợ JSON',
+        'Vì `SimpleBroker` chỉ chạy trên HTTP/1.0',
+        'Vì `SimpleBroker` yêu cầu PostgreSQL',
+      ],
+      answer: 0,
+      explain:
+        'Phải dùng `enableStompBrokerRelay()` (RabbitMQ/ActiveMQ) hoặc Redis Pub/Sub để đồng bộ message giữa các pod.',
     },
   ],
 };

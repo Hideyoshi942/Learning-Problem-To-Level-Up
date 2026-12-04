@@ -18,6 +18,9 @@ const SIMULATOR_MAP = {
   'spring-boot:spring-async-messaging-caching': 'kafka',
   'spring-boot:spring-cloud-distributed': 'rate-limiter',
   'spring-boot:spring-senior-capstone': 'rate-limiter',
+  'java-mastery:java-collections-hashmap-internals': 'java-internals',
+  'java-mastery:java-functional-streams-optional': 'java-internals',
+  'java-mastery:java-jvm-classloader-jit-jmh': 'java-internals',
 }
 
 export function getSimulatorType(topicKey) {

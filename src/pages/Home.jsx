@@ -7,7 +7,8 @@ import StudyAnalyticsPanel from '../components/Analytics/StudyAnalyticsPanel'
 import styles from './Home.module.css'
 
 const STUDY_GOALS = [
-  { id: 'backend', label: '☕ Backend / Java' },
+  { id: 'backend', label: '⚙️ Backend' },
+  { id: 'java-mastery', label: '☕ Java Mastery' },
   { id: 'spring-boot', label: '🌱 Spring Boot' },
   { id: 'software-engineering', label: '💻 SWE & DSA' },
   { id: 'solution-architect', label: '🏛️ Architect' },
@@ -76,7 +77,7 @@ export default function Home() {
         <div className={styles.heroTag}>⚡ LevelUp Academy · Offline-First PWA</div>
         <h1 className={styles.heroTitle}>
           Kho Học Thuật Toàn Diện<br />
-          <span className="gradient-text">Backend · Spring Boot · Architect · PM &amp; AI</span>
+          <span className="gradient-text">Java · Spring Boot · Backend · Architect · PM &amp; AI</span>
         </h1>
         <p className={styles.heroDesc}>
           {TOTAL_TOPICS} chủ đề chuyên sâu, {TOTAL_PRACTICE} bài thực hành tương tác, {TOTAL_INTERVIEWS} câu hỏi phỏng vấn song ngữ Việt–Anh

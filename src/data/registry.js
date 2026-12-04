@@ -53,6 +53,7 @@ const DECK_LOADERS = {
   'ai-engineering': () => import('./generated/decks/ai-engineering.json'),
   'ai-security': () => import('./generated/decks/ai-security.json'),
   'spring-boot': () => import('./generated/decks/spring-boot.json'),
+  'java-mastery': () => import('./generated/decks/java-mastery.json'),
 }
 
 export function getTopicMeta(trackId, slug) {
