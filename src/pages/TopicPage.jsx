@@ -277,10 +277,11 @@ export default function TopicPage() {
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
+                  flexWrap: 'wrap',
                   gap: 12,
                 }}
               >
-                <div>
+                <div style={{ minWidth: 0, flex: '1 1 200px' }}>
                   <div style={{ fontSize: 13.5, fontWeight: 600 }}>{q.questionVi}</div>
                   <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>{q.questionEn}</div>
                 </div>

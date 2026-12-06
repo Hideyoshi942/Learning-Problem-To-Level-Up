@@ -53,9 +53,11 @@
   padding: 20px;
   transition: all 0.2s;
 }
-.phaseCard:hover {
-  border-color: color-mix(in srgb, var(--phase-color) 50%, transparent);
-  transform: translateX(4px);
+@media (hover: hover) {
+  .phaseCard:hover {
+    border-color: color-mix(in srgb, var(--phase-color) 50%, transparent);
+    transform: translateX(4px);
+  }
 }
 
 .phaseHeader { margin-bottom: 14px; }
@@ -84,11 +86,11 @@
   padding: 5px 11px;
   border: 1px solid;
   border-radius: 6px;
-  background: rgba(255,255,255,0.03);
+  background: var(--bg-subtle);
   transition: all 0.18s;
 }
 .chip:hover {
-  background: rgba(255,255,255,0.08);
+  background: var(--bg-subtle-hover);
   transform: translateY(-1px);
 }
 
@@ -117,3 +119,17 @@
   transition: all 0.2s;
 }
 .startBtn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px var(--accent-glow); }
+
+.aiGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .timeline { padding-left: 34px; }
+  .phaseBadge { left: -34px; width: 26px; height: 26px; font-size: 12px; }
+  .connector { left: -22.5px; }
+  .phaseCard { padding: 14px; }
+  .goal { padding: 18px 14px; margin-top: 32px; }
+}

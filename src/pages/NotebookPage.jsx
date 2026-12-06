@@ -77,7 +77,7 @@ export default function NotebookPage() {
         <div>
           <h1>📓 Sổ Tay Học Tập Cá Nhân</h1>
           <p>
-            Tổng hợp toàn bộ ghi chú, bài học đã lưu và Flashcard tự tạo từ 120 chủ đề — sẵn sàng xuất sang Notion / Obsidian.
+            Tổng hợp toàn bộ ghi chú, bài học đã lưu và Flashcard tự tạo từ {CATALOG.totalTopics} chủ đề — sẵn sàng xuất sang Notion / Obsidian.
           </p>
         </div>
         <div className={styles.headerActions}>

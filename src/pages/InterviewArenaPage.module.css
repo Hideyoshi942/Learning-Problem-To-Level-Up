@@ -9,7 +9,10 @@
 
 .tablist {
   display: flex;
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   gap: 4px;
   border-bottom: 1px solid var(--border);
 }
@@ -47,6 +50,8 @@
   padding: 8px 12px;
   color: var(--text-primary);
   font-size: 13px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .empty {
@@ -119,7 +124,7 @@
 .textarea {
   width: 100%;
   min-height: 90px;
-  background: var(--bg-code);
+  background: var(--bg-input);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 10px 12px;
@@ -185,8 +190,8 @@
 }
 
 .rateBtn {
-  width: 30px;
-  height: 30px;
+  min-width: 38px;
+  min-height: 38px;
   border-radius: 6px;
   border: 1px solid var(--border);
   background: var(--bg-surface);
@@ -243,6 +248,7 @@
 
 .mockNav {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -271,6 +277,8 @@
   border-radius: var(--radius-sm);
   padding: 14px 16px;
   display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   justify-content: space-between;
   align-items: center;
 }
@@ -279,4 +287,9 @@
   font-size: 16px;
   font-weight: 700;
   color: var(--success);
+}
+
+@media (max-width: 640px) {
+  .select { width: 100%; }
+  .mockBox { padding: 14px; }
 }

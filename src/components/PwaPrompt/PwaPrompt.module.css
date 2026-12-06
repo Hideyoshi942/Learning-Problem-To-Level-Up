@@ -1,7 +1,7 @@
 .toast {
   position: fixed;
-  right: 20px;
-  bottom: 20px;
+  right: max(20px, env(safe-area-inset-right, 0px));
+  bottom: max(20px, env(safe-area-inset-bottom, 0px));
   z-index: 900;
   background: var(--bg-card);
   border: 1px solid var(--border-strong);
@@ -30,7 +30,8 @@
   color: #fff;
   border: none;
   border-radius: 6px;
-  padding: 6px 10px;
+  min-height: 36px;
+  padding: 6px 12px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -41,7 +42,19 @@
   border: 1px solid var(--border);
   color: var(--text-secondary);
   border-radius: 6px;
-  padding: 6px 10px;
+  min-height: 36px;
+  padding: 6px 12px;
   font-size: 12px;
   cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .toast {
+    left: max(12px, env(safe-area-inset-left, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: max(14px, calc(10px + env(safe-area-inset-bottom, 0px)));
+    max-width: none;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
 }

@@ -41,6 +41,7 @@
   flex-direction: column;
   gap: 10px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .heatmapGrid {
@@ -140,5 +141,11 @@
 @media (max-width: 900px) {
   .grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 14px;
   }
 }

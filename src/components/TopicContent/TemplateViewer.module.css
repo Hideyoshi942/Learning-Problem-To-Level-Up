@@ -44,6 +44,7 @@
 
 .pre {
   padding: 14px;
+  background: var(--bg-code);
   font-family: 'JetBrains Mono', monospace;
   font-size: 12px;
   line-height: 1.6;

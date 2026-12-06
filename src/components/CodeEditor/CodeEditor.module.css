@@ -2,7 +2,7 @@
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   overflow: hidden;
-  background: #080a14;
+  background: var(--bg-code);
   margin-bottom: 12px;
 }
 
@@ -97,4 +97,15 @@
 
 .textarea:focus-visible {
   box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+@media (max-width: 640px) {
+  .gutter {
+    width: 32px;
+    padding-right: 4px;
+  }
+  .highlightLayer,
+  .textarea {
+    padding: 12px;
+  }
 }

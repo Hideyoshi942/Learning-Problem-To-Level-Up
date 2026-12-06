@@ -10,6 +10,11 @@
   --bg-code: #0a0c17;
   --bg-topbar: rgba(19, 22, 42, 0.88);
   --bg-diagram: #0a0c17;
+  --bg-subtle: rgba(255, 255, 255, 0.04);
+  --bg-subtle-hover: rgba(255, 255, 255, 0.08);
+  --bg-input: #0a0c17;
+  --bg-track: rgba(255, 255, 255, 0.07);
+  --on-success: #06281e;
   --heading-grad-start: #e8eaf6;
   --reading-size: 14.5px;
   --border: rgba(99, 120, 255, 0.15);
@@ -62,6 +67,11 @@
   --bg-code: #0f172a;
   --bg-topbar: rgba(255, 255, 255, 0.9);
   --bg-diagram: #f8fafc;
+  --bg-subtle: rgba(15, 23, 42, 0.045);
+  --bg-subtle-hover: rgba(15, 23, 42, 0.08);
+  --bg-input: #f8fafc;
+  --bg-track: rgba(15, 23, 42, 0.09);
+  --on-success: #ffffff;
   --heading-grad-start: #0f172a;
   --border: rgba(15, 23, 42, 0.12);
   --border-strong: rgba(79, 70, 229, 0.3);
@@ -91,14 +101,35 @@
    BASE RESET
    =========================== */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  overscroll-behavior-y: none;
+  -webkit-text-size-adjust: 100%;
+}
 
 body {
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background: var(--bg-base);
   color: var(--text-primary);
   min-height: 100vh;
-  overflow-x: hidden;
+  min-height: 100dvh;
+  overflow-x: clip;
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea:not([data-code-editor]) {
+    font-size: 16px;
+  }
 }
 
 /* Native <dialog> scroll containment (modern-web-guidance) */
@@ -186,10 +217,11 @@ input, select, textarea { font-family: inherit; }
    DATA TABLE
    =========================== */
 .table-wrap {
-  background: var(--bg-code);
+  background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  overflow: hidden;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   margin-bottom: 24px;
 }
 .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }

@@ -47,7 +47,10 @@
 .tablist {
   display: flex;
   gap: 4px;
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .tab {
@@ -86,6 +89,7 @@
   padding: 8px 12px;
   color: var(--text-primary);
   font-size: 13px;
+  min-width: 0;
   max-width: 100%;
 }
 
@@ -369,6 +373,25 @@
 }
 
 @media (max-width: 600px) {
+  .select {
+    width: 100%;
+  }
+
+  .stats span {
+    font-size: 12px;
+    padding: 5px 9px;
+  }
+
+  .empty,
+  .scorecard {
+    padding: 24px 16px;
+  }
+
+  .flipBtn {
+    min-width: 0;
+    flex: 1;
+  }
+
   .deckTools {
     margin-left: 0;
   }

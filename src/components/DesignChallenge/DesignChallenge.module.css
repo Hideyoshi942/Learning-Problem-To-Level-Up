@@ -19,7 +19,7 @@
   font-size: 12px;
   font-family: 'JetBrains Mono', monospace;
   color: var(--text-secondary);
-  background: var(--bg-code);
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: 20px;
   padding: 4px 12px;
@@ -39,7 +39,7 @@
 
 .steps { display: flex; flex-direction: column; gap: 8px; }
 .step {
-  background: var(--bg-code);
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   overflow: hidden;
@@ -113,7 +113,7 @@
 
 .rubricTrack {
   height: 6px;
-  background: var(--bg-code);
+  background: var(--bg-track);
   border-radius: 3px;
   overflow: hidden;
 }
@@ -121,4 +121,9 @@
   height: 100%;
   background: var(--success);
   transition: width 0.3s ease;
+}
+
+@media (max-width: 640px) {
+  .box { padding: 14px; }
+  .stepBody { padding: 0 12px 12px 14px; }
 }

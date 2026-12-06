@@ -23,6 +23,25 @@ export default function BackupModal({ open, onClose }) {
     else if (!open && dialog.open) dialog.close()
   }, [open])
 
+  // Fallback light-dismiss for browsers without closedby="any"
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return undefined
+    const outside = (e) => {
+      const r = dialog.getBoundingClientRect()
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom
+    }
+    let pressedOutside = false
+    const onDown = (e) => { pressedOutside = outside(e) }
+    const onUp = (e) => { if (pressedOutside && outside(e)) dialog.close() }
+    dialog.addEventListener('pointerdown', onDown)
+    dialog.addEventListener('pointerup', onUp)
+    return () => {
+      dialog.removeEventListener('pointerdown', onDown)
+      dialog.removeEventListener('pointerup', onUp)
+    }
+  }, [])
+
   const handleClose = () => {
     if (dialogRef.current) dialogRef.current.returnValue = ''
     setStatus(null)

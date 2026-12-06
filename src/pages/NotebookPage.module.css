@@ -73,6 +73,7 @@
 
 .tablist {
   display: inline-flex;
+  max-width: 100%;
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -196,4 +197,17 @@
   text-align: center;
   color: var(--text-secondary);
   font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .headerActions { align-items: flex-start; }
+  .searchInput { min-width: 0; width: 100%; }
+  .tablist {
+    width: 100%;
+    border-radius: var(--radius-sm);
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tab { flex-shrink: 0; white-space: nowrap; }
 }

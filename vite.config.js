@@ -21,7 +21,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png'],
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
       manifest: {
         name: 'LevelUp Academy — Kho Học Thuật Kỹ Thuật Phần Mềm & AI',
         short_name: 'LevelUp Academy',
@@ -30,6 +30,7 @@ export default defineConfig({
         theme_color: '#0d0f1a',
         background_color: '#0d0f1a',
         display: 'standalone',
+        id: './',
         start_url: '.',
         scope: '.',
         lang: 'vi',

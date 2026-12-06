@@ -37,7 +37,7 @@
   gap: 12px;
   width: 100%;
   text-align: left;
-  background: var(--bg-code);
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--text-secondary);
@@ -66,7 +66,7 @@
 .picked {
   border-color: var(--level-color, var(--accent));
   color: var(--text-primary);
-  background: color-mix(in srgb, var(--level-color, var(--accent)) 10%, var(--bg-code));
+  background: color-mix(in srgb, var(--level-color, var(--accent)) 10%, var(--bg-surface));
 }
 .picked .optMark {
   border-color: var(--level-color, var(--accent));
@@ -83,7 +83,7 @@
   font-size: 13px;
   line-height: 1.65;
   color: var(--text-secondary);
-  background: var(--bg-code);
+  background: var(--bg-surface);
   border-left: 3px solid var(--border-strong);
   border-radius: var(--radius-sm);
   padding: 10px 14px;
@@ -130,4 +130,8 @@
   cursor: pointer;
   white-space: nowrap;
 }
-.retryBtn:hover { background: rgba(255, 255, 255, 0.06); }
+.retryBtn:hover { background: var(--bg-subtle-hover); }
+
+@media (max-width: 640px) {
+  .question { padding: 14px; }
+}

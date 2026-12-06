@@ -41,11 +41,15 @@ export default function Topbar({ sidebarOpen, onMenuClick, onOpenSearch }) {
       </button>
 
       <nav className={styles.breadcrumb} aria-label="Breadcrumb">
-        <Link to="/">Home</Link>
+        {!track && !ROUTE_TITLES[pathname] ? (
+          <Link to="/" className={styles.brandCrumb}>⚡ LevelUp Academy</Link>
+        ) : (
+          <Link to="/" className={styles.homeCrumb}>Home</Link>
+        )}
         {track && (
           <>
-            <span className={styles.sep}>›</span>
-            <Link to={`/track/${track.id}`}>{track.emoji} {track.shortTitle}</Link>
+            <span className={`${styles.sep} ${styles.sepHome}`}>›</span>
+            <Link to={`/track/${track.id}`} className={styles.trackCrumb}>{track.emoji} {track.shortTitle}</Link>
           </>
         )}
         {topic && (
@@ -56,7 +60,7 @@ export default function Topbar({ sidebarOpen, onMenuClick, onOpenSearch }) {
         )}
         {!track && ROUTE_TITLES[pathname] && (
           <>
-            <span className={styles.sep}>›</span>
+            <span className={`${styles.sep} ${styles.sepHome}`}>›</span>
             <span className={styles.current}>{ROUTE_TITLES[pathname]}</span>
           </>
         )}
@@ -65,7 +69,7 @@ export default function Topbar({ sidebarOpen, onMenuClick, onOpenSearch }) {
       <div className={styles.right}>
         <button
           type="button"
-          className={styles.iconBtn}
+          className={`${styles.iconBtn} ${styles.fontBtn}`}
           onClick={cycleFontScale}
           title="Đổi cỡ chữ đọc (Nhỏ / Vừa / Lớn)"
           aria-label="Đổi cỡ chữ đọc"
@@ -95,6 +99,7 @@ export default function Topbar({ sidebarOpen, onMenuClick, onOpenSearch }) {
           className={styles.searchBtn}
           onClick={onOpenSearch}
           title="Tìm kiếm (Ctrl+K)"
+          aria-label="Tìm kiếm"
         >
           <span>🔍</span>
           <span className={styles.searchLabel}>Tìm kiếm</span>
@@ -116,8 +121,10 @@ export default function Topbar({ sidebarOpen, onMenuClick, onOpenSearch }) {
               type="button"
               className={`${styles.markBtn} ${done ? styles.done : ''}`}
               onClick={() => toggleTopicDone(trackId, topicSlug)}
+              aria-label={done ? 'Đã hoàn thành bài học (bấm để huỷ)' : 'Đánh dấu hoàn thành bài học'}
+              title={done ? 'Đã hoàn thành (bấm để huỷ)' : 'Đánh dấu hoàn thành'}
             >
-              {done ? '✓ Đã hoàn thành' : '✓ Hoàn thành'}
+              <span>✓</span> <span className={styles.markLabel}>{done ? 'Đã hoàn thành' : 'Hoàn thành'}</span>
             </button>
           </>
         )}

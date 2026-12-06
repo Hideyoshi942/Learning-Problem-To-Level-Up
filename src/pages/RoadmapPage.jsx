@@ -137,7 +137,7 @@ export default function RoadmapPage() {
       <div className={`${styles.goal} ${styles.goalLeft}`}>
         <h2>⚡ Trục Chuyên Sâu Song Song: Java, Spring Boot, AI &amp; Security</h2>
         <p>Trang bị năng lực làm chủ hệ sinh thái Java/Spring Boot và xây dựng, bảo mật hệ thống AI ở mọi cấp độ.</p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
+        <div className={styles.aiGrid}>
           {AI_MASTERY.map((ai) => {
             const topics = getTopicsInTrack(ai.trackId)
             const pct = calcPct(topics)

@@ -5,7 +5,7 @@
   padding: 18px 20px;
   margin-bottom: 20px;
 }
-.head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
 .tag {
   flex-shrink: 0;
   font-size: 11.5px;
@@ -77,7 +77,7 @@
   font-size: 12.5px;
   line-height: 1.7;
   color: var(--text-code);
-  background: #080a14;
+  background: var(--bg-code);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 16px;
@@ -131,7 +131,7 @@
 .fail .resultHead { background: rgba(248,113,113,0.12); color: var(--danger); }
 .outputPre {
   margin: 0;
-  background: #080a14;
+  background: var(--bg-code);
   padding: 12px 14px;
   font-family: 'JetBrains Mono', monospace;
   font-size: 12px;
@@ -157,4 +157,9 @@
   line-height: 1.6;
   max-height: 300px;
   overflow-y: auto;
+}
+
+@media (max-width: 640px) {
+  .card { padding: 14px; }
+  .editor { padding: 12px; }
 }

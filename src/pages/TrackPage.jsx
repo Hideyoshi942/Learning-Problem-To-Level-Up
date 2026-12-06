@@ -54,7 +54,7 @@ export default function TrackPage() {
         <div className={styles.headerRight}>
           <div className={styles.circleProgress}>
             <svg viewBox="0 0 60 60">
-              <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="4" />
+              <circle cx="30" cy="30" r="24" fill="none" stroke="var(--border-strong)" strokeWidth="4" />
               <circle
                 cx="30" cy="30" r="24" fill="none"
                 stroke={track.color}

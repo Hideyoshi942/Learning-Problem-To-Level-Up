@@ -57,6 +57,7 @@
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  max-width: 100%;
 }
 
 .btn {
@@ -78,6 +79,10 @@
 
 .pillBar {
   display: inline-flex;
+  max-width: 100%;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  -webkit-overflow-scrolling: touch;
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -94,6 +99,8 @@
   padding: 5px 10px;
   border-radius: 999px;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .pill[aria-selected='true'] {
@@ -187,6 +194,12 @@
   padding: 4px 10px;
 }
 
+.logBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .logList {
   display: flex;
   flex-wrap: wrap;
@@ -229,5 +242,16 @@
 @media (max-width: 820px) {
   .partitionGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .box { padding: 12px; }
+  .btn, .btnPrimary { white-space: normal; text-align: left; }
+}
+
+@media (max-width: 420px) {
+  .partitionGrid {
+    grid-template-columns: 1fr;
   }
 }

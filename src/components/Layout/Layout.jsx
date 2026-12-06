@@ -20,7 +20,41 @@ export default function Layout() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme || 'dark'
     document.documentElement.dataset.font = fontScale || 'md'
+    const themeColor = theme === 'light' ? '#ffffff' : '#0d0f1a'
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor)
   }, [theme, fontScale])
+
+  useEffect(() => {
+    if (!location.hash) {
+      window.scrollTo(0, 0)
+    }
+  }, [location.pathname, location.hash])
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined
+    const mq = window.matchMedia('(max-width: 900px)')
+    const onChange = (e) => {
+      if (e.matches) setSidebarOpen(false)
+    }
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !sidebarOpen) return undefined
+    const isMobile = window.innerWidth <= 900
+    if (!isMobile) return undefined
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e) => {
+      if (e.key === 'Escape') setSidebarOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [sidebarOpen])
 
   // Global Ctrl+K / Cmd+K shortcut for Search
   useEffect(() => {

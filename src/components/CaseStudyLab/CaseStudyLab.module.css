@@ -101,7 +101,7 @@
 .textarea {
   width: 100%;
   min-height: 84px;
-  background: var(--bg-code);
+  background: var(--bg-input);
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 10px;

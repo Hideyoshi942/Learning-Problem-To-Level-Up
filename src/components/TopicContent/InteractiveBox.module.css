@@ -33,7 +33,7 @@
 .input {
   flex: 1;
   min-width: 160px;
-  background: var(--bg-code);
+  background: var(--bg-input);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--text-primary);
@@ -73,4 +73,9 @@
   font-family: 'Inter', sans-serif;
   font-style: italic;
   font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .box { padding: 14px; }
+  .btn { width: 100%; }
 }

@@ -37,6 +37,7 @@
 .toolbar {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
   padding: 10px 14px;
   border-bottom: 1px solid var(--border);
@@ -114,7 +115,7 @@
   font-size: 12.5px;
   line-height: 1.7;
   color: var(--text-code);
-  background: #080a14;
+  background: var(--bg-code);
   border: none;
   border-bottom: 1px solid var(--border);
   padding: 20px;
@@ -129,7 +130,7 @@
 
 /* Output */
 .output {
-  background: #080a14;
+  background: var(--bg-code);
   border-top: 1px solid var(--border);
   padding: 14px 20px;
   font-family: 'JetBrains Mono', monospace;
@@ -146,4 +147,10 @@
   font-style: italic;
   font-family: 'Inter', sans-serif;
   font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .dots { display: none; }
+  .code { padding: 12px; }
+  .output { padding: 12px; }
 }

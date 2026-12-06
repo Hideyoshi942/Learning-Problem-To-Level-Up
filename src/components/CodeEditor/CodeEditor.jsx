@@ -133,6 +133,7 @@ export default function CodeEditor({
           <textarea
             id={editorId}
             name="codeEditor"
+            data-code-editor="true"
             ref={textareaRef}
             className={styles.textarea}
             aria-label={ariaLabel}
