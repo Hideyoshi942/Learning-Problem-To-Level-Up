@@ -15,6 +15,7 @@ const STUDY_GOALS = [
   { id: 'ai-engineering', label: '🤖 AI Engineer' },
   { id: 'ai-security', label: '🛡️ AI Security' },
   { id: 'product-management', label: '🎯 Product' },
+  { id: 'kubernetes-openshift', label: '☸️ K8s & OpenShift' },
   { id: 'all', label: '🧭 Tất cả' },
 ]
 
@@ -77,7 +78,7 @@ export default function Home() {
         <div className={styles.heroTag}>⚡ LevelUp Academy · Offline-First PWA</div>
         <h1 className={styles.heroTitle}>
           Kho Học Thuật Toàn Diện<br />
-          <span className="gradient-text">Java · Spring Boot · Backend · Architect · PM &amp; AI</span>
+          <span className="gradient-text">Java · Spring Boot · K8s &amp; OpenShift · Backend · AI</span>
         </h1>
         <p className={styles.heroDesc}>
           {TOTAL_TOPICS} chủ đề chuyên sâu, {TOTAL_PRACTICE} bài thực hành tương tác, {TOTAL_INTERVIEWS} câu hỏi phỏng vấn song ngữ Việt–Anh

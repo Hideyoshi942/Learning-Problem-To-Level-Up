@@ -54,6 +54,7 @@ const DECK_LOADERS = {
   'ai-security': () => import('./generated/decks/ai-security.json'),
   'spring-boot': () => import('./generated/decks/spring-boot.json'),
   'java-mastery': () => import('./generated/decks/java-mastery.json'),
+  'kubernetes-openshift': () => import('./generated/decks/kubernetes-openshift.json'),
 }
 
 export function getTopicMeta(trackId, slug) {

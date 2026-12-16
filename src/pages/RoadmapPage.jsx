@@ -56,6 +56,13 @@ const MAIN_LADDER = [
 
 const AI_MASTERY = [
   {
+    title: 'Kubernetes & OpenShift Mastery',
+    emoji: '☸️',
+    color: '#0ea5e9',
+    trackId: 'kubernetes-openshift',
+    desc: '18 chuyên đề từ cơ bản đến Master: Linux/Docker, K8s Core/Networking/Storage/GitOps, OpenShift (Route/S2I/SCC/OLM/Tekton), etcd/PKI, eBPF/OVN/Mesh, Kubebuilder, SELinux/Falco, Velero DR & Karpenter/GPU.',
+  },
+  {
     title: 'Java Core & JVM Internals',
     emoji: '☕',
     color: '#f97316',
@@ -135,8 +142,8 @@ export default function RoadmapPage() {
       </div>
 
       <div className={`${styles.goal} ${styles.goalLeft}`}>
-        <h2>⚡ Trục Chuyên Sâu Song Song: Java, Spring Boot, AI &amp; Security</h2>
-        <p>Trang bị năng lực làm chủ hệ sinh thái Java/Spring Boot và xây dựng, bảo mật hệ thống AI ở mọi cấp độ.</p>
+        <h2>⚡ Trục Chuyên Sâu Song Song: K8s/OpenShift, Java, Spring Boot, AI &amp; Security</h2>
+        <p>Trang bị năng lực làm chủ Kubernetes/OpenShift, hệ sinh thái Java/Spring Boot và xây dựng, bảo mật hệ thống AI ở mọi cấp độ.</p>
         <div className={styles.aiGrid}>
           {AI_MASTERY.map((ai) => {
             const topics = getTopicsInTrack(ai.trackId)

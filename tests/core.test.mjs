@@ -117,8 +117,9 @@ import aiEval from '../src/data/tracks/ai-engineering/ai-evals-observability.js'
 import aisecInj from '../src/data/tracks/ai-security/prompt-injection-defense.js'
 import springCore from '../src/data/tracks/spring-boot/spring-core-ioc-container.js'
 import javaColl from '../src/data/tracks/java-mastery/java-collections-hashmap-internals.js'
+import k8sArch from '../src/data/tracks/kubernetes-openshift/k8s-architecture-core-objects.js'
 
-test('Normalizer: unifies all 8 track schemas and interview trackId', () => {
+test('Normalizer: unifies all 9 track schemas and interview trackId', () => {
   for (const [trackId, raw] of [
     ['software-engineering', seDsa],
     ['solution-architect', saArch],
@@ -127,6 +128,7 @@ test('Normalizer: unifies all 8 track schemas and interview trackId', () => {
     ['ai-security', aisecInj],
     ['spring-boot', springCore],
     ['java-mastery', javaColl],
+    ['kubernetes-openshift', k8sArch],
   ]) {
     const t = normalizeTopic(raw, { trackId, slug: raw.slug })
     assert.ok(t.description.length > 0, `${trackId} description`)

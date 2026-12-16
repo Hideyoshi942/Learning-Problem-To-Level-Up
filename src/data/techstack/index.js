@@ -17,6 +17,7 @@ const TECHSTACK_LOADERS = {
   'ai-security': () => import('./ai-security.js'),
   'spring-boot': () => import('./spring-boot.js'),
   'java-mastery': () => import('./java-mastery.js'),
+  'kubernetes-openshift': () => import('./kubernetes-openshift.js'),
 }
 
 const _cache = new Map()

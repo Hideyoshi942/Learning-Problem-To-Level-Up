@@ -23,6 +23,7 @@ const loadBackendDeepWave4 = () => import('./backend-deep-wave4.js')
 const loadSpringBootPart1 = () => import('./spring-boot-part1.js')
 const loadSpringBootPart2 = () => import('./spring-boot-part2.js')
 const loadJavaMastery = () => import('./java-mastery.js')
+const loadKubernetesOpenshift = () => import('./kubernetes-openshift.js')
 
 export const DEEP_LESSON_MAP = {
   // Wave 1 (20)
@@ -204,6 +205,26 @@ export const DEEP_LESSON_MAP = {
   'java-mastery:java-generics-pecs-modern-serialization': loadJavaMastery,
   'java-mastery:java-jvm-classloader-jit-jmh': loadJavaMastery,
   'java-mastery:java-io-nio-offheap-build': loadJavaMastery,
+
+  // Kubernetes & OpenShift Mastery (18)
+  'kubernetes-openshift:linux-container-foundations': loadKubernetesOpenshift,
+  'kubernetes-openshift:docker-images-build-registry': loadKubernetesOpenshift,
+  'kubernetes-openshift:k8s-architecture-core-objects': loadKubernetesOpenshift,
+  'kubernetes-openshift:k8s-networking-service-ingress': loadKubernetesOpenshift,
+  'kubernetes-openshift:k8s-config-storage-statefulset': loadKubernetesOpenshift,
+  'kubernetes-openshift:k8s-scheduling-resources-autoscaling': loadKubernetesOpenshift,
+  'kubernetes-openshift:k8s-helm-kustomize-gitops': loadKubernetesOpenshift,
+  'kubernetes-openshift:k8s-security-rbac-observability': loadKubernetesOpenshift,
+  'kubernetes-openshift:openshift-fundamentals-oc-route-s2i': loadKubernetesOpenshift,
+  'kubernetes-openshift:openshift-scc-operators-pipelines': loadKubernetesOpenshift,
+  'kubernetes-openshift:k8s-openshift-capstone-3tier': loadKubernetesOpenshift,
+  'kubernetes-openshift:k8s-cluster-admin-etcd-pki': loadKubernetesOpenshift,
+  'kubernetes-openshift:k8s-networking-cni-ebpf-ovn': loadKubernetesOpenshift,
+  'kubernetes-openshift:k8s-operators-crd-kubebuilder': loadKubernetesOpenshift,
+  'kubernetes-openshift:k8s-security-cks-selinux-falco': loadKubernetesOpenshift,
+  'kubernetes-openshift:k8s-stateful-operators-dr-multicluster': loadKubernetesOpenshift,
+  'kubernetes-openshift:k8s-high-scale-karpenter-gpu-tuning': loadKubernetesOpenshift,
+  'kubernetes-openshift:k8s-openshift-master-capstone': loadKubernetesOpenshift,
 }
 
 const _lessonCache = new Map()

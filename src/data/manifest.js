@@ -1,4 +1,4 @@
-// Central manifest mapping all 148 topics & 8 interview banks to lazy dynamic imports.
+// Central manifest mapping all 166 topics & 9 interview banks to lazy dynamic imports.
 // Keeping 38 existing Backend topics in src/data/level1..level7 preserves history.
 
 export const TOPIC_MANIFEST = [
@@ -173,6 +173,26 @@ export const TOPIC_MANIFEST = [
   { trackId: 'java-mastery', stageId: 'java-core-std', levelTag: 'Middle', slug: 'java-generics-pecs-modern-serialization', order: 4, loader: () => import('./tracks/java-mastery/java-generics-pecs-modern-serialization.js') },
   { trackId: 'java-mastery', stageId: 'java-jvm-io-build', levelTag: 'Senior', slug: 'java-jvm-classloader-jit-jmh', order: 5, loader: () => import('./tracks/java-mastery/java-jvm-classloader-jit-jmh.js') },
   { trackId: 'java-mastery', stageId: 'java-jvm-io-build', levelTag: 'Senior', slug: 'java-io-nio-offheap-build', order: 6, loader: () => import('./tracks/java-mastery/java-io-nio-offheap-build.js') },
+
+  // ================= KUBERNETES & OPENSHIFT MASTERY (18 topics) =================
+  { trackId: 'kubernetes-openshift', stageId: 'k8s-foundations', levelTag: 'Junior', slug: 'linux-container-foundations', order: 1, loader: () => import('./tracks/kubernetes-openshift/linux-container-foundations.js') },
+  { trackId: 'kubernetes-openshift', stageId: 'k8s-foundations', levelTag: 'Junior', slug: 'docker-images-build-registry', order: 2, loader: () => import('./tracks/kubernetes-openshift/docker-images-build-registry.js') },
+  { trackId: 'kubernetes-openshift', stageId: 'k8s-foundations', levelTag: 'Junior', slug: 'k8s-architecture-core-objects', order: 3, loader: () => import('./tracks/kubernetes-openshift/k8s-architecture-core-objects.js') },
+  { trackId: 'kubernetes-openshift', stageId: 'k8s-workloads-networking', levelTag: 'Middle', slug: 'k8s-networking-service-ingress', order: 4, loader: () => import('./tracks/kubernetes-openshift/k8s-networking-service-ingress.js') },
+  { trackId: 'kubernetes-openshift', stageId: 'k8s-workloads-networking', levelTag: 'Middle', slug: 'k8s-config-storage-statefulset', order: 5, loader: () => import('./tracks/kubernetes-openshift/k8s-config-storage-statefulset.js') },
+  { trackId: 'kubernetes-openshift', stageId: 'k8s-workloads-networking', levelTag: 'Middle', slug: 'k8s-scheduling-resources-autoscaling', order: 6, loader: () => import('./tracks/kubernetes-openshift/k8s-scheduling-resources-autoscaling.js') },
+  { trackId: 'kubernetes-openshift', stageId: 'k8s-workloads-networking', levelTag: 'Middle', slug: 'k8s-helm-kustomize-gitops', order: 7, loader: () => import('./tracks/kubernetes-openshift/k8s-helm-kustomize-gitops.js') },
+  { trackId: 'kubernetes-openshift', stageId: 'k8s-security-observability', levelTag: 'Senior', slug: 'k8s-security-rbac-observability', order: 8, loader: () => import('./tracks/kubernetes-openshift/k8s-security-rbac-observability.js') },
+  { trackId: 'kubernetes-openshift', stageId: 'openshift-enterprise', levelTag: 'Middle', slug: 'openshift-fundamentals-oc-route-s2i', order: 9, loader: () => import('./tracks/kubernetes-openshift/openshift-fundamentals-oc-route-s2i.js') },
+  { trackId: 'kubernetes-openshift', stageId: 'openshift-enterprise', levelTag: 'Senior', slug: 'openshift-scc-operators-pipelines', order: 10, loader: () => import('./tracks/kubernetes-openshift/openshift-scc-operators-pipelines.js') },
+  { trackId: 'kubernetes-openshift', stageId: 'openshift-enterprise', levelTag: 'Senior', slug: 'k8s-openshift-capstone-3tier', order: 11, loader: () => import('./tracks/kubernetes-openshift/k8s-openshift-capstone-3tier.js') },
+  { trackId: 'kubernetes-openshift', stageId: 'k8s-openshift-mastery', levelTag: 'Senior', slug: 'k8s-cluster-admin-etcd-pki', order: 12, loader: () => import('./tracks/kubernetes-openshift/k8s-cluster-admin-etcd-pki.js') },
+  { trackId: 'kubernetes-openshift', stageId: 'k8s-openshift-mastery', levelTag: 'Senior', slug: 'k8s-networking-cni-ebpf-ovn', order: 13, loader: () => import('./tracks/kubernetes-openshift/k8s-networking-cni-ebpf-ovn.js') },
+  { trackId: 'kubernetes-openshift', stageId: 'k8s-openshift-mastery', levelTag: 'Senior', slug: 'k8s-operators-crd-kubebuilder', order: 14, loader: () => import('./tracks/kubernetes-openshift/k8s-operators-crd-kubebuilder.js') },
+  { trackId: 'kubernetes-openshift', stageId: 'k8s-openshift-mastery', levelTag: 'Senior', slug: 'k8s-security-cks-selinux-falco', order: 15, loader: () => import('./tracks/kubernetes-openshift/k8s-security-cks-selinux-falco.js') },
+  { trackId: 'kubernetes-openshift', stageId: 'k8s-openshift-mastery', levelTag: 'Senior', slug: 'k8s-stateful-operators-dr-multicluster', order: 16, loader: () => import('./tracks/kubernetes-openshift/k8s-stateful-operators-dr-multicluster.js') },
+  { trackId: 'kubernetes-openshift', stageId: 'k8s-openshift-mastery', levelTag: 'Senior', slug: 'k8s-high-scale-karpenter-gpu-tuning', order: 17, loader: () => import('./tracks/kubernetes-openshift/k8s-high-scale-karpenter-gpu-tuning.js') },
+  { trackId: 'kubernetes-openshift', stageId: 'k8s-openshift-mastery', levelTag: 'Senior', slug: 'k8s-openshift-master-capstone', order: 18, loader: () => import('./tracks/kubernetes-openshift/k8s-openshift-master-capstone.js') },
 ]
 
 export const INTERVIEW_MANIFEST = {
@@ -184,6 +204,7 @@ export const INTERVIEW_MANIFEST = {
   'ai-security': () => import('./interviews/ai-security.js'),
   'spring-boot': () => import('./interviews/spring-boot.js'),
   'java-mastery': () => import('./interviews/java-mastery.js'),
+  'kubernetes-openshift': () => import('./interviews/kubernetes-openshift.js'),
 }
 
 export const LEGACY_TOPIC_LOOKUP = Object.fromEntries(

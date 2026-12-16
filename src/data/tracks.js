@@ -233,6 +233,48 @@ export const TRACKS = [
       },
     ],
   },
+  {
+    id: 'kubernetes-openshift',
+    title: 'Kubernetes & OpenShift Mastery',
+    shortTitle: 'K8s & OpenShift',
+    emoji: '☸️',
+    color: 'var(--track-k8s-color, #0ea5e9)',
+    roleLabel: 'Platform / DevOps Engineer',
+    description:
+      'Lộ trình 18 chuyên đề từ cơ bản đến Master: Linux/Container, Dockerfile, K8s Core/Networking/Storage/Probes/GitOps, RBAC/Observability, OpenShift (Route/S2I/SCC/OLM/Tekton) & Mastery (etcd/PKI, eBPF/OVN, Kubebuilder, SELinux/Falco, Velero DR, Karpenter/GPU).',
+    stages: [
+      {
+        id: 'k8s-foundations',
+        title: 'Container & Kubernetes Foundations',
+        levelTag: 'Junior',
+        description: 'Linux Namespaces/Cgroups/OCI, Multi-stage Dockerfile, Control Plane, Reconciliation Loop, Pod & Deployment.',
+      },
+      {
+        id: 'k8s-workloads-networking',
+        title: 'Networking, Storage, Autoscaling & GitOps',
+        levelTag: 'Middle',
+        description: 'Service/CoreDNS/Ingress/NetworkPolicy, ConfigMap/Secret/PVC/StatefulSet, Probes/HPA/PDB/preStop, Helm/Kustomize/ArgoCD.',
+      },
+      {
+        id: 'k8s-security-observability',
+        title: 'Security, RBAC & Observability',
+        levelTag: 'Senior',
+        description: 'RBAC Least Privilege, Pod Security Restricted, Trivy/Kyverno, Prometheus/Loki/OTel & kubectl debug.',
+      },
+      {
+        id: 'openshift-enterprise',
+        title: 'OpenShift Enterprise & 3-Tier Capstone',
+        levelTag: 'Senior',
+        description: 'oc CLI, Project, Route TLS, S2I/ImageStream, SCC restricted-v2, OLM Operators, Tekton & Capstone 3 tầng.',
+      },
+      {
+        id: 'k8s-openshift-mastery',
+        title: 'Mastery · Cluster Internals, Operators, Security & Scale',
+        levelTag: 'Senior',
+        description: 'etcd/PKI & MCO Upgrades, CNI/eBPF/OVN/Mesh, Kubebuilder Operators/CEL, SELinux MCS/Falco, Velero/OADP DR, Karpenter/GPU & Master Capstone.',
+      },
+    ],
+  },
 ]
 
 export const TRACK_MAP = Object.fromEntries(TRACKS.map((t) => [t.id, t]))

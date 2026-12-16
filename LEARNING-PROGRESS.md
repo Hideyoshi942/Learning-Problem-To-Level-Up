@@ -17,3 +17,7 @@
 ## Đợt mở rộng Java Core & JVM Internals (2026-12-04)
 - **Track thứ 8 (`java-mastery`):** Thêm trọn bộ 6 chuyên đề Java Core -> JVM Internals & NIO.2/Build (Pass-by-Value/BigDecimal/java.time, HashMap Treeify/ConcurrentHashMap/ArrayDeque/LRU, Lambdas/Streams/Optional Traps, Generics PECS/Serialization Security/Modern Java 17->25, ClassLoader/JIT C1-C2 Escape Analysis/JMH, NIO.2/Direct ByteBuffer/Zero-Copy/Maven-Gradle-JPMS).
 - **Tổng quy mô:** 8 Tracks · **148 Topics** · **148 Deep Textbook Lessons** · **444 Production Tech Stack Guides** · **402 Bilingual Interview Questions** + `JavaCoreInternalsSimulator` + bổ sung Spring WebSocket/OpenAPI, JPA Specification/SoftDelete/MultiTenancy, Spring Data Redis/Session, GraalVM/CRaC/OpenRewrite.
+
+## Đợt mở rộng Kubernetes & OpenShift Mastery (2026-12-16)
+- **Track thứ 9 (`kubernetes-openshift`):** Trọn bộ **18 chuyên đề** từ cơ bản đến Master (Linux/Container, Dockerfile, K8s Core/Networking/Storage/Probes/GitOps, RBAC/Observability, OpenShift Route/S2I/SCC/OLM/Tekton, và 7 chuyên đề Mastery: etcd/PKI/MCO, eBPF/OVN/Mesh, Kubebuilder Operators/CEL, SELinux MCS/Falco, Velero/OADP DR, Karpenter/GPU MIG & Master Capstone) kèm 19 file Markdown tại `docs/learning-paths/kubernetes-openshift/`.
+- **Tổng quy mô:** 9 Tracks · **166 Topics** · **166 Deep Textbook Lessons** · **498 Production Tech Stack Guides** · **438 Bilingual Interview Questions**.
